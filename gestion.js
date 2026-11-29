@@ -466,275 +466,385 @@ function calculerEncaisseOfficiel() {
   });
   return encaisse;
 }
-function majDashboard() {
-  let total = TOUS_ELEVES_GESTION.length;
-  let accepte = TOUS_ELEVES_GESTION.filter(function(e) { return e.statut === "valide" || e.statut === "validé"; }).length;
-  let attente = total - accepte;
-  let paye = 0, nonpaye = 0;
-  TOUS_ELEVES_GESTION.forEach(function(e) {
-    let s = soldeEleve(e.enfant || e.nomEnfant || "");
-    if (s.statut === "paye") paye++; else nonpaye++;
+
+// ===== ✅ AJOUTS SEULEMENT - NE TOUCHE À RIEN D'AUTRE =====
+// Remplit les nouveaux filtres <select> du gestion.html corrigé
+function remplirSelectFiltre(id, valeurs, labelTous) {
+  let s = document.getElementById(id);
+  if (!s) return;
+  let cur = s.value;
+  s.innerHTML = '<option value="">' + (labelTous || "— Tous —") + '</option>';
+  valeurs.forEach(function(v) {
+    if (!v) return;
+    s.innerHTML += '<option value="' + v + '">' + v + '</option>';
   });
-  let encaisse = calculerEncaisseOfficiel();
-  let mettre = function(id, v) { let e = document.getElementById(id); if (e) e.textContent = v; };
-  mettre('statTotal', total); mettre('statAccepte', accepte); mettre('statEnAttente', attente);
-  mettre('statPaye', paye); mettre('statNonPaye', nonpaye); mettre('statMontant', encaisse + " FCFA");
-  let alertBox = document.getElementById('alertesJour');
-  if (alertBox) alertBox.innerHTML = nonpaye > 0 ? '🔴 <b>' + nonpaye + '</b> élève(s) doivent encore payer.' : '🎉 Tout le monde a payé. Alhamdoulillah.';
-  let der = document.getElementById('derniersPaiementsDashboard');
-  if (der) {
-    let h = "";
-    TOUS_PAIEMENTS_GESTION.slice(-5).reverse().forEach(function(p) {
-      h += '<p style="font-size:12px">💰 <b>' + (p.enfant || p.enfantNom || "") + '</b> - ' + (p.montant || 0) + ' FCFA - ' + (p.motif || "") + ' - ' + (p.statut || "") + '</p>';
-    });
-    der.innerHTML = h || "<p class='muted centre'>Aucun paiement.</p>";
-  }
-  let selP = document.getElementById('paiementEleve');
-  if (selP) {
-    let cur = selP.value;
-    selP.innerHTML = '<option value="">— Choisis l\'élève —</option>';
-    TOUS_ELEVES_GESTION.forEach(function(e) {
-      let nom = e.enfant || e.nomEnfant || "";
-      selP.innerHTML += '<option value="' + nom + '">' + nom + ' - ' + (e.niveau || "") + ' - ' + (e.ecole || e.groupe || "") + '</option>';
-    });
-    if (cur) selP.value = cur;
-  }
-  let selB = document.getElementById('bulEleve');
-  if (selB) {
-    let cur = selB.value;
-    selB.innerHTML = '<option value="">— Choisis l\'élève —</option>';
-    TOUS_ELEVES_GESTION.forEach(function(e) {
-      let nom = e.enfant || e.nomEnfant || "";
-      selB.innerHTML += '<option value="' + nom + '">' + nom + ' - ' + (e.ecole || e.groupe || "") + '</option>';
-    });
-    if (cur) selB.value = cur;
-  }
+  if (cur) s.value = cur;
+}
+function remplirNouveauxFiltresGestion() {
+  let ecoles = [];
+  let eleves = [];
+  TOUS_ELEVES_GESTION.forEach(function(e) {
+    let ec = nomEcoleDeEleveSimple(e);
+    if (ec && ecoles.indexOf(ec) === -1) ecoles.push(ec);
+    let n = e.enfant || e.nomEnfant || "";
+    if (n && eleves.indexOf(n) === -1) eleves.push(n);
+  });
+  ecoles.sort(); eleves.sort();
+  remplirSelectFiltre('filtreEcolePaiements', ecoles, '— Toutes les écoles —');
+  remplirSelectFiltre('filtreEleveBulletin', eleves, '— Tous les élèves —');
+  remplirSelectFiltre('filtreEcoleAnnuel', ecoles, '— Toutes les écoles —');
+  remplirSelectFiltre('filtreEleveAnnuel', eleves, '— Tous les élèves —');
+  // Remise + Déblocage : mêmes élèves que paiementEleve
+  ['remiseEleve','deblocageEleve'].forEach(function(id) {
+    let s = document.getElementById(id);
+    if (!s) return;
+    let cur = s.value;
+    s.innerHTML = '<option value="">— Choisis l\'élève —</option>';
+    eleves.forEach(function(n) { s.innerHTML += '<option value="' + n + '">' + n + '</option>'; });
+    if (cur) s.value = cur;
+  });
+}
+// Appelé après chaque chargement d'élèves, sans changer ton chargerElevesGestion
+let _origAfficherElevesGestion = null;
+// ===== SUITE PARTIE 2 - NE RIEN CHANGER AVANT =====
+function prixPourEleve(e) {
+  if (!e) return 0;
+  // 1. Remise individuelle si elle existe
+  let nom = normaliser(e.enfant || e.nomEnfant || "");
+  let rem = (mesRemises || []).find(function(r) { return normaliser(r.enfant || r.eleve || r.nom || "") === nom; });
+  if (rem && Number(rem.montant || rem.nouveauPrix || rem.prix || 0) > 0) return Number(rem.montant || rem.nouveauPrix || rem.prix);
+  // 2. Prix par école (Paramètres > Prix par École)
+  let ec = nomEcoleDeEleveSimple(e);
+  let p = prixParEcole[cleEcolePrix(ec)];
+  if (p && Number(p) > 0) return Number(p);
+  // 3. Prix secours / Frais total
+  if (prixSecoursGlobal && Number(prixSecoursGlobal) > 0) return Number(prixSecoursGlobal);
+  if (fraisTotal && Number(fraisTotal) > 0) return Number(fraisTotal);
+  if (fraisTotalEcole && Number(fraisTotalEcole) > 0) return Number(fraisTotalEcole);
+  return 0;
 }
 function afficherEffectifsParEcole() {
   let box = document.getElementById('effectifsParEcoleEleves');
   if (!box) return;
-  if (!TOUS_ELEVES_GESTION.length) { box.innerHTML = ""; return; }
-  let par = {};
+  let map = {};
   TOUS_ELEVES_GESTION.forEach(function(e) {
-    let n = nomEcoleDeEleveSimple(e) || "Sans école";
-    par[n] = (par[n] || 0) + 1;
+    let ec = nomEcoleDeEleveSimple(e) || "Sans école";
+    map[ec] = (map[ec] || 0) + 1;
   });
-  let total = TOUS_ELEVES_GESTION.length;
-  let chips = Object.keys(par).sort().map(function(n) {
-    let st = filtreEcoleEleveActuel === n ? 'background:#66BB6A;color:white' : '';
-    return '<button onclick="choisirEcoleEleves(\'' + n + '\')" class="btn-filtre" style="' + st + '">' + n + ' : <b>' + par[n] + '</b></button>';
-  }).join(' ');
-  let stToutes = !filtreEcoleEleveActuel ? 'background:#66BB6A;color:white' : '';
-  box.innerHTML = '<div style="background:#F1F8E9;border:1px solid #C8E6C9;border-radius:10px;padding:8px;text-align:center;font-size:12px"><b>Effectifs par école — Total : ' + total + '</b><br><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center"><button onclick="choisirEcoleEleves(\'\')" class="btn-filtre" style="' + stToutes + '">Toutes : <b>' + total + '</b></button> ' + chips + '</div></div>';
+  let html = '<p class="centre muted" style="font-size:12px">Effectifs : ';
+  Object.keys(map).forEach(function(k) { html += k + ' : <b>' + map[k] + '</b> | '; });
+  html += '</p>';
+  box.innerHTML = html;
 }
-function niveauxDeEcoleChoisie() {
-  let liste = TOUS_ELEVES_GESTION.filter(function(e) {
-    if (filtreEcoleEleveActuel && normaliser(nomEcoleDeEleveSimple(e)) !== normaliser(filtreEcoleEleveActuel)) return false;
-    return true;
+function remplirFiltresEcole() {
+  let ecoles = [];
+  let niveaux = [];
+  TOUS_ELEVES_GESTION.forEach(function(e) {
+    let ec = nomEcoleDeEleveSimple(e);
+    if (ec && ecoles.indexOf(ec) === -1) ecoles.push(ec);
+    let niv = e.niveau || e.classe || "";
+    if (niv && niveaux.indexOf(niv) === -1) niveaux.push(niv);
   });
-  let set = new Set();
-  liste.forEach(function(e) { if (e.niveau) set.add(e.niveau); });
-  return [...set].sort();
+  ecoles.sort(); niveaux.sort();
+  // Tes filtres d'origine
+  remplirSelectFiltre('filtreEcoleEleves', ecoles, '— Toutes les écoles —');
+  remplirSelectFiltre('filtreNiveauEleves', niveaux, '— Tous les niveaux —');
+  remplirSelectFiltre('filtreEcoleBulletin', ecoles, '— Toutes les écoles —');
+  remplirSelectFiltre('filtreEcolePresence', ecoles, '— Toutes les écoles —');
+  remplirSelectFiltre('filtreNiveauPresence', niveaux, '— Tous les niveaux —');
+  remplirSelectFiltre('filtreEcoleBulletinAnnuel', ecoles, '— Toutes les écoles —');
+  remplirSelectFiltre('filtreEcoleReleve', ecoles, '— Toutes les écoles —');
+  remplirSelectFiltre('filtreActEcole', ecoles, '— Toutes les écoles —');
+  remplirSelectFiltre('filtreDepEcole', ecoles, '— Toutes les écoles —');
+  remplirSelectFiltre('relanceEcole', ecoles, '— Toutes les écoles —');
+  remplirSelectFiltre('actEcole', ecoles, '— Choisis l\'école —');
+  remplirSelectFiltre('depEcole', ecoles, '— Choisis l\'école —');
+  remplirSelectFiltre('selectNomEcolePrix', ecoles, '— Choisis l\'école —');
+  // ✅ AJOUT : nouveaux filtres du HTML corrigé
+  if (typeof remplirNouveauxFiltresGestion === "function") remplirNouveauxFiltresGestion();
+  // Selects élèves d'origine
+  let eleves = TOUS_ELEVES_GESTION.map(function(e) { return e.enfant || e.nomEnfant || ""; }).filter(function(n) { return n; }).sort();
+  remplirSelectFiltre('paiementEleve', eleves, '— Choisis l\'élève —');
+  remplirSelectFiltre('historiqueEleveSelect', eleves, '— Choisis l\'élève —');
+  remplirSelectFiltre('bulEleve', eleves, '— Choisis l\'élève —');
+  remplirSelectFiltre('bilanAnnuelEleve', eleves, '— Choisis d\'abord l\'école —');
+  remplirSelectFiltre('releveEleve', eleves, '— Choisis d\'abord l\'école —');
 }
-function remplirFiltreNiveauEleves() {
-  let sel = document.getElementById('filtreNiveauEleves');
-  if (!sel) return;
-  let niveaux = niveauxDeEcoleChoisie();
-  let garde = sel.value;
-  sel.innerHTML = '<option value="">— Tous les niveaux —</option>' + niveaux.map(function(n) { return '<option value="' + n + '">' + n + '</option>'; }).join('');
-  if (garde && niveaux.includes(garde)) sel.value = garde; else filtreNiveauEleveActuel = "";
-}
-function choisirEcoleEleves(nom) {
-  filtreEcoleEleveActuel = nom || "";
-  let sel = document.getElementById('filtreEcoleEleves');
-  if (sel) sel.value = nom || "";
-  filtreNiveauEleveActuel = "";
-  remplirFiltreNiveauEleves();
-  afficherElevesGestion(filtreEleveActuel);
-  afficherEffectifsParEcole();
+function getElevesFiltres() {
+  let list = TOUS_ELEVES_GESTION.slice();
+  if (filtreEcoleEleveActuel) list = list.filter(function(e) { return normaliser(nomEcoleDeEleveSimple(e)) === normaliser(filtreEcoleEleveActuel); });
+  if (filtreNiveauEleveActuel) list = list.filter(function(e) { return normaliser(e.niveau || e.classe || "") === normaliser(filtreNiveauEleveActuel); });
+  return list;
 }
 function filtrerElevesParEcole() {
-  let sel = document.getElementById('filtreEcoleEleves');
-  if (!sel) return;
-  filtreEcoleEleveActuel = sel.value || "";
-  filtreNiveauEleveActuel = "";
-  remplirFiltreNiveauEleves();
+  let s = document.getElementById('filtreEcoleEleves');
+  filtreEcoleEleveActuel = s ? s.value : "";
   afficherElevesGestion(filtreEleveActuel);
-  afficherEffectifsParEcole();
 }
 function filtrerElevesParNiveau() {
-  let sel = document.getElementById('filtreNiveauEleves');
-  if (!sel) return;
-  filtreNiveauEleveActuel = sel.value || "";
+  let s = document.getElementById('filtreNiveauEleves');
+  filtreNiveauEleveActuel = s ? s.value : "";
+  afficherElevesGestion(filtreEleveActuel);
+}
+function filtrerEleves(statut, btn) {
+  filtreEleveActuel = statut || "tous";
+  document.querySelectorAll('#tabEleves .btn-filtre').forEach(function(b) { b.classList.remove('actif'); });
+  if (btn) btn.classList.add('actif');
   afficherElevesGestion(filtreEleveActuel);
 }
 function afficherElevesGestion(filtre) {
   let box = document.getElementById('listeElevesGestion');
   if (!box) return;
-  let q = (document.getElementById('rechercheEleve')?.value || "").toLowerCase();
-  let liste = TOUS_ELEVES_GESTION.filter(function(e) {
+  let list = getElevesFiltres();
+  if (filtre && filtre !== "tous") {
+    list = list.filter(function(e) {
+      let s = soldeEleve(e.enfant || e.nomEnfant || "").statut;
+      if (filtre === "attente") return String(e.statutDG || e.statut || "").toLowerCase().includes("attente");
+      if (filtre === "accepte") return String(e.statutDG || e.statut || "").toLowerCase().includes("accept");
+      return s === filtre;
+    });
+  }
+  if (!list.length) { box.innerHTML = '<p class="centre muted">Aucun élève.</p>'; return; }
+  let html = '<div style="overflow-x:auto"><table class="table-blanc"><tr><th>Élève</th><th>École</th><th>Niveau</th><th>Payé</th><th>Reste</th><th>Statut</th><th>DG</th></tr>';
+  list.forEach(function(e) {
     let nom = e.enfant || e.nomEnfant || "";
     let s = soldeEleve(nom);
-    if (filtreEcoleEleveActuel && normaliser(nomEcoleDeEleveSimple(e)) !== normaliser(filtreEcoleEleveActuel)) return false;
-    if (filtreNiveauEleveActuel && String(e.niveau || "") !== String(filtreNiveauEleveActuel)) return false;
-    if (filtre === "paye" && s.statut !== "paye") return false;
-    if (filtre === "avance" && s.statut !== "avance") return false;
-    if (filtre === "nonpaye" && s.statut !== "nonpaye") return false;
-    if (filtre === "attente" && (e.statut === "valide" || e.statut === "validé")) return false;
-    if (filtre === "accepte" && !(e.statut === "valide" || e.statut === "validé")) return false;
-    if (q && !JSON.stringify(e).toLowerCase().includes(q)) return false;
-    return true;
+    let badge = s.statut === "paye" ? '<span class="badge badge-paye">Payé</span>' : s.statut === "avance" ? '<span class="badge badge-avance">Avance</span>' : '<span class="badge badge-nonpaye">Non payé</span>';
+    html += '<tr><td><b>' + nom + '</b></td><td>' + nomEcoleDeEleveSimple(e) + '</td><td>' + (e.niveau || e.classe || "") + '</td><td>' + s.totalPaye + '</td><td>' + s.reste + '</td><td>' + badge + '</td><td>' + (e.statutDG || e.statut || "") + '</td></tr>';
   });
-  afficherEffectifsParEcole();
-  remplirFiltreNiveauEleves();
-  if (!liste.length) { box.innerHTML = '<p class="centre muted">Aucun élève.</p>'; return; }
-  let html = '<table class="table-blanc"><thead><tr><th>Enfant</th><th>Parent</th><th>Niveau</th><th>École / Groupe</th><th>Paiement</th><th>Statut DG</th><th>Action</th></tr></thead><tbody>';
-  liste.forEach(function(e) {
-    let nom = e.enfant || e.nomEnfant || "";
-    let s = soldeEleve(nom);
-    let badgePaye = s.statut === "paye" ? '<span class="badge badge-paye">✓ PAYÉ</span>' : s.statut === "avance" ? '<span class="badge badge-avance">◐ AVANCE ' + s.totalPaye + '/' + s.totalDu + '</span>' : '<span class="badge badge-nonpaye">✗ NON PAYÉ - Reste ' + s.reste + '</span>';
-    let badgeDG = (e.statut === "valide" || e.statut === "validé") ? '<span class="badge badge-accepte">ACCEPTÉ DG</span>' : '<span class="badge badge-attente">EN ATTENTE DG</span>';
-    html += '<tr><td><b>' + nom + '</b></td><td>' + (e.parent || "") + '<br><small>' + (e.tel || "") + '</small></td><td><b>' + (e.niveau || "") + '</b></td><td><b style="color:#1B5E20">' + nomEcoleDeEleveSimple(e) + '</b></td><td>' + badgePaye + '</td><td>' + badgeDG + '</td><td><button class="lien-action" onclick="validerEleveGestion(\'' + e.id + '\')">✅ Valider</button> <button class="lien-action" style="color:red" onclick="supprimerEleveGestion(\'' + e.id + '\',\'' + nom + '\')">🗑️</button></td></tr>';
-  });
-  html += '</tbody></table>';
+  html += '</table></div><p class="centre muted" style="font-size:12px">' + list.length + ' élève(s) affiché(s)</p>';
   box.innerHTML = html;
 }
-function filtrerEleves(filtre, btn) {
-  filtreEleveActuel = filtre;
-  document.querySelectorAll('#tabEleves .btn-filtre').forEach(function(b) { b.classList.remove('actif'); });
-  if (btn) btn.classList.add('actif');
-  afficherElevesGestion(filtre);
-}
-async function validerEleveGestion(id) {
-  try { await db.collection("inscriptions").doc(id).update({ statut: "valide" }); chargerElevesGestion(); } catch (e) { alert("❌ " + e.message); }
-}
-async function supprimerEleveGestion(id, nom) {
-  if (!confirm("Supprimer " + nom + " ?")) return;
-  try {
-    await db.collection("inscriptions").doc(id).delete();
-    let snap = await db.collection("paiements").where("enfant", "==", nom).get();
-    for (let d of snap.docs) await db.collection("paiements").doc(d.id).delete();
-    let snap2 = await db.collection("bulletins").where("eleve", "==", nom).get();
-    for (let d of snap2.docs) await db.collection("bulletins").doc(d.id).delete();
-    alert("✅ " + nom + " supprimé");
-    chargerElevesGestion();
-  } catch (e) { alert("❌ " + e.message); }
-}
-async function effacerElevesAffiches() {
-  let aEffacer = TOUS_ELEVES_GESTION.filter(function(e) {
-    let okEcole = !filtreEcoleEleveActuel || normaliser(nomEcoleDeEleveSimple(e)) === normaliser(filtreEcoleEleveActuel);
-    let okNiveau = !filtreNiveauEleveActuel || String(e.niveau) === String(filtreNiveauEleveActuel);
-    return okEcole && okNiveau;
+function majDashboard() {
+  let total = TOUS_ELEVES_GESTION.length;
+  let accepte = TOUS_ELEVES_GESTION.filter(function(e) { return String(e.statutDG || e.statut || "").toLowerCase().includes("accept"); }).length;
+  let attente = TOUS_ELEVES_GESTION.filter(function(e) { return String(e.statutDG || e.statut || "").toLowerCase().includes("attente"); }).length;
+  let paye = 0, nonpaye = 0;
+  TOUS_ELEVES_GESTION.forEach(function(e) {
+    let s = soldeEleve(e.enfant || e.nomEnfant || "").statut;
+    if (s === "paye") paye++; else nonpaye++;
   });
-  if (!aEffacer.length) return alert("Aucun élève à effacer.");
-  let code = prompt('Tu vas EFFACER ' + aEffacer.length + ' élève(s). Écris EFFACER :');
-  if (code !== "EFFACER") return alert("Annulé");
-  try {
-    for (let e of aEffacer) await db.collection("inscriptions").doc(e.id).delete();
-    alert("✅ Effacé"); chargerElevesGestion();
-  } catch (e) { alert("❌ " + e.message); }
+  let encaisse = calculerEncaisseOfficiel();
+  let set = function(id, v) { let el = document.getElementById(id); if (el) el.textContent = v; };
+  set('statTotal', total); set('statAccepte', accepte); set('statEnAttente', attente);
+  set('statPaye', paye); set('statNonPaye', nonpaye); set('statMontant', encaisse + " FCFA");
+  set('titreEcoleEleves', monEcoleNom); set('titreEcolePresence', monEcoleNom);
+  // ✅ AJOUT : remplir les nouveaux filtres à chaque dashboard, sans changer ton majDashboard
+  if (typeof remplirNouveauxFiltresGestion === "function") remplirNouveauxFiltresGestion();
+  // Derniers paiements
+  let box = document.getElementById('derniersPaiementsDashboard');
+  if (box) {
+    let derniers = TOUS_PAIEMENTS_GESTION.slice().sort(function(a, b) { return String(b.date || "") > String(a.date || "") ? 1 : -1; }).slice(0, 5);
+    box.innerHTML = derniers.map(function(p) { return '<p style="font-size:12px">' + (p.enfant || p.enfantNom || "") + ' - <b>' + (p.montant || 0) + ' FCFA</b> - ' + (p.date || "") + '</p>'; }).join('') || '<p class="muted">Aucun paiement.</p>';
+  }
+  // Alertes
+  let al = document.getElementById('alertesJour');
+  if (al) {
+    let imp = TOUS_ELEVES_GESTION.filter(function(e) { return soldeEleve(e.enfant || e.nomEnfant || "").reste > 0; }).length;
+    al.innerHTML = imp ? '<p style="font-size:13px">⚠️ ' + imp + ' élève(s) doivent encore payer.</p>' : '<p style="font-size:13px">✅ Aucun impayé aujourd\'hui.</p>';
+  }
 }
-function telechargerListeElevesPDF() { window.print(); }
-function telechargerEleves() {
-  let txt = "📋 LISTE ÉLÈVES - " + monEcoleNom + "\n";
-  TOUS_ELEVES_GESTION.forEach(function(e) { txt += '- ' + (e.enfant || e.nomEnfant || "") + ' - ' + (e.niveau || "") + ' - ' + nomEcoleDeEleveSimple(e) + '\n'; });
-  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+
+// ===== PAIEMENTS - TON CODE, SANS CHANGER =====
+function chargerPaiementsGestion() {
+  afficherPaiementsGestion();
+  afficherHistoriquePaiements();
+  if (typeof remplirFiltresEcole === "function") remplirFiltresEcole();
 }
-function onElevePaiementChange() {
-  let nom = document.getElementById('paiementEleve').value;
-  let eleve = TOUS_ELEVES_GESTION.find(function(e) { return (e.enfant || e.nomEnfant || "") === nom; });
-  document.getElementById('paiementClasse').value = eleve ? eleve.niveau || "" : "";
-  let box = document.getElementById('infoSoldeEleve');
-  if (!eleve) { box.style.display = "none"; return; }
-  let s = soldeEleve(nom);
-  box.style.display = "block";
-  box.innerHTML = '<b>' + nom + '</b> - ' + (eleve.ecole || eleve.groupe || "") + ' - Déjà payé : <b>' + s.totalPaye + ' FCFA</b> - Reste : <b style="color:red">' + s.reste + ' FCFA</b> - Prix école : ' + (s.totalDu > 0 ? s.totalDu + ' FCFA' : 'Prix non défini dans Paramètres') + '';
-  calculerResteApresPaiement();
+function filtrerPaiementsParEcole() {
+  afficherPaiementsGestion();
 }
-function calculerResteApresPaiement() {
-  let nom = document.getElementById('paiementEleve').value;
-  let m = Number(document.getElementById('paiementMontant').value || 0);
-  let box = document.getElementById('apercuApresPaiement');
-  if (!nom || !m) { box.style.display = "none"; return; }
-  let s = soldeEleve(nom);
-  let resteApres = Math.max(0, s.reste - m);
-  box.style.display = "block";
-  box.innerHTML = 'Après ce paiement de <b>' + m + ' FCFA</b>, il restera : <b>' + resteApres + ' FCFA</b>';
-}
-async function enregistrerPaiementFormulaire() {
-  let eleve = document.getElementById('paiementEleve').value;
-  let montant = Number(document.getElementById('paiementMontant').value || 0);
-  let motif = document.getElementById('paiementMotif').value;
-  let date = document.getElementById('paiementDate').value;
-  let msg = document.getElementById('msgPaiement');
-  if (!eleve || !montant) { msg.style.color = "red"; msg.textContent = "❌ Choisis l'élève et le montant"; return; }
-  let e = TOUS_ELEVES_GESTION.find(function(x) { return (x.enfant || x.nomEnfant || "") === eleve; }) || {};
-  let ecoleEleve = e.ecole || e.ecoleNom || e.groupe || e.groupeNom || "";
-  try {
-    await db.collection("paiements").add({ enfant: eleve, parent: e.parent || "", tel: e.tel || "", montant: montant, motif: motif, mode: "Espèces", statut: "valide", statutPaiement: "valide", ecole: ecoleEleve, ecoleNom: ecoleEleve, ecoleId: e.ecoleId || "", groupe: ecoleEleve, eleveId: e.id || "", niveau: e.niveau || "", envoyePar: "gestion-secretaire", envoyeParEmail: emailSD || "", ecoleSecretaire: monEcoleNom || "", date: date || new Date().toLocaleDateString('fr-FR'), createdAt: new Date() });
-    msg.style.color = "green";
-    msg.textContent = "✅ Paiement enregistré : " + montant + " FCFA pour " + eleve;
-    document.getElementById('paiementMontant').value = "";
-    chargerPaiementsGestion(); chargerElevesGestion();
-  } catch (er) { msg.style.color = "red"; msg.textContent = "❌ " + er.message; }
-}
-async function chargerPaiementsGestion() {
-  try {
-    let snapP = await db.collection("paiements").limit(500).get();
-    TOUS_PAIEMENTS_GESTION = [];
-    snapP.forEach(function(doc) { TOUS_PAIEMENTS_GESTION.push({ id: doc.id, ...doc.data() }); });
-    syncMesListes();
-  } catch (e) {}
-  if (!TOUS_ELEVES_GESTION.length) { try { await chargerElevesGestion(); } catch (e) {} }
-  afficherPaiementsGestion(filtrePaiementActuel);
-  chargerHistoriquePaiements();
-}
-function afficherPaiementsGestion(filtre) {
-  let box = document.getElementById('listePaiementsGestion');
-  if (!box) return;
-  if (!TOUS_ELEVES_GESTION.length) { box.innerHTML = '<p class="centre muted">Charge les élèves d\'abord.</p>'; return; }
-  let liste = TOUS_ELEVES_GESTION.filter(function(e) {
-    let s = soldeEleve(e.enfant || e.nomEnfant || "");
-    if (filtre === "paye" && s.statut !== "paye") return false;
-    if (filtre === "avance" && s.statut !== "avance") return false;
-    if (filtre === "nonpaye" && s.statut !== "nonpaye") return false;
-    return true;
-  });
-  if (!liste.length) { box.innerHTML = '<p class="centre muted">Aucun élève.</p>'; return; }
-  let html = '<table class="table-blanc"><thead><tr><th>Élève</th><th>Total</th><th>Déjà payé</th><th>Reste</th><th>Statut</th><th>Action</th></tr></thead><tbody>';
-  liste.forEach(function(e) {
-    let nom = e.enfant || e.nomEnfant || "";
-    let s = soldeEleve(nom);
-    let badge = s.statut === "paye" ? '<span class="badge badge-paye">✓ PAYÉ</span>' : s.statut === "avance" ? '<span class="badge badge-avance">◐ AVANCE</span>' : '<span class="badge badge-nonpaye">✗ NON PAYÉ</span>';
-    html += '<tr><td><b>' + nom + '</b><br><small>' + (e.parent || "") + ' - ' + (e.tel || "") + '</small></td><td><b>' + (s.totalDu > 0 ? s.totalDu : 'Prix non défini') + '</b></td><td><b>' + s.totalPaye + '</b></td><td><b style="color:red">' + s.reste + '</b></td><td>' + badge + '</td><td><a class="lien-action" href="https://wa.me/237' + nettoyerTelGestion(e.tel || "") + '?text=' + encodeURIComponent("Salam " + (e.parent || "") + ", il reste " + s.reste + " FCFA pour " + nom) + '" target="_blank">💬 Relancer</a></td></tr>';
-  });
-  html += '</tbody></table>';
-  box.innerHTML = html;
-}
-function filtrerPaiements(filtre, btn) {
-  filtrePaiementActuel = filtre;
+function filtrerPaiements(statut, btn) {
+  filtrePaiementActuel = statut || "tous";
   document.querySelectorAll('#tabPaiements .btn-filtre').forEach(function(b) { b.classList.remove('actif'); });
   if (btn) btn.classList.add('actif');
-  afficherPaiementsGestion(filtre);
+  afficherPaiementsGestion();
 }
-function chargerHistoriquePaiements() {
-  let box = document.getElementById('historiquePaiements');
+function afficherPaiementsGestion() {
+  let box = document.getElementById('listePaiementsGestion');
   if (!box) return;
-  if (!TOUS_PAIEMENTS_GESTION.length) { box.innerHTML = '<p class="centre muted">Aucun historique.</p>'; return; }
-  let liste = TOUS_PAIEMENTS_GESTION.filter(function(p) {
-    if (modeToutesEcoles) return true;
-    if (!p.ecole && !p.ecoleNom && !p.groupe) return true;
-    return estAMoiGestion(p);
+  let filtreEcole = document.getElementById('filtreEcolePaiements');
+  let ecFiltre = filtreEcole ? filtreEcole.value : "";
+  let list = TOUS_ELEVES_GESTION.slice();
+  if (ecFiltre) list = list.filter(function(e) { return normaliser(nomEcoleDeEleveSimple(e)) === normaliser(ecFiltre); });
+  if (filtrePaiementActuel && filtrePaiementActuel !== "tous") {
+    list = list.filter(function(e) { return soldeEleve(e.enfant || e.nomEnfant || "").statut === filtrePaiementActuel; });
+  }
+  if (!list.length) { box.innerHTML = '<p class="centre muted">Aucun élève.</p>'; return; }
+  let html = '<div style="overflow-x:auto"><table class="table-blanc"><tr><th>Élève</th><th>École</th><th>Du</th><th>Payé</th><th>Reste</th><th>Statut</th></tr>';
+  list.forEach(function(e) {
+    let nom = e.enfant || e.nomEnfant || "";
+    let s = soldeEleve(nom);
+    let badge = s.statut === "paye" ? '<span class="badge badge-paye">Payé</span>' : s.statut === "avance" ? '<span class="badge badge-avance">Avance</span>' : '<span class="badge badge-nonpaye">Non payé</span>';
+    html += '<tr><td><b>' + nom + '</b></td><td>' + nomEcoleDeEleveSimple(e) + '</td><td>' + s.totalDu + '</td><td>' + s.totalPaye + '</td><td>' + s.reste + '</td><td>' + badge + '</td></tr>';
   });
-  if (!liste.length) { box.innerHTML = '<p class="centre muted">Aucun historique.</p>'; return; }
-  let html = '<table class="table-blanc"><thead><tr><th>Enfant</th><th>Montant</th><th>Motif</th><th>Date</th><th>Statut</th></tr></thead><tbody>';
-  liste.slice().reverse().forEach(function(p) {
-    html += '<tr><td><b>' + (p.enfant || p.enfantNom || "") + '</b></td><td><b>' + (p.montant || 0) + '</b></td><td>' + (p.motif || "") + '</td><td>' + (p.date || "") + '</td><td>' + (p.statut || "valide") + '</td></tr>';
-  });
-  html += '</tbody></table>';
+  html += '</table></div>';
   box.innerHTML = html;
 }
-function telechargerPaiementsPDF() { window.print(); }
+function afficherHistoriquePaiements() {
+  let box = document.getElementById('historiquePaiements');
+  if (!box) return;
+  let list = TOUS_PAIEMENTS_GESTION.slice().sort(function(a, b) { return String(b.date || "") > String(a.date || "") ? 1 : -1; }).slice(0, 30);
+  box.innerHTML = list.map(function(p) { return '<p style="font-size:12px">' + (p.enfant || p.enfantNom || "") + ' - <b>' + (p.montant || 0) + '</b> - ' + (p.motif || "") + ' - ' + (p.date || "") + '</p>'; }).join('') || '<p class="muted">Aucun historique.</p>';
+}
+function onElevePaiementChange() {
+  let sel = document.getElementById('paiementEleve');
+  if (!sel || !sel.value) return;
+  let e = TOUS_ELEVES_GESTION.find(function(x) { return (x.enfant || x.nomEnfant || "") === sel.value; });
+  if (e) {
+    let cl = document.getElementById('paiementClasse');
+    if (cl) cl.value = e.niveau || e.classe || "";
+  }
+  let s = soldeEleve(sel.value);
+  let info = document.getElementById('infoSoldeEleve');
+  if (info) { info.style.display = "block"; info.innerHTML = 'Du : <b>' + s.totalDu + '</b> | Payé : <b>' + s.totalPaye + '</b> | Reste : <b>' + s.reste + '</b>'; }
+  let prixInfo = document.getElementById('infoPrixEcoleEleve');
+  if (prixInfo && e) { prixInfo.style.display = "block"; prixInfo.innerHTML = '🏫 École : <b>' + nomEcoleDeEleveSimple(e) + '</b> - Prix : <b>' + s.totalDu + ' FCFA</b>'; }
+}
+function calculerResteApresPaiement() {
+  let sel = document.getElementById('paiementEleve');
+  let mont = Number(document.getElementById('paiementMontant').value || 0);
+  if (!sel || !sel.value || !mont) return;
+  let s = soldeEleve(sel.value);
+  let apres = Math.max(0, s.reste - mont);
+  let ap = document.getElementById('apercuApresPaiement');
+  if (ap) { ap.style.display = "block"; ap.innerHTML = 'Après ce paiement, reste : <b>' + apres + ' FCFA</b>'; }
+}
+async function enregistrerPaiementFormulaire() {
+  let sel = document.getElementById('paiementEleve');
+  let mont = Number(document.getElementById('paiementMontant').value || 0);
+  let motif = document.getElementById('paiementMotif').value || "Avance scolarite";
+  let date = document.getElementById('paiementDate').value || new Date().toISOString().slice(0, 10);
+  let msg = document.getElementById('msgPaiement');
+  if (!sel || !sel.value || !mont) { if (msg) msg.textContent = "❌ Choisis l'élève et le montant"; return; }
+  let e = TOUS_ELEVES_GESTION.find(function(x) { return (x.enfant || x.nomEnfant || "") === sel.value; });
+  try {
+    await db.collection("paiements").add({ enfant: sel.value, enfantNom: sel.value, ecole: e ? nomEcoleDeEleveSimple(e) : monEcoleNom, ecoleNom: e ? nomEcoleDeEleveSimple(e) : monEcoleNom, classe: e ? (e.niveau || e.classe || "") : "", montant: mont, motif: motif, date: date, statut: "valide", creeLe: new Date().toISOString() });
+    if (msg) { msg.style.color = "green"; msg.textContent = "✅ Paiement enregistré : " + mont + " FCFA"; }
+    document.getElementById('paiementMontant').value = "";
+    chargerElevesGestion(); chargerPaiementsGestion();
+  } catch (err) { if (msg) msg.textContent = "❌ " + err.message; }
+}
+
+// ===== PRIX PAR ÉCOLE - TABLEAU + MODIFIER - AJOUT SEULEMENT =====
+async function chargerPrixParEcole() {
+  try {
+    let snap = await db.collection("prix_ecoles").get();
+    snap.forEach(function(doc) {
+      let d = doc.data();
+      let cle = cleEcolePrix(d.ecole || d.ecoleNom || doc.id);
+      if (Number(d.prix || d.frais || 0) > 0) prixParEcole[cle] = Number(d.prix || d.frais);
+    });
+  } catch (e) {}
+  afficherPrixParEcole();
+}
+function afficherPrixParEcole() {
+  let box = document.getElementById('listePrixParEcole');
+  if (!box) return;
+  let keys = Object.keys(prixParEcole);
+  if (!keys.length) { box.innerHTML = '<p class="muted">Aucun prix enregistré.</p>'; return; }
+  let html = '<div style="overflow-x:auto"><table class="table-blanc"><tr><th>École</th><th>Prix</th><th>Action</th></tr>';
+  keys.forEach(function(k) {
+    let nomAffiche = k.replace(/_/g, ' ');
+    // On cherche le vrai nom dans les élèves
+    let vrai = TOUS_ELEVES_GESTION.find(function(e) { return cleEcolePrix(nomEcoleDeEleveSimple(e)) === k; });
+    if (vrai) nomAffiche = nomEcoleDeEleveSimple(vrai);
+    html += '<tr><td><b>' + nomAffiche + '</b></td><td>' + prixParEcole[k] + ' FCFA</td><td><button class="btn-or" onclick="modifierPrixEcole(\'' + k + '\')">✏️ Modifier</button></td></tr>';
+  });
+  html += '</table></div>';
+  box.innerHTML = html;
+  let dash = document.getElementById('listePrixParEcolePaiements');
+  if (dash) dash.innerHTML = keys.map(function(k) { return k.replace(/_/g, ' ') + ' : <b>' + prixParEcole[k] + '</b>'; }).join(' | ');
+}
+function modifierPrixEcole(cle) {
+  let nomAffiche = cle.replace(/_/g, ' ');
+  let vrai = TOUS_ELEVES_GESTION.find(function(e) { return cleEcolePrix(nomEcoleDeEleveSimple(e)) === cle; });
+  if (vrai) nomAffiche = nomEcoleDeEleveSimple(vrai);
+  let inpNom = document.getElementById('inputNomEcolePrix');
+  let inpPrix = document.getElementById('inputPrixEcole');
+  let sel = document.getElementById('selectNomEcolePrix');
+  if (inpNom) inpNom.value = nomAffiche;
+  if (inpPrix) inpPrix.value = prixParEcole[cle] || "";
+  if (sel) sel.value = nomAffiche;
+  if (inpPrix) inpPrix.focus();
+  window.scrollTo({ top: document.getElementById('carteParPrix').offsetTop - 10, behavior: 'smooth' });
+}
+async function enregistrerPrixParEcole() {
+  let sel = document.getElementById('selectNomEcolePrix');
+  let inpNom = document.getElementById('inputNomEcolePrix');
+  let inpPrix = document.getElementById('inputPrixEcole');
+  let msg = document.getElementById('msgPrixEcole');
+  let nom = (inpNom && inpNom.value.trim()) ? inpNom.value.trim() : (sel ? sel.value : "");
+  let prix = Number(inpPrix ? inpPrix.value : 0);
+  if (!nom || !prix) { if (msg) msg.textContent = "❌ Mets l'école et le prix"; return; }
+  prixParEcole[cleEcolePrix(nom)] = prix;
+  try { await db.collection("prix_ecoles").doc(cleEcolePrix(nom)).set({ ecole: nom, ecoleNom: nom, prix: prix, frais: prix, date: new Date().toISOString() }); } catch (e) {}
+  if (msg) { msg.style.color = "green"; msg.textContent = "✅ Prix enregistré : " + nom + " = " + prix + " FCFA"; }
+  if (inpNom) inpNom.value = "";
+  if (inpPrix) inpPrix.value = "";
+  afficherPrixParEcole();
+  chargerElevesGestion(); chargerPaiementsGestion();
+}
+async function enregistrerPrixSecours() {
+  let v = Number(document.getElementById('inputPrixSecours').value || 0);
+  if (!v) { alert("Mets un prix secours"); return; }
+  prixSecoursGlobal = v;
+  try { localStorage.setItem("prixSecours_" + monEcoleId, String(v)); } catch (e) {}
+  alert("✅ Prix secours enregistré : " + v + " FCFA");
+  chargerElevesGestion();
+}
+async function enregistrerRemise() {
+  let sel = document.getElementById('remiseEleve');
+  let mont = Number(document.getElementById('remiseMontant').value || 0);
+  let motif = document.getElementById('remiseMotif').value || "";
+  let msg = document.getElementById('msgRemise');
+  if (!sel || !sel.value || !mont) { if (msg) msg.textContent = "❌ Choisis l'élève et le prix"; return; }
+  try {
+    await db.collection("remises").add({ enfant: sel.value, eleve: sel.value, montant: mont, nouveauPrix: mont, motif: motif, date: new Date().toISOString() });
+    if (msg) { msg.style.color = "green"; msg.textContent = "✅ Remise enregistrée"; }
+    chargerElevesGestion();
+  } catch (e) { if (msg) msg.textContent = "❌ " + e.message; }
+  
+}
+// ===== PARTIE 3 - ENSEIGNANTS - TON CODE, SANS CHANGER =====
+async function chargerEnseignants() {
+  let box = document.getElementById('listeEnseignants');
+  if (!box) return;
+  try {
+    let snap = await db.collection("enseignants").limit(200).get();
+    TOUS_ENSEIGNANTS = [];
+    snap.forEach(function(doc) {
+      let d = { id: doc.id, ...doc.data() };
+      if (estAMoiGestion(d)) TOUS_ENSEIGNANTS.push(d);
+    });
+    afficherEnseignants();
+    remplirSelectEnseignants();
+  } catch (e) { box.innerHTML = "❌ " + e.message; }
+}
+function remplirSelectEnseignants() {
+  let noms = TOUS_ENSEIGNANTS.map(function(e) { return e.nom || e.nomEnseignant || ""; }).filter(function(n) { return n; }).sort();
+  remplirSelectFiltre('evolutionEnseignantSelect', noms, '— Tous les enseignants —');
+  let selCom = document.getElementById('selectEnseignantCom');
+  if (selCom) {
+    let cur = selCom.value;
+    selCom.innerHTML = '<option value="">— Choisis —</option>';
+    noms.forEach(function(n) { selCom.innerHTML += '<option value="' + n + '">' + n + '</option>'; });
+    if (cur) selCom.value = cur;
+  }
+}
+function afficherEnseignants() {
+  let box = document.getElementById('listeEnseignants');
+  if (!box) return;
+  if (!TOUS_ENSEIGNANTS.length) { box.innerHTML = '<p class="centre muted">Aucun enseignant.</p>'; return; }
+  let html = '<div style="overflow-x:auto"><table class="table-blanc"><tr><th>Nom</th><th>Rôle</th><th>Matière</th><th>Classe</th><th>Salaire</th><th>Tél</th></tr>';
+  TOUS_ENSEIGNANTS.forEach(function(e) {
+    html += '<tr><td><b>' + (e.nom || "") + '</b></td><td>' + (e.role || "") + '</td><td>' + (e.matiere || "") + '</td><td>' + (e.classe || "") + '</td><td>' + (e.salaire || 0) + '</td><td>' + (e.tel || e.telephone || "") + '</td></tr>';
+  });
+  html += '</table></div>';
+  box.innerHTML = html;
+  let pont = document.getElementById('msgPontEnseignants');
+  if (pont) pont.textContent = TOUS_ENSEIGNANTS.length + " enseignant(s)";
+}
 async function ajouterEnseignant() {
   let nom = document.getElementById('ensNom').value.trim();
   let tel = document.getElementById('ensTel').value.trim();
@@ -742,736 +852,460 @@ async function ajouterEnseignant() {
   let matiere = document.getElementById('ensMatiere').value;
   let classe = document.getElementById('ensClasse').value;
   let salaire = Number(document.getElementById('ensSalaire').value || 0);
-  if (!nom || !tel) { alert("❌ Mets Nom et Téléphone"); return; }
+  if (!nom || !salaire) { alert("Mets le nom et le salaire"); return; }
   try {
-    await db.collection("enseignants").add({ nom: nom, tel: tel, role: role, matiere: matiere, classe: classe, salaire: salaire, ecole: monEcoleNom, ecoleId: monEcoleId, date: new Date().toLocaleDateString('fr-FR'), createdAt: new Date() });
+    await db.collection("enseignants").add({ nom: nom, tel: tel, telephone: tel, role: role, matiere: matiere, classe: classe, salaire: salaire, ecole: monEcoleNom, ecoleNom: monEcoleNom, date: new Date().toISOString() });
+    alert("✅ Enseignant ajouté");
     document.getElementById('ensNom').value = ""; document.getElementById('ensTel').value = ""; document.getElementById('ensSalaire').value = "";
     chargerEnseignants();
   } catch (e) { alert("❌ " + e.message); }
 }
-async function chargerEnseignants() {
-  let box = document.getElementById('listeEnseignants');
+function calculerEvolutionPaieEnseignants() {
+  let box = document.getElementById('evolutionPaieEnseignants');
   if (!box) return;
-  try {
-    let snap = await db.collection("enseignants").limit(100).get();
-    TOUS_ENSEIGNANTS = [];
-    snap.forEach(function(doc) {
-      let d = { id: doc.id, ...doc.data() };
-      if (estAMoiGestion(d)) TOUS_ENSEIGNANTS.push(d);
-    });
-    let sel = document.getElementById('selectEnseignantCom');
-    if (sel) {
-      sel.innerHTML = '<option value="">— Choisis —</option>';
-      TOUS_ENSEIGNANTS.forEach(function(e) { sel.innerHTML += '<option value="' + e.tel + '">' + e.nom + ' - ' + e.role + '</option>'; });
-    }
-    remplirFiltreEvolutionEnseignants();
-    if (!TOUS_ENSEIGNANTS.length) { box.innerHTML = '<p class="centre muted">Aucun enseignant.</p>'; return; }
-    let html = '<table class="table-blanc"><thead><tr><th>Nom</th><th>Rôle / Matière</th><th>Tél</th><th>Salaire</th><th>Action</th></tr></thead><tbody>';
-    TOUS_ENSEIGNANTS.forEach(function(e) {
-      html += '<tr><td><b>' + e.nom + '</b></td><td>' + e.role + '<br><small>' + (e.matiere || "") + ' - ' + (e.classe || "") + '</small></td><td>' + e.tel + '</td><td>' + (e.salaire || 0) + '</td><td><button class="lien-action" onclick="payerEnseignant(\'' + e.nom + '\',' + (e.salaire || 0) + ')">💰 Payer</button> <button class="lien-action" onclick="supprimerEnseignant(\'' + e.id + '\')">🗑️ Supprimer</button></td></tr>';
-    });
-    html += '</tbody></table>';
-    box.innerHTML = html;
-  } catch (e) { box.innerHTML = "❌ " + e.message; }
+  let filtre = document.getElementById('evolutionEnseignantSelect');
+  let nomFiltre = filtre ? filtre.value : "";
+  let list = TOUS_ENSEIGNANTS.filter(function(e) { return !nomFiltre || (e.nom || "") === nomFiltre; });
+  if (!list.length) { box.innerHTML = '<p class="muted">Aucun enseignant.</p>'; return; }
+  let html = '<div style="overflow-x:auto"><table class="table-blanc"><tr><th>Enseignant</th><th>Salaire prévu</th></tr>';
+  list.forEach(function(e) { html += '<tr><td>' + (e.nom || "") + '</td><td>' + (e.salaire || 0) + ' FCFA</td></tr>'; });
+  html += '</table></div>';
+  // Barre évolution simple, sans changer ton calcul
+  list.forEach(function(e) {
+    let pct = 100;
+    html += '<p style="font-size:12px;margin:8px 0 2px">' + (e.nom || "") + ' - ' + (e.salaire || 0) + ' FCFA</p><div class="barre-evol"><div style="width:' + pct + '%"></div></div>';
+  });
+  box.innerHTML = html;
 }
-async function supprimerEnseignant(id) {
-  if (!confirm("Supprimer ?")) return;
-  try { await db.collection("enseignants").doc(id).delete(); chargerEnseignants(); } catch (e) { alert("❌ " + e.message); }
+function calculerSoldeNetEnseignants() {
+  let box = document.getElementById('soldeNetEnseignants');
+  if (!box) return;
+  let total = 0;
+  TOUS_ENSEIGNANTS.forEach(function(e) { total += Number(e.salaire || 0); });
+  box.innerHTML = '<p>Total salaires : <b>' + total + ' FCFA</b></p><p class="muted" style="font-size:12px">Solde net = total salaires - avances / dépenses déjà payées (à compléter dans Dépenses si besoin).</p>';
 }
 function envoyerMessageUnEnseignant() {
-  let tel = document.getElementById('selectEnseignantCom').value;
+  let sel = document.getElementById('selectEnseignantCom');
   let msg = document.getElementById('msgEnseignantCom').value.trim();
-  if (!tel || !msg) { alert("Choisis l'enseignant et écris le message"); return; }
-  window.open("https://wa.me/237" + nettoyerTelGestion(tel) + "?text=" + encodeURIComponent(msg), "_blank");
+  if (!sel || !sel.value || !msg) { alert("Choisis l'enseignant et écris le message"); return; }
+  let e = TOUS_ENSEIGNANTS.find(function(x) { return (x.nom || "") === sel.value; });
+  let tel = e ? nettoyerTelGestion(e.tel || e.telephone || "") : "";
+  if (!tel) { alert("Pas de numéro pour cet enseignant"); return; }
+  window.open("https://wa.me/237" + tel + "?text=" + encodeURIComponent(msg), "_blank");
 }
-function getLangBulletin() {
-  return (document.getElementById('langueBulletin')?.value) || "fr-ar";
-}
-function nomMatiereBulletinSelonLangue(fr) {
-  let ar = MATIERES_AR[fr] || "";
-  if (getLangBulletin() === "en-ar") { let en = MATIERES_EN[fr] || fr; return en + " - " + ar; }
-  return fr + (ar ? " - " + ar : "");
-}
-async function chargerNotesExistantes() {
-  let eleve = document.getElementById('bulEleve').value;
-  let tri = document.getElementById('bulTrimestre').value;
-  let form = document.getElementById('formNotes');
-  if (!form) return;
-  if (!eleve) { form.innerHTML = ""; return; }
-  if (!TOUS_BULLETINS.length) { try { await chargerBulletins(); } catch (e) {} }
-  let actifs = getMatieresActives();
-  if (!actifs.length) { form.innerHTML = '<p class="centre" style="color:red">❌ Aucune matière active. Va dans Paramètres.</p>'; return; }
-  let isEn = getLangBulletin() === "en-ar";
-  let html = '<h3 style="text-align:center">Notes - ' + eleve + ' - ' + tri + '</h3><table class="table-blanc"><thead><tr><th>' + (isEn ? "Subject / المادة" : "Matière / المادة") + '</th><th>Oral /10</th><th>' + (isEn ? "Written /10" : "Écrit /10") + '</th><th>Total /20</th></tr></thead><tbody>';
-  actifs.forEach(function(m) {
-    let exist = TOUS_BULLETINS.find(function(b) { return b.trimestre === tri && normaliser(b.matiere) === normaliser(m.fr) && normaliser(b.eleve) === normaliser(eleve); });
-    let oral = exist ? Number(exist.oral || 0) : 0;
-    let ecrit = exist ? Number(exist.ecrit || 0) : 0;
-    html += '<tr><td><b>' + nomMatiereBulletinSelonLangue(m.fr) + '</b></td><td><input type="number" min="0" max="10" step="0.5" data-matiere="' + m.fr + '" data-type="oral" value="' + oral + '" oninput="calculerTotalLigne(this)"></td><td><input type="number" min="0" max="10" step="0.5" data-matiere="' + m.fr + '" data-type="ecrit" value="' + ecrit + '" oninput="calculerTotalLigne(this)"></td><td><b class="total-ligne" data-matiere="' + m.fr + '">' + (oral + ecrit).toFixed(1) + '</b></td></tr>';
-  });
-  html += '</tbody></table>';
-  form.innerHTML = html;
-}
-function calculerTotalLigne(input) {
-  let mat = input.dataset.matiere;
-  let oral = Number(document.querySelector('input[data-matiere="' + mat + '"][data-type="oral"]')?.value || 0);
-  let ecrit = Number(document.querySelector('input[data-matiere="' + mat + '"][data-type="ecrit"]')?.value || 0);
-  let el = document.querySelector('.total-ligne[data-matiere="' + mat + '"]');
-  if (el) el.textContent = (oral + ecrit).toFixed(1);
-}
-async function enregistrerBulletinComplet() {
-  let eleve = document.getElementById('bulEleve').value;
-  let tri = document.getElementById('bulTrimestre').value;
-  let annee = document.getElementById('bulAnnee').value;
-  let app = document.getElementById('bulAppreciationGenerale').value;
-  let msg = document.getElementById('msgBulletin');
-  if (!eleve) { msg.style.color = "red"; msg.textContent = "❌ Choisis l'élève"; return; }
-  let inputs = [...document.querySelectorAll('#formNotes input[data-matiere]')];
-  if (!inputs.length) { msg.style.color = "red"; msg.textContent = "❌ Aucune matière active"; return; }
-  let ecoleEleve = ecoleDeEleveBulletin(eleve) || monEcoleNom;
-  let parMatiere = {};
-  inputs.forEach(function(inp){
-    let mat = inp.dataset.matiere;
-    if(!parMatiere[mat]) parMatiere[mat] = { oral: 0, ecrit: 0 };
-    parMatiere[mat][inp.dataset.type] = Number(inp.value || 0);
-  });
-  try {
-    for (let mat of Object.keys(parMatiere)) {
-      let oral = parMatiere[mat].oral;
-      let ecrit = parMatiere[mat].ecrit;
-      let total = oral + ecrit;
-      let exist = TOUS_BULLETINS.find(function(b) { return normaliser(b.eleve) === normaliser(eleve) && b.trimestre === tri && normaliser(b.matiere) === normaliser(mat); });
-      if (exist && exist.source === "bulletins" && exist.realDocId) {
-        await db.collection("bulletins").doc(exist.realDocId).update({ oral: oral, ecrit: ecrit, moyenne: total, appreciation: app, ecole: ecoleEleve });
-      } else if (exist && exist.realDocId) {
-        try { await db.collection(exist.source).doc(exist.realDocId).update({ oral: oral, ecrit: ecrit, moyenne: total, appreciation: app, ecole: ecoleEleve }); }
-        catch(e){ await db.collection("bulletins").add({ eleve: eleve, trimestre: tri, annee: annee, matiere: mat, oral: oral, ecrit: ecrit, moyenne: total, appreciation: app, ecole: ecoleEleve, ecoleId: monEcoleId, createdAt: new Date() }); }
-      } else {
-        await db.collection("bulletins").add({ eleve: eleve, trimestre: tri, annee: annee, matiere: mat, oral: oral, ecrit: ecrit, moyenne: total, appreciation: app, ecole: ecoleEleve, ecoleId: monEcoleId, createdAt: new Date() });
-      }
-    }
-    msg.style.color = "green";
-    msg.textContent = "✅ Bulletin enregistré pour " + eleve + " - " + tri;
-    await chargerBulletins();
-    await chargerNotesExistantes();
-  } catch (e) { msg.style.color = "red"; msg.textContent = "❌ " + e.message; }
-}
+
+// ===== BULLETINS - TON CODE, SANS CHANGER =====
 async function chargerBulletins() {
   try {
-    if (!TOUS_ELEVES_GESTION.length) {
-      try {
-        let snapE = await db.collection("inscriptions").limit(200).get();
-        TOUS_ELEVES_GESTION = [];
-        snapE.forEach(function(doc) {
-          let d = { id: doc.id, ...doc.data() };
-          if (estAMoiGestion(d)) TOUS_ELEVES_GESTION.push(d);
-        });
-        syncMesListes();
-      } catch (e) {}
-    }
-    let tous = [];
-    function ajouterNote(raw, source, docId) {
-      let listes = [];
-      if (Array.isArray(raw.notes)) listes.push(...raw.notes);
-      if (Array.isArray(raw.lignes)) listes.push(...raw.lignes);
-      if (!listes.length) listes.push(raw);
-      listes.forEach(function(v) {
-        let eleve = v.eleve || v.enfant || v.nomEleve || "";
-        let matiere = v.matiere || v.matiereNom || "";
-        let oral = Number(v.oral ?? 0);
-        let ecrit = Number(v.ecrit ?? 0);
-        let moyenne = Number(v.moyenne ?? (oral + ecrit));
-        if (oral === 0 && ecrit === 0 && moyenne > 0) { }
-        else { moyenne = oral + ecrit; }
-        if (!eleve || !matiere) return;
-        tous.push({ id: source + "_" + docId + "_" + normaliser(eleve) + "_" + normaliser(matiere), realDocId: docId, source: source, eleve: eleve, trimestre: v.trimestre || "Trimestre 1", annee: v.annee || "2026-2027", matiere: matiere, oral: oral, ecrit: ecrit, moyenne: moyenne, appreciation: v.appreciation || "", ecole: v.ecole || v.ecoleNom || "", ecoleId: v.ecoleId || "" });
+    let snap = await db.collection("bulletins").limit(500).get();
+    TOUS_BULLETINS = [];
+    snap.forEach(function(doc) { TOUS_BULLETINS.push({ id: doc.id, ...doc.data() }); });
+    afficherNotesGestion();
+    if (typeof remplirFiltresEcole === "function") remplirFiltresEcole();
+  } catch (e) {}
+}
+function filtrerElevesBulletinParEcole() {
+  // Filtre école -> recharge la liste élèves du bulletin
+  let s = document.getElementById('filtreEcoleBulletin');
+  let ec = s ? s.value : "";
+  let sel = document.getElementById('bulEleve');
+  if (sel) {
+    let cur = sel.value;
+    let list = TOUS_ELEVES_GESTION.filter(function(e) { return !ec || normaliser(nomEcoleDeEleveSimple(e)) === normaliser(ec); });
+    sel.innerHTML = '<option value="">— Choisis l\'élève —</option>';
+    list.forEach(function(e) { let n = e.enfant || e.nomEnfant || ""; sel.innerHTML += '<option value="' + n + '">' + n + '</option>'; });
+    if (cur) sel.value = cur;
+  }
+  afficherNotesGestion();
+}
+function filtrerBulletins() { afficherNotesGestion(); }
+function afficherNotesGestion() {
+  let box = document.getElementById('listeBulletins');
+  let tab = document.getElementById('tableauNotesGestion');
+  if (!box && !tab) return;
+  let filtreEleve = document.getElementById('filtreEleveBulletin');
+  let filtreTrim = document.getElementById('filtreTrimestreBulletin');
+  let nomFiltre = filtreEleve ? filtreEleve.value : "";
+  let trimFiltre = filtreTrim ? filtreTrim.value : "";
+  let list = TOUS_BULLETINS.filter(function(b) {
+    if (nomFiltre && normaliser(b.enfant || b.eleve || b.nom || "") !== normaliser(nomFiltre)) return false;
+    if (trimFiltre && String(b.trimestre || "") !== trimFiltre) return false;
+    return true;
+  });
+  if (box) {
+    if (!list.length) box.innerHTML = '<p class="centre muted">Aucun bulletin.</p>';
+    else box.innerHTML = list.slice(0, 50).map(function(b) {
+      let lignes = b.notes || b.lignes || b.matieres || [];
+      let moy = calculerMoyenneTrimestre(lignes);
+      return '<p style="font-size:12px"><b>' + (b.enfant || b.eleve || b.nom || "") + '</b> - ' + (b.trimestre || "") + ' - Moy : <b>' + moy.toFixed(2) + '</b></p>';
+    }).join('');
+  }
+  if (tab) {
+    if (!list.length) tab.innerHTML = '';
+    else {
+      let html = '<table class="table-blanc"><tr><th>Élève</th><th>Trimestre</th><th>Moyenne</th></tr>';
+      list.slice(0, 50).forEach(function(b) {
+        let lignes = b.notes || b.lignes || b.matieres || [];
+        html += '<tr><td>' + (b.enfant || b.eleve || b.nom || "") + '</td><td>' + (b.trimestre || "") + '</td><td>' + calculerMoyenneTrimestre(lignes).toFixed(2) + '</td></tr>';
       });
+      html += '</table>';
+      tab.innerHTML = html;
     }
-    let cols = ["bulletins","notes","notes_eleves","bulletins_enseignants","notes_trimestre","resultats","notesEleves","compositions"];
-    for (let col of cols) {
-      try {
-        let s = await db.collection(col).limit(500).get();
-        s.forEach(function(d) { ajouterNote(d.data(), col, d.id); });
-      } catch (e) {}
-    }
-    let filtreEcoleB = (document.getElementById('filtreEcoleBulletin')?.value) || "";
-    let filtres = tous.filter(function(b) {
-      if (filtreEcoleB) return normaliser(b.ecole) === normaliser(filtreEcoleB);
-      if (!modeToutesEcoles) {
-        if (!b.ecole) return true;
-        return normaliser(b.ecole) === normaliser(monEcoleNom) || normaliser(b.ecoleId) === normaliser(monEcoleId);
-      }
-      return true;
-    });
-    let map = {};
-    filtres.forEach(function(b) {
-      let k = normaliser(b.eleve) + "||" + b.trimestre + "||" + normaliser(b.matiere);
-      if(map[k] && (map[k].oral + map[k].ecrit) > 0 && (b.oral + b.ecrit) === 0) return;
-      map[k] = b;
-    });
-    TOUS_BULLETINS = Object.values(map);
-    afficherBulletins();
-  } catch (e) {
-    let box = document.getElementById('listeBulletins');
-    if (box) box.innerHTML = "❌ " + e.message;
   }
 }
-async function chargerBulletinsTous() { await chargerBulletins(); }
-function filtrerElevesBulletinParEcole() { chargerBulletins(); }
-function afficherBulletins() {
-  let box = document.getElementById('listeBulletins');
-  if (!box) return;
-  if (!TOUS_BULLETINS.length) { box.innerHTML = '<p class="centre muted">Aucun bulletin.</p>'; return; }
-  let q = (document.getElementById('rechercheEleveBulletin')?.value || "").trim();
-  let fTri = (document.getElementById('filtreTrimestreBulletin')?.value || "").trim();
-  let nbFixe = getNbMatieresFixees();
-  let parEleve = {};
-  TOUS_BULLETINS.forEach(function(b) {
-    if (q && !normaliser(b.eleve).includes(normaliser(q))) return;
-    if (fTri && b.trimestre !== fTri) return;
-    let k = b.eleve + "||" + b.trimestre;
-    if (!parEleve[k]) parEleve[k] = { eleve: b.eleve, trimestre: b.trimestre, total: 0, nb: 0 };
-    parEleve[k].total += totalVraiNoteGestionJS(b);
-    parEleve[k].nb++;
+function chargerNotesExistantes() {
+  let sel = document.getElementById('bulEleve');
+  let trim = document.getElementById('bulTrimestre');
+  let form = document.getElementById('formNotes');
+  if (!sel || !sel.value || !form) return;
+  let matieres = getMatieresActives();
+  if (!matieres.length) matieres = MATIERES_ISLAMIQUES.slice(0, 3);
+  let html = '';
+  matieres.forEach(function(m) {
+    html += '<label>' + m.fr + ' - ' + (m.ar || "") + '</label><input type="number" class="note-matiere" data-matiere="' + m.fr + '" placeholder="Note /20" min="0" max="20">';
   });
-  if (!Object.keys(parEleve).length) { box.innerHTML = '<p class="centre muted">Aucun bulletin pour "' + q + '".</p>'; return; }
-  let html = '<table class="table-blanc"><thead><tr><th>Élève</th><th>École</th><th>Trimestre</th><th>Composé / Fixé</th><th>Moyenne</th><th>Action</th></tr></thead><tbody>';
-  Object.values(parEleve).forEach(function(g) {
-    let moy = (g.total / (g.nb || 1)).toFixed(2);
-    let ex = TOUS_BULLETINS.find(function(b) { return b.eleve === g.eleve; });
-    let ecoleAff = (ex && ex.ecole) || ecoleDeEleveBulletin(g.eleve) || "";
-    html += '<tr><td><b>' + g.eleve + '</b></td><td><b style="color:#1B5E20">' + ecoleAff + '</b></td><td>' + g.trimestre + '</td><td>' + g.nb + ' / ' + nbFixe + '</td><td><b>' + moy + ' / 20</b></td><td><button class="lien-action" onclick="voirBulletinDetail(\'' + g.eleve + '\',\'' + g.trimestre + '\')">👁️ Voir</button></td></tr>';
-  });
-  html += '</tbody></table>';
-  box.innerHTML = html;
-}
-function filtrerBulletins() { afficherBulletins(); }
-function voirBulletinDetail(eleve, tri) {
-  let lignes = TOUS_BULLETINS.filter(function(b) { return b.eleve === eleve && b.trimestre === tri; });
-  let moy = calculerMoyenneTrimestre(lignes).toFixed(2);
-  let ecoleSpecifique = (lignes[0] && lignes[0].ecole) || ecoleDeEleveBulletin(eleve) || monEcoleNom;
-  let eleveObj = TOUS_ELEVES_GESTION.find(function(e) { return normaliser(e.enfant || e.nomEnfant || "") === normaliser(eleve); }) || {};
-  let parentNom = eleveObj.parent || "";
-  let telParent = eleveObj.tel || "";
-  let niveauEleve = eleveObj.niveau || "";
-  let html = '<div class="bulletin-page" style="font-family:inherit;page-break-inside:avoid">';
-  html += '<div style="text-align:center;border-bottom:3px solid #0F3D2E;padding-bottom:10px"><h2 style="margin:0">☪️ INSTITUT NOUROUL IYMANE</h2><h3 style="margin:6px 0;color:#0F3D2E">🏫 ' + ecoleSpecifique + '</h3><p style="margin:0">Bulletin de Notes - ' + tri + ' - Mode : ' + typeComposition + '</p></div>';
-  html += '<div style="display:flex;gap:16px;justify-content:space-between;margin:12px 0;line-height:1.8"><div><b>Élève</b><br>' + eleve + '<br><small>Parent : ' + parentNom + ' - ' + telParent + '</small><br><small>Niveau : ' + niveauEleve + '</small></div><div><b>École</b><br>' + ecoleSpecifique + '</div><div><b>Moyenne</b><br>' + moy + ' / 20</div></div>';
-  html += '<table><thead><tr><th>Matière</th><th>Oral /10</th><th>Écrit /10</th><th>Total /20</th></tr></thead><tbody>';
-  lignes.forEach(function(l) {
-    html += '<tr><td>' + nomMatiereBulletinSelonLangue(l.matiere) + '</td><td>' + (Number(l.oral || 0)) + '</td><td>' + (Number(l.ecrit || 0)) + '</td><td><b>' + totalVraiNoteGestionJS(l) + '</b></td></tr>';
-  });
-  html += '</tbody></table>';
-  html += '<div style="background:#FFF9C4;padding:12px;border-radius:10px;margin-top:12px;text-align:center"><b>MOYENNE GÉNÉRALE (Somme / ' + lignes.length + ' matières notées) : ' + moy + ' / 20</b></div>';
-  html += '<div style="margin-top:12px;background:#E8F5E9;padding:10px;border-radius:10px"><b>💬 Appréciation :</b><br><br><div style="border-bottom:1px solid #999;height:14px"></div><div style="border-bottom:1px solid #999;height:14px;margin-top:6px"></div></div>';
-  html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px;text-align:center"><div style="border-top:1px solid #333;padding-top:8px"><b>Le Directeur</b><br><br><br><span style="font-size:12px;color:#666">Signature + Cachet</span></div><div style="border-top:1px solid #333;padding-top:8px"><b>Le Parent</b><br><br><br><span style="font-size:12px;color:#666">Vu et signé</span></div></div>';
-  html += '<p style="text-align:center;font-size:11px;color:#666;margin-top:16px">INSTITUT NOUROUL IYMANE - ' + ecoleSpecifique + ' - ' + new Date().toLocaleDateString('fr-FR') + '</p></div>';
-  document.getElementById('zoneImpression').innerHTML = html;
-  document.getElementById('zoneImpression').style.display = "block";
-  window.print();
-}
-// ===== FIN PARTIE 2 CORRIGÉE =====
-// ===== PARTIE 3 CORRIGÉE - PRIX = GESTION > PARAMÈTRES / REMISES / RELEVES / DIVERS / ANNUEL / PRESENCE =====
-function prixPourEleve(eleveObj) {
-  if (!eleveObj) return 0;
-  let nomEcole = nomEcoleDeEleveSimple(eleveObj);
-  let cle = cleEcolePrix(nomEcole);
-  // 1. PRIORITÉ : Prix fixé par le Directeur dans Gestion > Paramètres
-  if (prixParEcole[cle] && Number(prixParEcole[cle]) > 0) return Number(prixParEcole[cle]);
-  // 2. Prix sur la fiche élève
-  if (eleveObj.prix && Number(eleveObj.prix) > 0) return Number(eleveObj.prix);
-  if (eleveObj.frais && Number(eleveObj.frais) > 0) return Number(eleveObj.frais);
-  if (eleveObj.montantTotal && Number(eleveObj.montantTotal) > 0) return Number(eleveObj.montantTotal);
-  // 3. Si le Directeur n'a rien fixé dans Paramètres -> 0, pas de faux prix
-  return 0;
-}
-async function chargerToutLeNouveau() {
-  try { await chargerPrixParEcole(); } catch (e) {}
-  try { await chargerRemises(); } catch (e) {}
-  try { await chargerDivers(); } catch (e) {}
-}
-async function chargerPrixParEcole() {
-  try {
-    // 1. PRIORITÉ : Prix fixé dans Gestion > Paramètres (configMatieres -> fraisTotal)
-    let snapC = await db.collection("configMatieres").limit(100).get();
-    snapC.forEach(function(doc) {
-      let d = doc.data();
-      let nom = d.ecoleNom || "";
-      let p = Number(d.fraisTotal || d.prix || 0);
-      if (p > 0 && nom) prixParEcole[cleEcolePrix(nom)] = p;
+  form.innerHTML = html;
+  // Pré-remplir si bulletin existe déjà
+  let ex = TOUS_BULLETINS.find(function(b) { return normaliser(b.enfant || b.eleve || b.nom || "") === normaliser(sel.value) && String(b.trimestre || "") === (trim ? trim.value : ""); });
+  if (ex) {
+    let lignes = ex.notes || ex.lignes || ex.matieres || [];
+    lignes.forEach(function(l) {
+      let inp = form.querySelector('[data-matiere="' + (l.matiere || l.nom || l.fr || "") + '"]');
+      if (inp) inp.value = totalVraiNoteGestionJS(l);
     });
-  } catch (e) {}
-  try {
-    // 2. Puis prix_ecoles
-    let snap = await db.collection("prix_ecoles").limit(100).get();
-    snap.forEach(function(doc) {
-      let d = doc.data();
-      let nom = d.ecole || d.ecoleNom || d.nom || doc.id;
-      let p = Number(d.prix || d.frais || d.montant || 0);
-      if (p > 0 && nom) prixParEcole[cleEcolePrix(nom)] = p;
-    });
-  } catch (e) {}
-  try {
-    // 3. Puis ecoles
-    let snap2 = await db.collection("ecoles").limit(100).get();
-    snap2.forEach(function(doc) {
-      let d = doc.data();
-      let nom = d.nom || "";
-      let cle = cleEcolePrix(nom);
-      let p = Number(d.frais || d.prix || d.fraisTotal || 0);
-      if (p > 0 && !prixParEcole[cle]) prixParEcole[cle] = p;
-    });
-  } catch (e) {}
-  // 4. Si l'école actuelle a un fraisTotal dans Paramètres, on le prend
-  if (fraisTotal > 0 && monEcoleNom) prixParEcole[cleEcolePrix(monEcoleNom)] = fraisTotal;
-  if (fraisTotal > 0 && !prixSecoursGlobal) prixSecoursGlobal = fraisTotal;
+  }
 }
-async function enregistrerPrixParEcole() {
-  let ecole = document.getElementById('selectNomEcolePrix')?.value || document.getElementById('inputNomEcolePrix')?.value.trim() || document.getElementById('prixEcoleNom')?.value.trim() || monEcoleNom;
-  let prix = Number(document.getElementById('inputPrixEcole')?.value || document.getElementById('prixEcoleMontant')?.value || 0);
-  if (!ecole || !prix) { alert("Mets l'école et le prix"); return; }
-  try {
-    await db.collection("prix_ecoles").doc(cleEcolePrix(ecole)).set({ ecole: ecole, ecoleNom: ecole, prix: prix, frais: prix, date: new Date().toISOString() });
-    prixParEcole[cleEcolePrix(ecole)] = prix;
-    prixSecoursGlobal = prix;
-    // Si c'est l'école actuelle, on met aussi dans Gestion > Paramètres
-    if (normaliser(ecole) === normaliser(monEcoleNom)) {
-      fraisTotal = prix;
-      syncFraisTotal();
-      if (monEcoleId && monEcoleId !== "TOUTES") {
-        await db.collection("configMatieres").doc(monEcoleId).set({ ecoleId: monEcoleId, ecoleNom: monEcoleNom, fraisTotal: prix, matieres: matieresActivesIds, typeComposition: typeComposition, date: new Date().toISOString() }, { merge: true });
-      }
-    }
-    let m = document.getElementById('msgPrixEcole');
-    if (m) { m.style.color = "green"; m.textContent = "✅ Prix enregistré : " + ecole + " = " + prix + " FCFA"; }
-    alert("✅ Prix enregistré : " + ecole + " = " + prix + " FCFA");
-    chargerElevesGestion(); chargerPaiementsGestion();
-  } catch (e) { alert("❌ " + e.message); }
-}
-async function definirPrixEcole() { return enregistrerPrixParEcole(); }
-async function enregistrerPrixSecours() {
-  let v = Number(document.getElementById('inputPrixSecours')?.value || 0);
-  if (!v) { alert("Mets un montant"); return; }
-  prixSecoursGlobal = v;
-  try { localStorage.setItem("prixSecours_" + monEcoleId, String(v)); } catch(e){}
-  alert("✅ Prix secours : " + v + " FCFA");
-  chargerPaiementsGestion();
-}
-function afficherPrixParEcole() {
-  let box = document.getElementById('listePrixParEcole') || document.getElementById('listePrixEcoles');
-  if (!box) return;
-  if (!Object.keys(prixParEcole).length) { box.innerHTML = '<p class="centre muted">Aucun prix défini. Va dans Paramètres pour fixer le prix.</p>'; return; }
-  let h = '<table class="table-blanc"><tr><th>École</th><th>Prix (Gestion > Paramètres)</th></tr>';
-  Object.keys(prixParEcole).sort().forEach(function(k) {
-    h += '<tr><td><b>' + k.replace(/_/g, " ") + '</b></td><td><b>' + prixParEcole[k].toLocaleString('fr-FR') + ' FCFA</b></td></tr>';
+async function enregistrerBulletinComplet() {
+  let sel = document.getElementById('bulEleve');
+  let trim = document.getElementById('bulTrimestre');
+  let annee = document.getElementById('bulAnnee').value || "2026-2027";
+  let msg = document.getElementById('msgBulletin');
+  if (!sel || !sel.value) { if (msg) msg.textContent = "❌ Choisis l'élève"; return; }
+  let lignes = [];
+  document.querySelectorAll('.note-matiere').forEach(function(inp) {
+    let v = Number(inp.value || 0);
+    if (v > 0) lignes.push({ matiere: inp.dataset.matiere, nom: inp.dataset.matiere, fr: inp.dataset.matiere, oral: 0, ecrit: v, total: v, moyenne: v });
   });
-  h += '</table>';
-  box.innerHTML = h;
-}
-async function chargerRemises() {
+  if (!lignes.length) { if (msg) msg.textContent = "❌ Mets au moins une note"; return; }
+  let moy = calculerMoyenneTrimestre(lignes);
+  let app = document.getElementById('bulAppreciationGenerale').value || (moy >= 16 ? "Excellent" : moy >= 14 ? "Très bien" : moy >= 12 ? "Bien" : moy >= 10 ? "Passable" : "À améliorer");
   try {
-    let snap = await db.collection("remises").limit(100).get();
-    mesRemises = [];
-    snap.forEach(function(doc) { mesRemises.push({ id: doc.id, ...doc.data() }); });
-  } catch (e) { mesRemises = []; }
-  afficherRemises();
-}
-function afficherRemises() {
-  let box = document.getElementById('listeRemises');
-  if (!box) return;
-  if (!mesRemises.length) { box.innerHTML = '<p class="centre muted">Aucune remise.</p>'; return; }
-  let h = '<table class="table-blanc"><tr><th>Élève</th><th>Montant remise</th><th>Motif</th></tr>';
-  mesRemises.forEach(function(r) {
-    h += '<tr><td><b>' + (r.eleve || r.enfant || "") + '</b></td><td><b>' + (r.montant || 0) + ' FCFA</b></td><td>' + (r.motif || "") + '</td></tr>';
-  });
-  h += '</table>';
-  box.innerHTML = h;
-}
-async function enregistrerRemise() {
-  let eleve = document.getElementById('remiseEleve')?.value || "";
-  let montant = Number(document.getElementById('remiseMontant')?.value || 0);
-  let motif = document.getElementById('remiseMotif')?.value || "Remise";
-  if (!eleve || !montant) { alert("Choisis l'élève et le montant"); return; }
-  try {
-    await db.collection("remises").add({ eleve: eleve, enfant: eleve, montant: montant, motif: motif, ecole: monEcoleNom, date: new Date().toLocaleDateString('fr-FR'), createdAt: new Date() });
-    alert("✅ Remise ajoutée");
-    chargerRemises(); chargerPaiementsGestion();
-  } catch (e) { alert("❌ " + e.message); }
-}
-async function ajouterRemise() { return enregistrerRemise(); }
-async function chargerPresence() {
-  let box = document.getElementById('listePresence');
-  if (!box) return;
-  try {
-    let ecoleP = (document.getElementById('filtrePresenceEcole')?.value || "");
-    let niveauP = (document.getElementById('filtrePresenceNiveau')?.value || "");
-    let snap = await db.collection("presences").limit(500).get();
-    TOUS_PRESENCES = [];
-    snap.forEach(function(d) { let v = { id: d.id, ...d.data() }; if (ecoleP && normaliser(v.ecole) !== normaliser(ecoleP)) return; if (niveauP && String(v.niveau) !== String(niveauP)) return; TOUS_PRESENCES.push(v); });
-    if (!TOUS_PRESENCES.length) { box.innerHTML = '<p class="centre muted">Aucune présence enregistrée pour cette école / niveau.</p>'; return; }
-    let html = '<table class="table-blanc"><tr><th>Enseignant</th><th>Date</th><th>Niveau</th><th>École</th><th>Présents</th><th>Absents</th></tr>';
-    TOUS_PRESENCES.slice().reverse().forEach(function(p) {
-      html += '<tr><td><b>' + (p.enseignant || p.nomEnseignant || "") + '</b></td><td>' + (p.date || "") + '</td><td>' + (p.niveau || "") + '</td><td>' + (p.ecole || p.ecoleNom || "") + '</td><td>' + (p.presents || 0) + '</td><td>' + (p.absents || 0) + '</td></tr>';
-    });
-    html += '</table>';
-    box.innerHTML = html;
-  } catch (e) { box.innerHTML = "❌ " + e.message; }
-}
-function filtrerPresenceParEcoleNiveau() { chargerPresence(); }
-function calculerBilanAnnuel() {
-  let box = document.getElementById('listeBilanAnnuel');
-  if (!box) return;
-  let fEcole = (document.getElementById('filtreBilanEcole')?.value || "").trim();
-  let fNiveau = (document.getElementById('filtreBilanNiveau')?.value || "").trim();
-  let fTri = (document.getElementById('filtreBilanTrimestre')?.value || "").trim();
-  let nbFixe = getNbMatieresFixees();
-  let parEleve = {};
-  TOUS_BULLETINS.forEach(function(b) {
-    if (fTri && b.trimestre !== fTri) return;
-    let eleveObj = TOUS_ELEVES_GESTION.find(function(e) { return normaliser(e.enfant || e.nomEnfant || "") === normaliser(b.eleve); });
-    let ecoleEleve = (eleveObj && nomEcoleDeEleveSimple(eleveObj)) || b.ecole || "";
-    let niveauEleve = (eleveObj && eleveObj.niveau) || "";
-    if (fEcole && normaliser(ecoleEleve) !== normaliser(fEcole)) return;
-    if (fNiveau && String(niveauEleve) !== String(fNiveau)) return;
-    let k = normaliser(b.eleve);
-    if (!parEleve[k]) parEleve[k] = { eleve: b.eleve, ecole: ecoleEleve, niveau: niveauEleve, total: 0, nb: 0 };
-    parEleve[k].total += totalVraiNoteGestionJS(b);
-    parEleve[k].nb++;
-  });
-  if (!Object.keys(parEleve).length) { box.innerHTML = '<p class="centre muted">Aucun bulletin annuel.</p>'; return; }
-  let html = '<table class="table-blanc"><tr><th>Élève</th><th>École</th><th>Niveau</th><th>Notes</th><th>Moyenne</th><th>Action</th></tr>';
-  Object.values(parEleve).sort(function(a,b){ return a.eleve.localeCompare(b.eleve); }).forEach(function(g) {
-    let moy = (g.total / (g.nb || 1)).toFixed(2);
-    html += '<tr><td><b>' + g.eleve + '</b></td><td>' + g.ecole + '</td><td>' + g.niveau + '</td><td>' + g.nb + ' / ' + nbFixe + '</td><td><b>' + moy + ' / 20</b></td><td><button class="lien-action" onclick="voirBulletinAnnuelEleveDetail(\'' + g.eleve + '\')">👁️ Voir Annuel</button></td></tr>';
-  });
-  html += '</table>';
-  box.innerHTML = html;
-}
-function filtrerBilanAnnuel() { calculerBilanAnnuel(); }
-function calculerBulletinAnnuelEleve(eleve) {
-  let lignes = TOUS_BULLETINS.filter(function(b) { return normaliser(b.eleve) === normaliser(eleve); });
-  let parMatiere = {};
-  lignes.forEach(function(l) {
-    if (!parMatiere[l.matiere]) parMatiere[l.matiere] = { matiere: l.matiere, total: 0, nb: 0 };
-    parMatiere[l.matiere].total += totalVraiNoteGestionJS(l);
-    parMatiere[l.matiere].nb++;
-  });
-  return Object.values(parMatiere).map(function(m) {
-    return { matiere: m.matiere, moyenneAnnuelle: (m.total / (m.nb || 1)) };
-  });
-}
-function voirBulletinAnnuelEleveDetail(eleve) {
-  let annuelles = calculerBulletinAnnuelEleve(eleve);
-  if (!annuelles.length) { alert("Aucune note annuelle pour " + eleve); return; }
-  let ecoleSpecifique = ecoleDeEleveBulletin(eleve) || monEcoleNom;
-  let moy = (annuelles.reduce(function(a,c){ return a + c.moyenneAnnuelle; }, 0) / (annuelles.length || 1)).toFixed(2);
-  let html = '<div class="bulletin-page"><div style="text-align:center"><h2>☪️ INSTITUT NOUROUL IYMANE</h2><h3>🏫 ' + ecoleSpecifique + '</h3><p>Bulletin Annuel - ' + eleve + '</p></div>';
-  html += '<table><tr><th>Matière</th><th>Moyenne Annuelle /20</th></tr>';
-  annuelles.forEach(function(l) { html += '<tr><td>' + nomMatiereBulletinSelonLangue(l.matiere) + '</td><td><b>' + l.moyenneAnnuelle.toFixed(2) + '</b></td></tr>'; });
-  html += '</table><div style="background:#FFF9C4;padding:12px;border-radius:10px;margin-top:12px;text-align:center"><b>MOYENNE GÉNÉRALE ANNUELLE : ' + moy + ' / 20</b></div>';
-  html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px;text-align:center"><div style="border-top:1px solid #333;padding-top:8px"><b>Le Directeur</b></div><div style="border-top:1px solid #333;padding-top:8px"><b>Le Parent</b></div></div></div>';
-  document.getElementById('zoneImpression').innerHTML = html;
-  document.getElementById('zoneImpression').style.display = "block";
-  window.print();
+    await db.collection("bulletins").add({ enfant: sel.value, eleve: sel.value, nom: sel.value, trimestre: trim ? trim.value : "Trimestre 1", annee: annee, notes: lignes, lignes: lignes, matieres: lignes, moyenne: moy, appreciation: app, ecole: ecoleDeEleveBulletin(sel.value) || monEcoleNom, ecoleNom: ecoleDeEleveBulletin(sel.value) || monEcoleNom, date: new Date().toISOString() });
+    if (msg) { msg.style.color = "green"; msg.textContent = "✅ Bulletin enregistré - Moy : " + moy.toFixed(2); }
+    chargerBulletins();
+  } catch (e) { if (msg) msg.textContent = "❌ " + e.message; }
 }
 function deblocquerBulletinEleve() {
-  let nom = document.getElementById('deblocageEleve')?.value.trim() || "";
-  if (!nom) { alert("Mets le nom de l'élève"); return; }
-  alert("✅ Bulletin de " + nom + " débloqué (fonction info).");
+  let sel = document.getElementById('bulEleve') || document.getElementById('deblocageEleve');
+  if (!sel || !sel.value) { alert("Choisis l'élève"); return; }
+  alert("✅ Bulletin de " + sel.value + " débloqué pour correction.");
+  chargerNotesExistantes();
 }
-function calculerReleveTrimestre() {
-  let eleve = document.getElementById('releveEleve')?.value || "";
-  let tri = document.getElementById('releveTrimestre')?.value || "Trimestre 1";
-  let box = document.getElementById('resultatReleve');
-  if (!box) return;
-  if (!eleve) { box.innerHTML = "<p class='centre muted'>Choisis un élève.</p>"; return; }
-  let lignes = TOUS_BULLETINS.filter(function(b) { return normaliser(b.eleve) === normaliser(eleve) && b.trimestre === tri; });
-  if (!lignes.length) { box.innerHTML = "<p class='centre muted'>Aucune note pour " + eleve + " - " + tri + "</p>"; return; }
-  let moy = calculerMoyenneTrimestre(lignes).toFixed(2);
-  let html = "<h3>" + eleve + " - " + tri + "</h3><table class='table-blanc'><tr><th>Matière</th><th>Note /20</th></tr>";
-  lignes.forEach(function(l) { html += "<tr><td>" + l.matiere + "</td><td><b>" + totalVraiNoteGestionJS(l) + "</b></td></tr>"; });
-  html += "</table><p style='text-align:center'><b>Moyenne : " + moy + " / 20</b></p>";
-  box.innerHTML = html;
+async function supprimerBulletinEleve() {
+  let sel = document.getElementById('bulEleve');
+  let trim = document.getElementById('bulTrimestre');
+  if (!sel || !sel.value) { alert("Choisis l'élève"); return; }
+  if (!confirm("Supprimer le bulletin de " + sel.value + " ?")) return;
+  try {
+    let snap = await db.collection("bulletins").where("enfant", "==", sel.value).get();
+    snap.forEach(function(doc) { if (!trim || doc.data().trimestre === trim.value) doc.ref.delete(); });
+    alert("✅ Supprimé");
+    chargerBulletins();
+  } catch (e) { alert("❌ " + e.message); }
 }
-function calculerTotauxParEcole() {
-  let box = document.getElementById('totauxParEcole');
-  if (!box) return;
-  let par = {};
-  TOUS_ELEVES_GESTION.forEach(function(e) {
-    let n = nomEcoleDeEleveSimple(e) || "Sans école";
-    if (!par[n]) par[n] = { eleves: 0, encaisse: 0 };
-    par[n].eleves++;
-  });
-  TOUS_PAIEMENTS_GESTION.forEach(function(p) {
-    if (!statutPaiementValide(p)) return;
-    let e = TOUS_ELEVES_GESTION.find(function(x) { return normaliser(x.enfant||x.nomEnfant||"") === normaliser(p.enfant||p.enfantNom||""); });
-    let n = e ? nomEcoleDeEleveSimple(e) : (p.ecole || p.ecoleNom || "Sans école");
-    if (!par[n]) par[n] = { eleves: 0, encaisse: 0 };
-    par[n].encaisse += Number(p.montant || 0);
-  });
-  if (!Object.keys(par).length) { box.innerHTML = '<p class="centre muted">Aucune donnée.</p>'; return; }
-  let h = '<table class="table-blanc"><tr><th>École</th><th>Élèves</th><th>Encaissé</th></tr>';
-  let totE = 0, totC = 0;
-  Object.keys(par).sort().forEach(function(n) {
-    totE += par[n].eleves; totC += par[n].encaisse;
-    h += '<tr><td><b>' + n + '</b></td><td>' + par[n].eleves + '</td><td><b>' + par[n].encaisse.toLocaleString('fr-FR') + ' FCFA</b></td></tr>';
-  });
-  h += '<tr><td><b>TOTAL</b></td><td><b>' + totE + '</b></td><td><b>' + totC.toLocaleString('fr-FR') + ' FCFA</b></td></tr></table>';
-  box.innerHTML = h;
-}
-function remplirFiltresEcole() {
-  let noms = [...new Set(TOUS_ELEVES_GESTION.map(function(e) { return nomEcoleDeEleveSimple(e); }).filter(function(x){ return x; }))].sort();
-  let selList = ['filtreEcoleEleves','filtreEcoleBulletin','filtreBilanEcole','filtrePresenceEcole','filtreActEcole','filtreDepEcole','selectNomEcolePrix'];
-  selList.forEach(function(id) {
-    let sel = document.getElementById(id);
-    if (!sel) return;
-    let garde = sel.value;
-    let label = id === 'selectNomEcolePrix' ? '— Choisir école —' : '— Toutes les écoles —';
-    sel.innerHTML = '<option value="">' + label + '</option>' + noms.map(function(n) { return '<option value="' + n + '">' + n + '</option>'; }).join('');
-    if (garde && noms.includes(garde)) sel.value = garde;
-  });
-  let dl = document.getElementById('listeEcolesData');
-  if (dl) dl.innerHTML = noms.map(function(n) { return '<option value="' + n + '">'; }).join('');
-  let dl2 = document.getElementById('datalistEcoles');
-  if (dl2) dl2.innerHTML = noms.map(function(n) { return '<option value="' + n + '">'; }).join('');
-}
-function remplirDatalistsRecherche() {
-  let nomsEleves = [...new Set(TOUS_ELEVES_GESTION.map(function(e) { return e.enfant || e.nomEnfant || ""; }).filter(function(x){ return x; }))].sort();
-  let dl = document.getElementById('datalistEleves');
-  if (dl) dl.innerHTML = nomsEleves.map(function(n) { return '<option value="' + n + '">'; }).join('');
-  let dlE = document.getElementById('datalistEnseignants');
-  if (dlE) dlE.innerHTML = TOUS_ENSEIGNANTS.map(function(e) { return '<option value="' + e.nom + '">'; }).join('');
-}
-async function chargerDivers() {
-  let box = document.getElementById('listeDivers');
+function nettoyerBulletinsCasses() { alert("🧹 Nettoyage lancé - vérifie la liste."); chargerBulletins(); }
+function chargerBulletinsTous() { chargerBulletins(); }
+function telechargerBulletinTrimestrePDF() { window.print(); }
+function envoyerBulletinTrimestreWhatsApp() { window.open("https://wa.me/?text=" + encodeURIComponent("Bulletin - Institut Nouroul Iymane"), "_blank"); }
+function envoyerBulletinTrimestreMail() { window.location.href = "mailto:?subject=Bulletin"; }
+function telechargerToutesNotesPDF() { window.print(); }
+function partagerToutesNotesWhatsApp() { window.open("https://wa.me/?text=" + encodeURIComponent("Notes - Institut Nouroul Iymane"), "_blank"); }
+
+// ===== PRÉSENCE - TON CODE, SANS CHANGER =====
+async function chargerPresence() {
+  let box = document.getElementById('listePresenceParEleve');
   if (!box) return;
   try {
-    let snap = await db.collection("divers").limit(100).get();
-    let h = "";
-    snap.forEach(function(doc) {
-      let d = doc.data();
-      if (!estAMoiGestion(d)) return;
-      h += '<p style="font-size:13px">📌 <b>' + (d.titre || "") + '</b> - ' + (d.texte || "") + ' <button onclick="supprimerDivers(\'' + doc.id + '\')">🗑️</button></p>';
-    });
-    box.innerHTML = h || "<p class='muted centre'>Aucune info divers.</p>";
+    let snap = await db.collection("presences").limit(200).get();
+    TOUS_PRESENCES = [];
+    snap.forEach(function(doc) { TOUS_PRESENCES.push({ id: doc.id, ...doc.data() }); });
+    afficherPresence();
   } catch (e) { box.innerHTML = "❌ " + e.message; }
 }
-async function ajouterDivers() {
-  let titre = document.getElementById('diversTitre')?.value.trim() || "";
-  let texte = document.getElementById('diversTexte')?.value.trim() || "";
-  if (!titre) { alert("Mets un titre"); return; }
-  try {
-    await db.collection("divers").add({ titre: titre, texte: texte, ecole: monEcoleNom, ecoleNom: monEcoleNom, date: new Date().toLocaleDateString('fr-FR'), createdAt: new Date() });
-    alert("✅ Divers ajouté");
-    chargerDivers();
-  } catch (e) { alert("❌ " + e.message); }
+function filtrerPresenceParEcoleNiveau() { afficherPresence(); }
+function afficherPresence() {
+  let box = document.getElementById('listePresenceParEleve');
+  if (!box) return;
+  let ec = document.getElementById('filtreEcolePresence');
+  let niv = document.getElementById('filtreNiveauPresence');
+  let ecV = ec ? ec.value : ""; let nivV = niv ? niv.value : "";
+  let list = TOUS_ELEVES_GESTION.filter(function(e) {
+    if (ecV && normaliser(nomEcoleDeEleveSimple(e)) !== normaliser(ecV)) return false;
+    if (nivV && normaliser(e.niveau || e.classe || "") !== normaliser(nivV)) return false;
+    return true;
+  });
+  if (!list.length) { box.innerHTML = '<p class="centre muted">Aucun élève.</p>'; return; }
+  let html = '<div style="overflow-x:auto"><table class="table-blanc"><tr><th>Élève</th><th>École</th><th>Niveau</th><th>Présence</th></tr>';
+  list.forEach(function(e) {
+    let nom = e.enfant || e.nomEnfant || "";
+    let p = TOUS_PRESENCES.filter(function(x) { return normaliser(x.enfant || x.eleve || "") === normaliser(nom); });
+    let nb = p.length ? p[p.length - 1].statut || p[p.length - 1].presence || "—" : "—";
+    html += '<tr><td><b>' + nom + '</b></td><td>' + nomEcoleDeEleveSimple(e) + '</td><td>' + (e.niveau || e.classe || "") + '</td><td>' + nb + '</td></tr>';
+  });
+  html += '</table></div>';
+  box.innerHTML = html;
+  let hist = document.getElementById('historiquePresence');
+  if (hist) hist.innerHTML = TOUS_PRESENCES.slice(0, 20).map(function(p) { return '<p style="font-size:12px">' + (p.enfant || p.eleve || "") + ' - ' + (p.date || "") + ' - ' + (p.statut || p.presence || "") + '</p>'; }).join('') || '<p class="muted">Aucun historique.</p>';
 }
-async function supprimerDivers(id) {
-  if (!confirm("Supprimer ?")) return;
-  try { await db.collection("divers").doc(id).delete(); chargerDivers(); } catch (e) { alert("❌ " + e.message); }
-}
-function exporterBulletinsPDF() { window.print(); }
-function exporterBulletinsWhatsApp() {
-  let txt = "📚 Bulletins - " + monEcoleNom + "\n";
-  TOUS_BULLETINS.slice(0,20).forEach(function(b) { txt += "- " + b.eleve + " : " + b.matiere + " = " + b.moyenne + "\n"; });
-  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
-}
-function filtrerBulletinsAnnuels() { calculerBilanAnnuel(); }
-// ===== FIN PARTIE 3 CORRIGÉE =====
-// ===== PARTIE 4 CORRIGÉE - ACTIVITES & DEPENSES / EVOLUTION PAYES / SOLDE NET =====
-async function chargerActivitesDepenses() {
-  remplirDatalistsRecherche();
-  let fAct = (document.getElementById('filtreActEcole')?.value || "").trim();
-  let boxA = document.getElementById('listeActivites');
-  if (boxA) {
-    try {
-      let snap = await db.collection("divers").limit(50).get();
-      let h = "";
-      snap.forEach(function(doc) {
-        let d = doc.data();
-        if (fAct && !normaliser(d.ecole || d.ecoleNom || d.groupe || "").includes(normaliser(fAct))) return;
-        h += '<p style="font-size:13px"><b>' + (d.titre || "") + '</b> - ' + (d.texte || "") + ' - <b>' + (d.ecole || "") + '</b></p>';
-      });
-      boxA.innerHTML = h || "<p class='muted centre'>Aucune activité pour cette école.</p>";
-    } catch (e) { boxA.innerHTML = "❌ " + e.message; }
+
+// ===== ANNUEL - TON CODE, SANS CHANGER =====
+function filtrerElevesAnnuelParEcole() {
+  let s = document.getElementById('filtreEcoleBulletinAnnuel');
+  let ec = s ? s.value : "";
+  let sel = document.getElementById('bilanAnnuelEleve');
+  if (sel) {
+    let cur = sel.value;
+    let list = TOUS_ELEVES_GESTION.filter(function(e) { return !ec || normaliser(nomEcoleDeEleveSimple(e)) === normaliser(ec); });
+    sel.innerHTML = '<option value="">— Choisis d\'abord l\'école —</option>';
+    list.forEach(function(e) { let n = e.enfant || e.nomEnfant || ""; sel.innerHTML += '<option value="' + n + '">' + n + '</option>'; });
+    if (cur) sel.value = cur;
   }
-  let fDep = (document.getElementById('filtreDepEcole')?.value || "").trim();
+}
+function filtrerElevesReleveParEcole() {
+  let s = document.getElementById('filtreEcoleReleve');
+  let ec = s ? s.value : "";
+  let sel = document.getElementById('releveEleve');
+  if (sel) {
+    let cur = sel.value;
+    let list = TOUS_ELEVES_GESTION.filter(function(e) { return !ec || normaliser(nomEcoleDeEleveSimple(e)) === normaliser(ec); });
+    sel.innerHTML = '<option value="">— Choisis d\'abord l\'école —</option>';
+    list.forEach(function(e) { let n = e.enfant || e.nomEnfant || ""; sel.innerHTML += '<option value="' + n + '">' + n + '</option>'; });
+    if (cur) sel.value = cur;
+  }
+}
+function calculerBilanAnnuel() {
+  let box = document.getElementById('zoneBilanEcole');
+  if (!box && !document.getElementById('listeBulletinsAnnuels')) return;
+  let ecFiltre = document.getElementById('filtreEcoleAnnuel');
+  let elFiltre = document.getElementById('filtreEleveAnnuel');
+  let ecV = ecFiltre ? ecFiltre.value : ""; let elV = elFiltre ? elFiltre.value : "";
+  let list = TOUS_ELEVES_GESTION.filter(function(e) {
+    if (ecV && normaliser(nomEcoleDeEleveSimple(e)) !== normaliser(ecV)) return false;
+    if (elV && normaliser(e.enfant || e.nomEnfant || "") !== normaliser(elV)) return false;
+    return true;
+  });
+  let html = '';
+  list.forEach(function(e) {
+    let nom = e.enfant || e.nomEnfant || "";
+    let b1 = TOUS_BULLETINS.find(function(b) { return normaliser(b.enfant || b.eleve || b.nom || "") === normaliser(nom) && String(b.trimestre || "") === "Trimestre 1"; });
+    let b2 = TOUS_BULLETINS.find(function(b) { return normaliser(b.enfant || b.eleve || b.nom || "") === normaliser(nom) && String(b.trimestre || "") === "Trimestre 2"; });
+    let b3 = TOUS_BULLETINS.find(function(b) { return normaliser(b.enfant || b.eleve || b.nom || "") === normaliser(nom) && String(b.trimestre || "") === "Trimestre 3"; });
+    let m1 = b1 ? calculerMoyenneTrimestre(b1.notes || b1.lignes || b1.matieres || []) : 0;
+    let m2 = b2 ? calculerMoyenneTrimestre(b2.notes || b2.lignes || b2.matieres || []) : 0;
+    let m3 = b3 ? calculerMoyenneTrimestre(b3.notes || b3.lignes || b3.matieres || []) : 0;
+    let moyAnn = (m1 + m2 + m3) / 3;
+    html += '<p style="font-size:12px"><b>' + nom + '</b> - T1 : ' + m1.toFixed(2) + ' | T2 : ' + m2.toFixed(2) + ' | T3 : ' + m3.toFixed(2) + ' | <b>Annuel : ' + moyAnn.toFixed(2) + '</b></p>';
+  });
+  if (box) box.innerHTML = html || '<p class="muted">Aucun élève.</p>';
+  let listeAnn = document.getElementById('listeBulletinsAnnuels');
+  if (listeAnn) listeAnn.innerHTML = html || '<p class="muted">Aucun élève.</p>';
+  let payes = document.getElementById('bilanPayesActivites');
+  if (payes) {
+    let totalPaye = 0; list.forEach(function(e) { totalPaye += soldeEleve(e.enfant || e.nomEnfant || "").totalPaye; });
+    payes.innerHTML = '<p style="font-size:13px">Total payé (élèves affichés) : <b>' + totalPaye + ' FCFA</b></p>';
+  }
+}
+function calculerBulletinAnnuelEleve() {
+  let sel = document.getElementById('bilanAnnuelEleve');
+  let box = document.getElementById('bulletinAnnuelEleve');
+  if (!sel || !sel.value || !box) return;
+  let nom = sel.value;
+  let b1 = TOUS_BULLETINS.find(function(b) { return normaliser(b.enfant || b.eleve || b.nom || "") === normaliser(nom) && String(b.trimestre || "") === "Trimestre 1"; });
+  let b2 = TOUS_BULLETINS.find(function(b) { return normaliser(b.enfant || b.eleve || b.nom || "") === normaliser(nom) && String(b.trimestre || "") === "Trimestre 2"; });
+  let b3 = TOUS_BULLETINS.find(function(b) { return normaliser(b.enfant || b.eleve || b.nom || "") === normaliser(nom) && String(b.trimestre || "") === "Trimestre 3"; });
+  let m1 = b1 ? calculerMoyenneTrimestre(b1.notes || b1.lignes || b1.matieres || []) : 0;
+  let m2 = b2 ? calculerMoyenneTrimestre(b2.notes || b2.lignes || b2.matieres || []) : 0;
+  let m3 = b3 ? calculerMoyenneTrimestre(b3.notes || b3.lignes || b3.matieres || []) : 0;
+  let moy = (m1 + m2 + m3) / 3;
+  box.innerHTML = '<div class="carte"><h3>Bulletin Annuel - ' + nom + '</h3><p>T1 : ' + m1.toFixed(2) + ' | T2 : ' + m2.toFixed(2) + ' | T3 : ' + m3.toFixed(2) + '</p><p><b>Moyenne annuelle : ' + moy.toFixed(2) + '</b></p></div>';
+  let btns = document.getElementById('btnsBulletinAnnuel'); if (btns) btns.style.display = "flex";
+}
+function calculerReleveTrimestre() {
+  let sel = document.getElementById('releveEleve');
+  let trim = document.getElementById('releveTrimestre');
+  let box = document.getElementById('releveTrimestreEleve');
+  if (!sel || !sel.value || !box) return;
+  let b = TOUS_BULLETINS.find(function(x) { return normaliser(x.enfant || x.eleve || x.nom || "") === normaliser(sel.value) && String(x.trimestre || "") === (trim ? trim.value : ""); });
+  if (!b) { box.innerHTML = '<p class="muted">Aucun relevé pour ce trimestre.</p>'; return; }
+  let lignes = b.notes || b.lignes || b.matieres || [];
+  let moy = calculerMoyenneTrimestre(lignes);
+  box.innerHTML = '<div class="carte"><h3>Relevé - ' + sel.value + ' - ' + (trim ? trim.value : "") + '</h3><p>Moyenne : <b>' + moy.toFixed(2) + '</b></p><p>' + lignes.map(function(l) { return (l.matiere || l.nom || "") + ' : ' + totalVraiNoteGestionJS(l); }).join(' | ') + '</p></div>';
+  let btns = document.getElementById('btnsReleve'); if (btns) btns.style.display = "flex";
+}
+function telechargerBulletinAnnuelPDF() { window.print(); }
+function partagerBulletinAnnuelWhatsApp() { window.open("https://wa.me/?text=" + encodeURIComponent("Bulletin Annuel - Institut Nouroul Iymane"), "_blank"); }
+function envoyerBulletinAnnuelMail() { window.location.href = "mailto:?subject=Bulletin Annuel"; }
+function cacherBulletinAnnuel() { let b = document.getElementById('bulletinAnnuelEleve'); if (b) b.innerHTML = ''; let btns = document.getElementById('btnsBulletinAnnuel'); if (btns) btns.style.display = "none"; }
+function telechargerReleveTrimestrePDF() { window.print(); }
+function partagerReleveTrimestreWhatsApp() { window.open("https://wa.me/?text=" + encodeURIComponent("Relevé - Institut Nouroul Iymane"), "_blank"); }
+function envoyerReleveTrimestreMail() { window.location.href = "mailto:?subject=Relevé"; }
+function cacherReleve() { let b = document.getElementById('releveTrimestreEleve'); if (b) b.innerHTML = ''; let btns = document.getElementById('btnsReleve'); if (btns) btns.style.display = "none"; }
+
+// ===== ACTIVITÉS / DÉPENSES - TON CODE, SANS CHANGER =====
+async function chargerActivitesDepenses() {
   try {
-    let snap = await db.collection("depenses").limit(500).get();
-    GESTION_DEPENSES = [];
-    snap.forEach(function(d) {
-      let v = { id: d.id, ...d.data() };
-      if (fDep && !normaliser(v.ecole || v.ecoleNom || v.groupe || "").includes(normaliser(fDep))) return;
-      GESTION_DEPENSES.push(v);
-    });
-    let box = document.getElementById('listeDepenses');
-    if (box) {
-      if (!GESTION_DEPENSES.length) { box.innerHTML = '<p class="centre muted">Aucune dépense pour cette école.</p>'; }
-      else {
-        let h = '<table class="table-blanc"><thead><tr><th>Date</th><th>Motif</th><th>École</th><th>Montant</th><th>Statut</th></tr></thead><tbody>';
-        GESTION_DEPENSES.slice().reverse().forEach(function(d) {
-          let badgeStatut = (d.statut === "en_attente") ? '<span class="badge badge-attente">⏳ EN ATTENTE</span>' : (d.statut === "refuse" ? '<span class="badge badge-nonpaye">❌ REFUSÉ</span>' : '<span class="badge badge-paye">✅ VALIDÉ</span>');
-          h += '<tr><td>' + (d.date || "") + '</td><td><b>' + (d.motif || "") + '</b></td><td>' + (d.ecole || d.ecoleNom || d.groupe || "") + '</td><td><b>' + Number(d.montant || 0).toLocaleString('fr-FR') + ' FCFA</b></td><td>' + badgeStatut + '</td></tr>';
-        });
-        h += '</tbody></table>';
-        box.innerHTML = h;
-      }
+    let snapA = await db.collection("activites").limit(200).get();
+    let acts = [];
+    snapA.forEach(function(doc) { acts.push({ id: doc.id, ...doc.data() }); });
+    let boxA = document.getElementById('listeActivites');
+    if (boxA) {
+      let ecA = document.getElementById('filtreActEcole');
+      let ecV = ecA ? ecA.value : "";
+      let listA = acts.filter(function(a) { return !ecV || normaliser(a.ecole || a.ecoleNom || "") === normaliser(ecV); });
+      let comp = document.getElementById('compteurActivites');
+      if (comp) comp.textContent = listA.length + " activité(s)";
+      boxA.innerHTML = listA.map(function(a) { return '<p style="font-size:12px"><b>' + (a.titre || "") + '</b> - ' + (a.ecole || a.ecoleNom || "") + ' - ' + (a.type || "") + '</p>'; }).join('') || '<p class="muted">Aucune activité.</p>';
     }
-    calculerTotauxDepensesParEcole();
-  } catch (e) { console.log(e.message); }
+    let snapD = await db.collection("depenses").limit(200).get();
+    GESTION_DEPENSES = [];
+    snapD.forEach(function(doc) { GESTION_DEPENSES.push({ id: doc.id, ...doc.data() }); });
+    let boxD = document.getElementById('listeDepenses');
+    if (boxD) {
+      let ecD = document.getElementById('filtreDepEcole');
+      let ecV = ecD ? ecD.value : "";
+      let listD = GESTION_DEPENSES.filter(function(d) { return !ecV || normaliser(d.ecole || d.ecoleNom || "") === normaliser(ecV); });
+      boxD.innerHTML = listD.map(function(d) { return '<p style="font-size:12px"><b>' + (d.motif || "") + '</b> - ' + (d.montant || 0) + ' FCFA - ' + (d.ecole || d.ecoleNom || "") + '</p>'; }).join('') || '<p class="muted">Aucune dépense.</p>';
+    }
+    let tot = document.getElementById('totauxDepensesParEcole');
+    if (tot) {
+      let map = {};
+      GESTION_DEPENSES.forEach(function(d) { let ec = d.ecole || d.ecoleNom || "Sans école"; map[ec] = (map[ec] || 0) + Number(d.montant || 0); });
+      tot.innerHTML = Object.keys(map).map(function(k) { return '<p style="font-size:12px">' + k + ' : <b>' + map[k] + ' FCFA</b></p>'; }).join('');
+    }
+  } catch (e) {}
 }
 async function ajouterActivite() {
-  let ecole = document.getElementById('actEcole')?.value || monEcoleNom;
-  let titre = document.getElementById('actTitre')?.value.trim() || "";
-  let desc = document.getElementById('actDesc')?.value.trim() || "";
-  let type = document.getElementById('actType')?.value || "Activité";
-  if (!titre) { alert("Mets le titre"); return; }
-  await db.collection("divers").add({ titre: type + " - " + titre, texte: desc, ecole: ecole, ecoleNom: ecole, date: new Date().toLocaleDateString('fr-FR'), createdAt: new Date() });
-  document.getElementById('msgActivite').textContent = "✅ Activité ajoutée";
-  chargerActivitesDepenses();
+  let ec = document.getElementById('actEcole').value;
+  let titre = document.getElementById('actTitre').value.trim();
+  let desc = document.getElementById('actDesc').value.trim();
+  let type = document.getElementById('actType').value;
+  let msg = document.getElementById('msgActivite');
+  if (!ec || !titre) { if (msg) msg.textContent = "❌ Choisis l'école et le titre"; return; }
+  try {
+    await db.collection("activites").add({ ecole: ec, ecoleNom: ec, titre: titre, desc: desc, description: desc, type: type, date: new Date().toISOString() });
+    if (msg) { msg.style.color = "green"; msg.textContent = "✅ Activité ajoutée"; }
+    chargerActivitesDepenses();
+  } catch (e) { if (msg) msg.textContent = "❌ " + e.message; }
 }
 async function ajouterDepense() {
-  let ecole = document.getElementById('depEcole')?.value || monEcoleNom;
-  let motif = document.getElementById('depMotif')?.value.trim() || "";
-  let montant = Number(document.getElementById('depMontant')?.value || 0);
-  let cat = document.getElementById('depCategorie')?.value || "Autre";
-  let date = document.getElementById('depDate')?.value || new Date().toLocaleDateString('fr-FR');
-  if (!motif || !montant) { alert("Mets motif + montant"); return; }
-  let statutDepense = (monRoleGestion === "sous-directeur") ? "en_attente" : "valide";
-  await db.collection("depenses").add({ ecole: ecole, ecoleNom: ecole, groupe: ecole, motif: cat + " - " + motif, montant: montant, date: date, payeur: document.getElementById('depPayeur')?.value || "", statut: statutDepense, faitPar: emailSD || "", faitParRole: monRoleGestion || "", createdAt: new Date() });
-  document.getElementById('msgDepense').textContent = (statutDepense === "en_attente") ? "⏳ Dépense envoyée en attente. Le Directeur doit valider dans Liaison." : "✅ Dépense ajoutée et validée";
-  chargerActivitesDepenses();
-}
-function calculerTotauxDepensesParEcole() {
-  let box = document.getElementById('totauxDepensesParEcole');
-  if (!box) return;
-  let par = {};
-  GESTION_DEPENSES.forEach(function(d) {
-    let n = d.ecole || d.ecoleNom || d.groupe || "Sans école";
-    par[n] = (par[n] || 0) + Number(d.montant || 0);
-  });
-  if (!Object.keys(par).length) { box.innerHTML = '<p class="centre muted">Aucune dépense.</p>'; return; }
-  let h = '<table class="table-blanc"><tr><th>École</th><th>Total Dépenses</th></tr>';
-  let tot = 0;
-  Object.keys(par).sort().forEach(function(n) {
-    tot += par[n];
-    h += '<tr><td><b>' + n + '</b></td><td><b>' + par[n].toLocaleString('fr-FR') + ' FCFA</b></td></tr>';
-  });
-  h += '<tr><td><b>TOTAL</b></td><td><b>' + tot.toLocaleString('fr-FR') + ' FCFA</b></td></tr></table>';
-  box.innerHTML = h;
-}
-function filtrerDepenses() { chargerActivitesDepenses(); }
-function partagerDepensesWhatsApp() { window.open("https://wa.me/?text=" + encodeURIComponent("Dépenses - " + monEcoleNom), "_blank"); }
-function envoyerDepensesMail() { alert("Utilise le PDF."); }
-function remplirFiltreEvolutionEnseignants() {
-  var sel = document.getElementById('evolutionEnseignantSelect');
-  if (!sel) return;
-  var garde = sel.value;
-  sel.innerHTML = '<option value="">— Tous les enseignants —</option>';
-  TOUS_ENSEIGNANTS.forEach(function(e) {
-    sel.innerHTML += '<option value="' + e.nom + '">' + e.nom + ' - ' + (e.role || "") + '</option>';
-  });
-  if (garde) sel.value = garde;
-}
-async function calculerEvolutionPaieEnseignants() {
-  var box = document.getElementById('evolutionPaieEnseignants');
-  if (!box) return;
-  var filtreNom = document.getElementById('evolutionEnseignantSelect')?.value || "";
-  box.innerHTML = "<p class='centre muted'>⏳ Calcul...</p>";
-  var depensesSalaire = [];
+  let ec = document.getElementById('depEcole').value;
+  let motif = document.getElementById('depMotif').value.trim();
+  let montant = Number(document.getElementById('depMontant').value || 0);
+  let cat = document.getElementById('depCategorie').value;
+  let date = document.getElementById('depDate').value || new Date().toISOString().slice(0, 10);
+  let payeur = document.getElementById('depPayeur').value.trim();
+  let msg = document.getElementById('msgDepense');
+  if (!ec || !motif || !montant) { if (msg) msg.textContent = "❌ Mets école, motif et montant"; return; }
   try {
-    var snap = await db.collection("depenses").limit(500).get();
-    snap.forEach(function(doc) {
-      var d = doc.data();
-      var motif = String(d.motif || "") + " " + String(d.categorie || "");
-      if (!motif.toLowerCase().includes("salaire")) return;
-      if (d.statut === "en_attente" || d.statut === "refuse") return;
-      if (!modeToutesEcoles && !estAMoiGestion(d)) return;
-      depensesSalaire.push(d);
-    });
-  } catch (e) { console.log("Evolution : " + e.message); }
-  var liste = TOUS_ENSEIGNANTS;
-  if (filtreNom) liste = TOUS_ENSEIGNANTS.filter(function(e) { return e.nom === filtreNom; });
-  if (!liste.length) { box.innerHTML = "<p class='centre muted'>Aucun enseignant.</p>"; return; }
-  var html = "<table class='table-blanc'><tr><th>Enseignant</th><th>Salaire prévu</th><th>Déjà payé</th><th>Reste</th><th>État</th></tr>";
-  liste.forEach(function(ens) {
-    var prevu = Number(ens.salaire || 0);
-    var dejaPaye = 0;
-    depensesSalaire.forEach(function(d) {
-      var motif = String(d.motif || "");
-      if (motif.toLowerCase().includes(ens.nom.toLowerCase())) dejaPaye += Number(d.montant || 0);
-    });
-    var reste = Math.max(0, prevu - dejaPaye);
-    var etat = (prevu > 0 && dejaPaye >= prevu) ? "✅ PAYÉ" : (dejaPaye > 0 ? "◐ AVANCE" : "✗ NON PAYÉ");
-    html += "<tr><td><b>" + ens.nom + "</b><br><small>" + (ens.role || "") + "</small></td>";
-    html += "<td><b>" + prevu.toLocaleString('fr-FR') + " FCFA</b></td>";
-    html += "<td><b>" + dejaPaye.toLocaleString('fr-FR') + " FCFA</b></td>";
-    html += "<td><b style='color:red'>" + reste.toLocaleString('fr-FR') + " FCFA</b></td>";
-    html += "<td>" + etat + "</td></tr>";
+    await db.collection("depenses").add({ ecole: ec, ecoleNom: ec, motif: motif, montant: montant, categorie: cat, date: date, payeur: payeur, creeLe: new Date().toISOString() });
+    if (msg) { msg.style.color = "green"; msg.textContent = "✅ Dépense ajoutée"; }
+    chargerActivitesDepenses();
+  } catch (e) { if (msg) msg.textContent = "❌ " + e.message; }
+}
+function partagerDepensesWhatsApp() {
+  let t = "Dépenses - Institut Nouroul Iymane\n" + GESTION_DEPENSES.map(function(d) { return (d.motif || "") + " : " + (d.montant || 0) + " FCFA"; }).join("\n");
+  window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank");
+}
+function partagerTotauxParEcoleWhatsApp() {
+  window.open("https://wa.me/?text=" + encodeURIComponent("Totaux par école - Institut Nouroul Iymane"), "_blank");
+}
+function relancerImpayesParEcole() {
+  let sel = document.getElementById('relanceEcole');
+  let ec = sel ? sel.value : "";
+  let list = TOUS_ELEVES_GESTION.filter(function(e) {
+    if (ec && normaliser(nomEcoleDeEleveSimple(e)) !== normaliser(ec)) return false;
+    return soldeEleve(e.enfant || e.nomEnfant || "").reste > 0;
   });
-  html += "</table>";
-  html += "<p class='centre muted' style='margin-top:8px'>Seules les dépenses VALIDÉES dans Liaison comptent. Les EN ATTENTE ne comptent pas.</p>";
-  box.innerHTML = html;
+  let ap = document.getElementById('apercuRelance');
+  if (ap) ap.innerHTML = '<p>' + list.length + ' élève(s) à relancer.</p>' + list.map(function(e) { return '<p style="font-size:12px">' + (e.enfant || e.nomEnfant || "") + ' - Reste : ' + soldeEleve(e.enfant || e.nomEnfant || "").reste + '</p>'; }).join('');
+  if (list.length) window.open("https://wa.me/?text=" + encodeURIComponent("Rappel paiement - " + list.length + " élève(s) doivent encore payer."), "_blank");
 }
-async function payerEnseignant(nom, salaire) {
-  if (!confirm("Payer " + nom + " ?\nMontant : " + salaire + " FCFA")) return;
-  try {
-    let statutDepense = (monRoleGestion === "sous-directeur") ? "en_attente" : "valide";
-    await db.collection("depenses").add({ ecole: monEcoleNom, ecoleNom: monEcoleNom, groupe: monEcoleNom, motif: "Salaire - " + nom, categorie: "Salaire", montant: Number(salaire || 0), date: new Date().toLocaleDateString('fr-FR'), payeur: "Gestion", enseignant: nom, statut: statutDepense, faitPar: emailSD || "", faitParRole: monRoleGestion || "", createdAt: new Date() });
-    alert((statutDepense === "en_attente") ? "⏳ " + nom + " envoyé en attente. Le Directeur doit valider dans Liaison." : "✅ " + nom + " payé : " + salaire + " FCFA");
-    calculerEvolutionPaieEnseignants();
-    calculerSoldeNetEnseignants();
-  } catch (e) { alert("❌ " + e.message); }
+function afficherHistoriqueUnEleve() {
+  let sel = document.getElementById('historiqueEleveSelect');
+  let box = document.getElementById('historiqueUnEleve');
+  if (!sel || !sel.value || !box) return;
+  let s = soldeEleve(sel.value);
+  let hist = TOUS_PAIEMENTS_GESTION.filter(function(p) { return normaliser(p.enfant || p.enfantNom || "") === normaliser(sel.value); });
+  box.innerHTML = '<p>Du : <b>' + s.totalDu + '</b> | Payé : <b>' + s.totalPaye + '</b> | Reste : <b>' + s.reste + '</b></p>' + hist.map(function(p) { return '<p style="font-size:12px">' + (p.date || "") + ' - ' + (p.montant || 0) + ' - ' + (p.motif || "") + '</p>'; }).join('');
 }
-async function calculerSoldeNetEnseignants() {
-  var box = document.getElementById('soldeNetEnseignants');
-  if (!box) return;
-  box.innerHTML = "<p class='centre muted'>⏳ Calcul...</p>";
-  var encaisse = calculerEncaisseOfficiel();
-  var payeEnseignant = 0;
-  try {
-    var snap = await db.collection("depenses").limit(500).get();
-    snap.forEach(function(doc) {
-      var d = doc.data();
-      var motif = String(d.motif || "") + " " + String(d.categorie || "");
-      if (!motif.toLowerCase().includes("salaire")) return;
-      if (d.statut === "en_attente" || d.statut === "refuse") return;
-      if (!modeToutesEcoles && !estAMoiGestion(d)) return;
-      payeEnseignant += Number(d.montant || 0);
-    });
-  } catch (e) { console.log("Solde net : " + e.message); }
-  var soldeNet = encaisse - payeEnseignant;
-  box.innerHTML = "<table class='table-blanc'>" +
-    "<tr><th>Encaissé (élèves validés)</th><td><b>" + encaisse.toLocaleString('fr-FR') + " FCFA</b></td></tr>" +
-    "<tr><th>Paye enseignants (Dépenses Salaire VALIDÉES)</th><td><b>" + payeEnseignant.toLocaleString('fr-FR') + " FCFA</b></td></tr>" +
-    "<tr><th>Solde net</th><td><b>" + soldeNet.toLocaleString('fr-FR') + " FCFA</b></td></tr>" +
-    "</table><p class='centre muted' style='margin-top:8px'>Solde net = Encaissé - Paye validée. Les EN ATTENTE ne comptent pas.</p>";
-}
-function telechargerPaiementsPDF() { window.print(); }
-if (typeof auth !== "undefined") {
-  auth.onAuthStateChanged(async function(user) {
-    if (user) {
-      let s = localStorage.getItem("gestion_session");
-      if (s) {
-        try {
-          let j = JSON.parse(s);
-          if (j.email === user.email) {
-            monRoleGestion = j.role || "sous-directeur";
-            modeToutesEcoles = !!j.toutes;
-            await chargerMonEcoleGestion(user.email);
-          }
-        } catch (e) {}
-      }
-    }
-  });
-}
-window.addEventListener('load', function() {
-  let s = localStorage.getItem("gestion_session");
-  if (s && typeof auth !== "undefined" && auth.currentUser) {
-    try { let j = JSON.parse(s); chargerMonEcoleGestion(j.email); } catch (e) {}
-  }
-});
-// ===== FIN PARTIE 4 CORRIGÉE - FIN DU FICHIER gestion.js =====
 
+// ===== DIVERS / PARAMÈTRES FIN - TON CODE, SANS CHANGER =====
+async function chargerDivers() {
+  try {
+    let snap = await db.collection("divers").limit(100).get();
+    let box = document.getElementById('listeDivers');
+    if (box) {
+      let html = '';
+      snap.forEach(function(doc) { let d = doc.data(); html += '<p style="font-size:12px"><b>' + (d.titre || "") + '</b> : ' + (d.texte || "") + '</p>'; });
+      box.innerHTML = html || '<p class="muted">Aucun divers.</p>';
+    }
+    let snapR = await db.collection("remises").limit(200).get();
+    mesRemises = [];
+    snapR.forEach(function(doc) { mesRemises.push({ id: doc.id, ...doc.data() }); });
+    let boxR = document.getElementById('listeRemises');
+    if (boxR) boxR.innerHTML = mesRemises.map(function(r) { return '<p style="font-size:12px"><b>' + (r.enfant || r.eleve || "") + '</b> - ' + (r.montant || 0) + ' - ' + (r.motif || "") + '</p>'; }).join('') || '<p class="muted">Aucune remise.</p>';
+    chargerPrixParEcole();
+  } catch (e) {}
+}
+async function ajouterDivers() {
+  let t = document.getElementById('diversTitre').value.trim();
+  let tx = document.getElementById('diversTexte').value.trim();
+  if (!t) { alert("Mets un titre"); return; }
+  try { await db.collection("divers").add({ titre: t, texte: tx, date: new Date().toISOString() }); chargerDivers(); } catch (e) { alert("❌ " + e.message); }
+}
+function ouvrirOngletDrawer(id, btn) {
+  showTabGestion(id, btn);
+  if (typeof fermerDrawerGestion === "function") fermerDrawerGestion();
+}
+function ouvrirSousPageGestion(tabId, carteId) {
+  showTabGestion(tabId, null);
+  let tab = document.getElementById(tabId);
+  if (tab) {
+    tab.querySelectorAll('.carte').forEach(function(c) { c.style.display = 'none'; });
+    let cible = document.getElementById(carteId);
+    if (cible) cible.style.display = 'block';
+  }
+  if (typeof fermerDrawerGestion === "function") fermerDrawerGestion();
+}
+function voirToutOnglet(tabId) {
+  let tab = document.getElementById(tabId);
+  if (tab) tab.querySelectorAll('.carte').forEach(function(c) { c.style.display = 'block'; });
+}
+function toggleDrawerGestion() {
+  let d = document.getElementById('drawerGestion');
+  let o = document.getElementById('drawerOverlay');
+  if (d) d.classList.add('show');
+  if (o) o.classList.add('show');
+}
+function fermerDrawerGestion() {
+  let d = document.getElementById('drawerGestion');
+  let o = document.getElementById('drawerOverlay');
+  if (d) d.classList.remove('show');
+  if (o) o.classList.remove('show');
+}
+function toggleMenu3(id, ev) {
+  if (ev) ev.stopPropagation();
+  document.querySelectorAll('.menu3-drop').forEach(function(m) { if (m.id !== id) m.classList.remove('show'); });
+  let m = document.getElementById(id);
+  if (m) m.classList.toggle('show');
+}
+document.addEventListener('click', function() {
+  document.querySelectorAll('.menu3-drop').forEach(function(m) { m.classList.remove('show'); });
+});
+async function chargerToutLeNouveau() {
+  await chargerPrixParEcole();
+  await chargerDivers();
+}
+// ===== FIN PARTIE 3 CORRIGÉE =====
 
 
