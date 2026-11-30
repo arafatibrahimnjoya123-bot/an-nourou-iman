@@ -31,6 +31,7 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 .drawer-links a.vert,.drawer-links button.vert{background:#66BB6A;color:#fff;border-color:#66BB6A}
 .drawer-links a.orange{background:var(--couleur-bouton);color:#fff;border-color:var(--couleur-bouton)}
 .drawer-links a.blanc{background:#fff;color:#0F2A14;border-color:#ddd}
+.drawer-links a.dark{background:#0F2A14;color:#fff;border-color:#0F2A14}
 .drawer-links small{color:#666;font-weight:400;font-size:12px}
 .drawer-foot{margin-top:auto;padding:12px;text-align:center;border-top:1px solid #eee;font-size:12px;color:#888}
 .top-nav{background:#fff;border-bottom:1px solid #E8F5E9}
@@ -93,12 +94,12 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 <div class="drawer-head"><button class="drawer-close" onclick="fermerDrawer()">✖️</button><b>☪️ An Nourou Iman</b><br><small>النور الإيمان</small><p id="drawerSignature">Cheick Ibrahim Arafat<br>Fondateur & Directeur <span class="ar">المؤسس والمدير</span></p></div>
 <div class="drawer-links">
 <button onclick="allerA('secAccueil')">🏠 Retour à l'Accueil <span class="ar">/ العودة إلى الرئيسية</span><small>Page principale / الصفحة الرئيسية</small></button>
-<a href="admin.html">🔐 Admin Directeur <span class="ar">/ إدارة المدير</span><small>Gestion totale / الإدارة الكاملة</small></a>
+<a href="admin.html" class="dark">🔐 Directeur</a>
+<a href="secretaire.html" class="dark">👩‍💼 Secrétaire <span class="ar">/ السكرتيرة</span><small>Toutes les écoles / كل المدارس</small></a>
 <a href="sousdirecteur.html" class="orange">👨‍🏫 Sous-Directeur <span class="ar">/ نائب المدير</span><small>Élèves, notes, présence / التلاميذ، النقاط، الحضور</small></a>
 <a href="gestion.html" class="vert">⚙️ Gestion <span class="ar">/ التسيير</span><small>Élèves • Paiements • Bulletins / التلاميذ • الدفع • الكشوف</small></a>
 <a href="enseignant.html" class="vert">👨‍🏫 Enseignant <span class="ar">/ المعلم</span><small>Notes, présence, bulletins / النقاط، الحضور، الكشوف</small></a>
 <a href="admin-accueil.html" class="blanc">✏️ Modifier l'accueil <span class="ar">/ تعديل الرئيسية</span><small>Réservé Directeur - Mot de passe / خاص بالمدير</small></a>
-<button onclick="allerA('secPaiement')">💰 Paiement / Frais <span class="ar">/ الدفع / الرسوم</span><small>Payer / الدفع</small></button>
 <button onclick="allerA('secContact')">📞 Contact <span class="ar">/ الاتصال</span><small>WhatsApp Directeur / واتساب المدير</small></button>
 <a href="resultats.html">🔍 Résultats <span class="ar">/ النتائج</span><small>Voir les bulletins / رؤية الكشوف</small></a>
 </div>
@@ -176,22 +177,6 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 </section>
 </div>
 <div id="secParcours" class="section-page" style="display:none"><section style="padding:12px 0;text-align:center"><p style="color:#C9A227;font-weight:800;letter-spacing:2px;font-size:11px">PARCOURS ÉDUCATIF <span class="ar">/ المسار التعليمي</span></p><h2>Un seul programme, 5 niveaux <span class="ar">/ برنامج واحد، 5 مستويات</span></h2><p style="color:#666;font-size:13px">Coran • Arabe • Tajwid • Hadith • Akhlaq <span class="ar">/ القرآن • العربية • التجويد • الحديث • الأخلاق</span></p><div id="listeNiveaux"></div></section></div>
-<div id="secPaiement" class="section-page" style="display:none;padding:12px 0">
-<section class="form-card">
-<h2 style="text-align:center">💰 Paiement / Frais <span class="ar">/ الدفع / الرسوم</span></h2>
-<label class="label">👶 Nom enfant <span class="ar">/ اسم الطفل</span> *</label>
-<select id="payEnfant" class="select-cat"><option value="">⏳ Chargement des élèves inscrits... / جاري تحميل التلاميذ...</option></select>
-<small style="color:#666">Choisis seulement un élève déjà inscrit. <span class="ar">اختر فقط تلميذاً مسجلاً.</span></small>
-<label class="label">👤 Nom parent <span class="ar">/ اسم الولي</span></label><input id="payParent" placeholder="Ex: Moussa Bello">
-<label class="label">📱 WhatsApp parent <span class="ar">/ واتساب الولي</span></label><input id="payTel" placeholder="Ex: 697919116">
-<label class="label">💰 Montant FCFA <span class="ar">/ المبلغ فرنك</span> *</label><input id="payMontant" type="number" placeholder="Ex: 5000">
-<label class="label">📝 Motif <span class="ar">/ السبب</span></label><select id="payMotif" class="select-cat"><option>Inscription / التسجيل</option><option>Mensualité / الشهرية</option><option>Uniforme / الزي</option><option>Autre / آخر</option></select>
-<label class="label">💳 Mode <span class="ar">/ الطريقة</span></label><select id="payMode" class="select-cat"><option>Orange Money</option><option>MTN MoMo</option><option>Espèces / نقداً</option></select>
-<button onclick="enregistrerPaiement()" class="btn-publier">💰 Enregistrer Paiement <span class="ar">/ تسجيل الدفع</span></button>
-<p id="msgPaiement" style="text-align:center;font-weight:bold"></p>
-<p class="centre muted" style="font-size:11px">Ton paiement part en attente, le Directeur le valide dans Admin, puis il compte dans le solde.</p>
-</section>
-</div>
 <div id="secContact" class="section-page" style="display:none;padding:12px 0;text-align:center"><div class="contact-card"><h2>📞 Contact <span class="ar">/ الاتصال</span></h2><p><b>Groupe An Nourou Iman</b><br>Yaoundé • Douala • Cameroun</p><p>📱 WhatsApp Directeur : <b id="contactWhats">697 91 91 16</b> <span class="ar">/ واتساب المدير</span></p><a href="https://wa.me/237697919116" target="_blank" class="btn-whatsapp" id="lienWhats">💬 WhatsApp Direct <span class="ar">/ واتساب مباشر</span></a></div></div>
 <div id="modalEcole" class="modal"><div class="modal-box"><button onclick="fermerModal()" class="modal-close">✖️</button><div id="detailEcole"></div><button onclick="fermerModal();allerA('secInscription')" class="btn-publier">📝 S'inscrire dans cette école <span class="ar">/ التسجيل في هذه المدرسة</span></button></div></div>
 <div id="modalGroupe" class="modal"><div class="modal-box"><button onclick="fermerModalGroupe()" class="modal-close">✖️</button><div id="detailGroupe"></div><button onclick="fermerModalGroupe();allerA('secInscription')" class="btn-publier">👥 Rejoindre ce groupe <span class="ar">/ الانضمام إلى هذه المجموعة</span></button></div></div>
@@ -221,7 +206,6 @@ function allerA(sectionId){
   if(cible){ cible.style.display='block'; }
   var map={secAccueil:0,secEcoles:1,secGroupes:2,secInscription:3,secParcours:4};
   if(map[sectionId]!==undefined && btns[map[sectionId]]){ btns[map[sectionId]].classList.add('active'); }
-  if(sectionId==='secPaiement'){ chargerElevesPaiementAccueil(); }
   if(sectionId==='secInscription'){ chargerEcolesGroupesInscription(); }
   window.scrollTo(0,0);
 }
@@ -328,37 +312,7 @@ async function envoyerInscription(){
     let messageWA = "Assalamou Aleykoum " + parent + ", merci pour l'inscription de " + enfant + " à An Nourou Iman (" + nomLieu + "). Nous avons bien reçu votre demande. Le Directeur va vous recontacter.";
     window.open("https://wa.me/237" + tel + "?text=" + encodeURIComponent(messageWA), "_blank");
     document.getElementById('insEnfant').value=""; document.getElementById('insDateNaissance').value=""; document.getElementById('insLieuNaissance').value=""; document.getElementById('insParent').value=""; document.getElementById('insTel').value=""; document.getElementById('insQuartier').value=""; document.getElementById('insSexe').value=""; if(document.getElementById('insVille')) document.getElementById('insVille').value="";
-    chargerElevesPaiementAccueil();
   }catch(e){ msg.style.color="red"; msg.textContent="❌ "+e.message; }
-}
-async function enregistrerPaiement(){
-  let sel=document.getElementById('payEnfant');
-  let msg=document.getElementById('msgPaiement');
-  if(sel && !sel.value){ if(msg){ msg.style.color="red"; msg.textContent="❌ Choisis ton enfant dans la liste."; } return; }
-  let enfant = sel ? sel.value : "";
-  let parent = document.getElementById('payParent')?.value.trim() || "";
-  let tel = nettoyerTelAccueil(document.getElementById('payTel')?.value || "");
-  let montant = Number(document.getElementById('payMontant')?.value || 0);
-  let motif = document.getElementById('payMotif')?.value || "";
-  let mode = document.getElementById('payMode')?.value || "";
-  if(!enfant || !montant){ if(msg){ msg.style.color="red"; msg.textContent="❌ Choisis l'enfant et le montant."; } return; }
-  if(msg){ msg.style.color="#666"; msg.textContent="⏳ Envoi..."; }
-  try{
-    let ecoleEleve="", ecoleIdEleve="", groupeEleve="";
-    try{
-      let snap = await db.collection("inscriptions").where("enfant","==",enfant).limit(1).get();
-      if(!snap.empty){ let d = snap.docs[0].data(); ecoleEleve = d.ecole || d.ecoleNom || d.groupe || d.groupeNom || ""; ecoleIdEleve = d.ecoleId || d.groupeId || ""; groupeEleve = d.groupe || d.groupeNom || ""; if(!parent) parent = d.parent||""; if(!tel) tel = nettoyerTelAccueil(d.tel||""); }
-    }catch(e){}
-    await db.collection("paiements").add({
-      enfant: enfant, enfantNom: enfant, parent: parent, tel: tel.slice(-9),
-      montant: montant, motif: motif, mode: mode,
-      statut: "en_attente", statutPaiement: "en_attente",
-      ecole: ecoleEleve, ecoleNom: ecoleEleve, ecoleId: ecoleIdEleve, groupe: groupeEleve, groupeNom: groupeEleve,
-      envoyePar: "accueil-parent", date: new Date().toLocaleDateString('fr-FR'), createdAt: new Date()
-    });
-    if(msg){ msg.style.color="green"; msg.textContent="✅ Paiement envoyé en attente : "+montant+" FCFA pour "+enfant+". Le Directeur va le valider, après ça il comptera dans le solde."; }
-    let mEl = document.getElementById('payMontant'); if(mEl) mEl.value="";
-  }catch(e){ if(msg){ msg.style.color="red"; msg.textContent="❌ "+e.message; } }
 }
 async function appliquerCouleursAccueil(){
   try{
@@ -404,24 +358,6 @@ async function appliquerConfigAccueil(){
 }
 appliquerCouleursAccueil();
 appliquerConfigAccueil();
-async function chargerElevesPaiementAccueil(){
-  let sel=document.getElementById('payEnfant');
-  if(!sel) return;
-  try{
-    if(typeof db==='undefined' || !db) return;
-    let snap=await db.collection("inscriptions").limit(200).get();
-    let eleves=[];
-    snap.forEach(doc=>{ let d=doc.data(); let nom=d.enfant||d.nomEnfant||""; if(nom) eleves.push({nom:nom, parent:d.parent||"", ecole:d.ecole||d.ecoleNom||d.groupe||d.groupeNom||""}); });
-    eleves.sort((a,b)=>a.nom.localeCompare(b.nom));
-    if(!eleves.length){ sel.innerHTML=`<option value="">— Aucun élève inscrit / لا يوجد تلميذ مسجل —</option>`; return; }
-    let cur=sel.value;
-    sel.innerHTML=`<option value="">— Choisis ton enfant / اختر طفلك —</option>`;
-    eleves.forEach(e=>{ sel.innerHTML+=`<option value="${e.nom}">${e.nom} - ${e.ecole}</option>`; });
-    if(cur) sel.value=cur;
-    sel.onchange=function(){ let choisi=eleves.find(x=>x.nom===sel.value); if(choisi){ let p=document.getElementById('payParent'); if(p && !p.value) p.value=choisi.parent; } };
-  }catch(e){ sel.innerHTML=`<option value="">— Erreur chargement / خطأ —</option>`; }
-}
-chargerElevesPaiementAccueil();
 chargerEcolesGroupesInscription();
 async function chargerNewsAccueil(){
   let box=document.getElementById('boxNews');

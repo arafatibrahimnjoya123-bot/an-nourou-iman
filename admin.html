@@ -142,6 +142,8 @@
 <p id="msgDivers" style="text-align:center;font-weight:700;color:green"></p>
 <h3>📢 Divers déjà publiés <span class="ar">/ المتنوعات المنشورة</span></h3><div id="listeDiversAdmin"></div>
 </div>
+
+<!-- ===== ONGLET UTILISATEURS CORRIGÉ - ECOLE + GROUPE + ROLES ===== -->
 <div id="tabUtilisateurs" style="display:none">
 <h3>👑 Créer Secrétaire / Directeur <span class="ar">/ إنشاء سكرتيرة / مدير</span></h3>
 <input type="hidden" id="editUtilisateurId" value="">
@@ -150,8 +152,23 @@
 <label class="label">📱 Numéro de la personne * <span class="ar">/ رقم الشخص</span></label><input id="nouvelUtilisateurTel" placeholder="Ex: 697919116">
 <label class="label">🔑 Mot de passe * <span class="ar">/ كلمة السر</span></label><input id="nouvelUtilisateurPassword" placeholder="Ex: 123456">
 <label class="label">👤 Nom complet <span class="ar">/ الاسم الكامل</span></label><input id="nouvelUtilisateurNom" placeholder="Ex: Faousia">
-<label class="label">🎭 Rôle * <span class="ar">/ الدور</span></label><select id="nouvelUtilisateurRole" class="select-cat"><option value="secretaire">📝 Secrétaire - Gère gestion.html / السكرتيرة</option><option value="directeur">👑 Directeur - Gère gestion.html / المدير</option></select>
-<label class="label">🏫 École <span class="ar">/ المدرسة</span></label><select id="nouvelUtilisateurEcole" class="select-cat"><option value="">— Laisse vide / اتركه فارغا —</option></select>
+<label class="label">🎭 Rôle * <span class="ar">/ الدور</span></label><select id="nouvelUtilisateurRole" class="select-cat"><option value="secretaire_particuliere">👩‍💼 Secrétaire Particulière - Reste sur secretaire.html / السكرتيرة الخاصة</option><option value="secretaire_generale">👩‍💼 Secrétaire Générale - Peut aller sur gestion.html / السكرتيرة العامة</option><option value="directeur">👑 Directeur - Gère gestion.html / المدير</option><option value="secretaire">📝 Secrétaire (ancien) - = Particulière</option><option value="eleve">👶 Élève / التلميذ</option><option value="prof">👨‍🏫 Prof / Enseignant / المعلم</option></select>
+
+<!-- ===== NOUVEAU : CHOIX ECOLE OU GROUPE ===== -->
+<label class="label">🏫👥 C'est pour une École ou un Groupe ? * <span class="ar">/ مدرسة أم مجموعة؟</span></label><select id="nouvelUtilisateurType" class="select-cat" onchange="changerTypeUtilisateur()"><option value="ecole">🏫 École / مدرسة</option><option value="groupe">👥 Groupe / مجموعة</option><option value="aucun">— Aucun / Sans école - Directeur Général —</option></select>
+
+<div id="blocEcoleUtilisateur">
+<label class="label">🏫 École * <span class="ar">/ المدرسة</span></label><select id="nouvelUtilisateurEcole" class="select-cat"><option value="">— Choisis une école / اختر مدرسة —</option></select>
+<p style="font-size:11px;color:#666;margin:2px 0;">La secrétaire particulière sera bloquée sur CETTE école seulement.</p>
+</div>
+
+<div id="blocGroupeUtilisateur" style="display:none;">
+<label class="label">👥 Groupe * <span class="ar">/ المجموعة</span></label><select id="nouvelUtilisateurGroupe" class="select-cat"><option value="">— Choisis un groupe / اختر مجموعة —</option></select>
+<p style="font-size:11px;color:#666;margin:2px 0;">La secrétaire particulière sera bloquée sur CE groupe seulement.</p>
+</div>
+
+<div style="background:#FFF8E1;border:1px solid #FFC107;padding:10px;border-radius:12px;font-size:12px;margin-top:10px;">🔒 <b>Secrétaire Particulière / Générale :</b> Tu DOIS choisir son École ou son Groupe. Sans ça, elle ne pourra pas se connecter dans secretaire.html.<br>👑 <b>Directeur Général :</b> Tu peux laisser "Aucun", il voit tout.</div>
+
 <button id="btnCreerUtilisateur" onclick="creerUtilisateurDirection()" style="width:100%;background:#0F3D2E;color:white;border:none;padding:14px;border-radius:12px;font-weight:800;margin-top:10px">✅ Créer la personne / إنشاء الشخص</button>
 <p id="msgUtilisateur" style="text-align:center;font-weight:700;color:green"></p>
 <hr><h3>📋 Personnes créées <span class="ar">/ الأشخاص المنشؤون</span></h3><div id="listeUtilisateursDirection"></div>
@@ -220,11 +237,26 @@ async function publierDiversCorrige(){
     if(msg){ msg.style.color="green"; msg.textContent="✅ Publié ! Va voir l'accueil. / تم النشر!"; } alert("✅ Divers publié ! / تم نشر المتنوعات!"); document.getElementById('divTitre').value=""; document.getElementById('divMessage').value=""; if(typeof chargerDiversAdmin === 'function') chargerDiversAdmin();
   }catch(e){ if(msg){ msg.style.color="red"; msg.textContent="❌ "+e.message; } }
 }
-async function chargerEcolesPourUtilisateur(){
-  let sel=document.getElementById('nouvelUtilisateurEcole'); let box=document.getElementById('listeUtilisateursDirection'); if(box) box.innerHTML="<p class='centre'>⏳ Chargement... / تحميل...</p>"; if(!sel) return;
-  try{ let snap=await db.collection("ecoles").get(); sel.innerHTML=`<option value="">— Laisse vide / اتركه فارغا —</option>`; snap.forEach(doc=>{ let d=doc.data(); sel.innerHTML+=`<option value="${doc.id}||${d.nom||""}">${d.nom||doc.id}</option>`; }); }catch(e){ if(box) box.innerHTML="❌ "+e.message; } chargerListeUtilisateursDirection();
+// ===== UTILISATEURS - ECOLE + GROUPE + OBLIGATION SECRETAIRE =====
+function changerTypeUtilisateur(){
+  let type=document.getElementById('nouvelUtilisateurType').value;
+  document.getElementById('blocEcoleUtilisateur').style.display = type==="ecole" ? "block" : "none";
+  document.getElementById('blocGroupeUtilisateur').style.display = type==="groupe" ? "block" : "none";
 }
-// ===== CORRECTIF 1 - MODIFIER UTILISATEURS =====
+async function chargerEcolesPourUtilisateur(){
+  let sel=document.getElementById('nouvelUtilisateurEcole');
+  let selG=document.getElementById('nouvelUtilisateurGroupe');
+  let box=document.getElementById('listeUtilisateursDirection');
+  if(box) box.innerHTML="<p class='centre'>⏳ Chargement... / تحميل...</p>";
+  if(sel){
+    try{ let snap=await db.collection("ecoles").get(); sel.innerHTML=`<option value="">— Choisis une école / اختر مدرسة —</option>`; snap.forEach(doc=>{ let d=doc.data(); sel.innerHTML+=`<option value="${doc.id}||${d.nom||""}">${d.nom||doc.id}</option>`; }); }catch(e){}
+  }
+  if(selG){
+    try{ let snap=await db.collection("groupes").get(); selG.innerHTML=`<option value="">— Choisis un groupe / اختر مجموعة —</option>`; snap.forEach(doc=>{ let d=doc.data(); selG.innerHTML+=`<option value="${doc.id}||${d.nom||""}">${d.nom||doc.id}</option>`; }); if(snap.empty) selG.innerHTML+=`<option value="">Aucun groupe - Crée un groupe d'abord</option>`; }catch(e){}
+  }
+  changerTypeUtilisateur();
+  chargerListeUtilisateursDirection();
+}
 function annulerModificationUtilisateur(){
   document.getElementById('editUtilisateurId').value = "";
   document.getElementById('bandeModifUtilisateur').style.display = "none";
@@ -232,72 +264,114 @@ function annulerModificationUtilisateur(){
   document.getElementById('nouvelUtilisateurTel').value = "";
   document.getElementById('nouvelUtilisateurPassword').value = "";
   document.getElementById('nouvelUtilisateurNom').value = "";
-  document.getElementById('nouvelUtilisateurRole').value = "secretaire";
+  document.getElementById('nouvelUtilisateurRole').value = "secretaire_particuliere";
+  document.getElementById('nouvelUtilisateurType').value = "ecole";
   document.getElementById('nouvelUtilisateurEcole').value = "";
+  let g=document.getElementById('nouvelUtilisateurGroupe'); if(g) g.value="";
+  changerTypeUtilisateur();
   let b = document.getElementById('btnCreerUtilisateur');
   if(b) b.textContent = "✅ Créer la personne / إنشاء الشخص";
 }
 async function modifierUtilisateurDirection(id){
   try{
     let doc = await db.collection("utilisateurs").doc(id).get();
-    if(!doc.exists){ alert("Utilisateur introuvable / المستخدم غير موجود"); return; }
+    if(!doc.exists){ alert("Utilisateur introuvable"); return; }
     let d = doc.data();
     document.getElementById('editUtilisateurId').value = id;
     document.getElementById('nouvelUtilisateurEmail').value = d.email || id || "";
     document.getElementById('nouvelUtilisateurTel').value = d.tel || d.telephone || "";
     document.getElementById('nouvelUtilisateurPassword').value = "";
     document.getElementById('nouvelUtilisateurNom').value = d.nom || "";
-    document.getElementById('nouvelUtilisateurRole').value = d.role || "secretaire";
+    document.getElementById('nouvelUtilisateurRole').value = d.role || "secretaire_particuliere";
+    let type = d.type || (d.groupeNom ? "groupe" : "ecole");
+    if(!d.ecoleNom && !d.groupeNom) type="aucun";
+    document.getElementById('nouvelUtilisateurType').value = type;
+    changerTypeUtilisateur();
     let sel = document.getElementById('nouvelUtilisateurEcole');
-    if(sel && (d.ecoleId || d.ecoleNom)){
-      for(let o of sel.options){ if(o.value.startsWith((d.ecoleId||"")+"||") || o.text===d.ecoleNom){ sel.value = o.value; break; } }
+    if(sel && d.ecoleId){ for(let o of sel.options){ if(o.value.startsWith((d.ecoleId||"")+"||")){ sel.value=o.value; break; } } }
+    let selG = document.getElementById('nouvelUtilisateurGroupe');
+    if(selG && d.groupeId){ for(let o of selG.options){ if(o.value.startsWith((d.groupeId||"")+"||")){ selG.value=o.value; break; } } }
+    // Alerte si secrétaire sans école
+    if((d.role==="secretaire_particuliere"||d.role==="secretaire"||d.role==="secretaire_generale") && !d.ecoleNom && !d.groupeNom){
+      alert("⚠️ ATTENTION : Cette secrétaire n'a PAS d'école !\nTu DOIS lui choisir son École ou son Groupe avant d'enregistrer, sinon elle ne pourra pas se connecter.");
     }
     document.getElementById('bandeModifUtilisateur').style.display = "block";
     document.getElementById('nomModifUtilisateur').textContent = (d.email||"") + " - " + (d.nom||"");
     let b = document.getElementById('btnCreerUtilisateur');
     if(b) b.textContent = "💾 Enregistrer la modification / حفظ التعديل";
     document.getElementById('tabUtilisateurs').scrollIntoView({behavior:"smooth"});
-    alert("✏️ Modifie maintenant les champs, puis clique sur Enregistrer la modification.\nLaisse le mot de passe vide si tu ne veux pas le changer.");
+    alert("✏️ Modifie maintenant, puis clique sur Enregistrer.\nLaisse le mot de passe vide si tu ne veux pas le changer.");
   }catch(e){ alert("❌ "+e.message); }
+}
+function libelleRoleAdmin(role){
+  let r=String(role||"").toLowerCase();
+  if(r==="secretaire_particuliere") return "👩‍💼 Secrétaire Particulière";
+  if(r==="secretaire_generale") return "👩‍💼 Secrétaire Générale";
+  if(r==="secretaire") return "📝 Secrétaire (ancien = Particulière)";
+  if(r==="directeur") return "👑 Directeur";
+  if(r==="prof") return "👨‍🏫 Prof";
+  if(r==="eleve") return "👶 Élève";
+  return role||"";
 }
 async function chargerListeUtilisateursDirection(){
   let box=document.getElementById('listeUtilisateursDirection'); if(!box) return;
-  try{ let snap=await db.collection("utilisateurs").limit(50).get(); let h=""; snap.forEach(doc=>{ let d=doc.data(); h+=`<div style="background:#F1F8E9;border:1px solid #C8E6C9;border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px">• <b>${d.email||""}</b> - 📱 ${d.tel||d.telephone||"❌ PAS DE NUMÉRO"} - ${d.role||""} - ${d.nom||""} - 🏫 ${d.ecoleNom||"—"}<br><div style="display:flex;gap:6px;margin-top:6px"><button onclick="modifierUtilisateurDirection('${doc.id}')" style="flex:1;background:#1976D2;color:white;border:none;padding:8px;border-radius:20px;font-weight:800">✏️ Modifier / تعديل</button><button onclick="supprimerUtilisateurDirection('${doc.id}')" style="flex:1;background:#FFCDD2;color:#7A1A1A;border:none;padding:8px;border-radius:20px;font-weight:800">🗑️ Supprimer / حذف</button></div></div>`; }); box.innerHTML=h||"<p class='muted centre'>Aucune personne créée. / لا يوجد شخص منشأ.</p>"; }catch(e){ box.innerHTML="❌ "+e.message; }
+  try{
+    let snap=await db.collection("utilisateurs").limit(50).get(); let h="";
+    snap.forEach(doc=>{ let d=doc.data();
+      let lieu = d.groupeNom ? "👥 Groupe : "+d.groupeNom : (d.ecoleNom ? "🏫 École : "+d.ecoleNom : "— Général / Aucun —");
+      let alerte = (!d.ecoleNom && !d.groupeNom && (d.role==="secretaire_particuliere"||d.role==="secretaire"||d.role==="secretaire_generale")) ? "<br><span style='color:red;font-weight:800;'>⚠️ SANS ÉCOLE - Elle ne pourra pas se connecter ! Clique Modifier.</span>" : "";
+      h+=`<div style="background:#F1F8E9;border:1px solid #C8E6C9;border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px">• <b>${d.email||""}</b> - 📱 ${d.tel||d.telephone||"❌ PAS DE NUMÉRO"}<br>${libelleRoleAdmin(d.role)} - ${d.nom||""}<br>${lieu}${alerte}<br><div style="display:flex;gap:6px;margin-top:6px"><button onclick="modifierUtilisateurDirection('${doc.id}')" style="flex:1;background:#1976D2;color:white;border:none;padding:8px;border-radius:20px;font-weight:800">✏️ Modifier / تعديل</button><button onclick="supprimerUtilisateurDirection('${doc.id}')" style="flex:1;background:#FFCDD2;color:#7A1A1A;border:none;padding:8px;border-radius:20px;font-weight:800">🗑️ Supprimer / حذف</button></div></div>`;
+    });
+    box.innerHTML=h||"<p class='muted centre'>Aucune personne créée.</p>";
+  }catch(e){ box.innerHTML="❌ "+e.message; }
 }
 function nettoyerTelAdmin(t){ return String(t||"").replace(/[^0-9]/g,"").replace(/^237/,""); }
 async function creerUtilisateurDirection(){
   let editId = document.getElementById('editUtilisateurId')?.value || "";
-  let email=document.getElementById('nouvelUtilisateurEmail').value.toLowerCase().trim(); let tel=nettoyerTelAdmin(document.getElementById('nouvelUtilisateurTel').value); let password=document.getElementById('nouvelUtilisateurPassword').value.trim(); let nom=document.getElementById('nouvelUtilisateurNom').value.trim(); let role=document.getElementById('nouvelUtilisateurRole').value; let ecoleVal=document.getElementById('nouvelUtilisateurEcole').value; let msg=document.getElementById('msgUtilisateur');
-  if(!email){ msg.style.color="red"; msg.textContent="❌ Mets l'Email / ضع البريد"; return; }
-  if(!tel){ msg.style.color="red"; msg.textContent="❌ Mets le NUMÉRO / ضع الرقم"; return; }
-  let ecoleId="", ecoleNom=""; if(ecoleVal){ let p=ecoleVal.split("||"); ecoleId=p[0]; ecoleNom=p[1]||""; }
-  // === MODE MODIFICATION ===
+  let email=document.getElementById('nouvelUtilisateurEmail').value.toLowerCase().trim(); let tel=nettoyerTelAdmin(document.getElementById('nouvelUtilisateurTel').value); let password=document.getElementById('nouvelUtilisateurPassword').value.trim(); let nom=document.getElementById('nouvelUtilisateurNom').value.trim(); let role=document.getElementById('nouvelUtilisateurRole').value; let typeUser=document.getElementById('nouvelUtilisateurType').value;
+  let msg=document.getElementById('msgUtilisateur');
+  if(!email){ msg.style.color="red"; msg.textContent="❌ Mets l'Email"; return; }
+  if(!tel){ msg.style.color="red"; msg.textContent="❌ Mets le NUMÉRO"; return; }
+
+  // ===== 🔒 OBLIGATION : SECRETAIRE DOIT AVOIR UNE ECOLE / UN GROUPE =====
+  if(role==="secretaire_particuliere" || role==="secretaire" || role==="secretaire_generale"){
+    if(typeUser==="aucun"){ msg.style.color="red"; msg.textContent="❌ Secrétaire : Tu DOIS choisir École ou Groupe, pas 'Aucun' !"; return; }
+    if(typeUser==="ecole" && !document.getElementById('nouvelUtilisateurEcole').value){ msg.style.color="red"; msg.textContent="❌ Secrétaire Particulière : Tu DOIS choisir son ÉCOLE !"; return; }
+    if(typeUser==="groupe" && !document.getElementById('nouvelUtilisateurGroupe').value){ msg.style.color="red"; msg.textContent="❌ Secrétaire Particulière : Tu DOIS choisir son GROUPE !"; return; }
+  }
+
+  let ecoleId="", ecoleNom="", groupeId="", groupeNom="";
+  if(typeUser==="ecole"){ let v=document.getElementById('nouvelUtilisateurEcole').value; if(v){ let p=v.split("||"); ecoleId=p[0]; ecoleNom=p[1]||""; } }
+  if(typeUser==="groupe"){ let v=document.getElementById('nouvelUtilisateurGroupe').value; if(v){ let p=v.split("||"); groupeId=p[0]; groupeNom=p[1]||""; } }
   if(editId){
-    if(!password || password.length<6){
-      // On garde l'ancien mot de passe, on ne change que les autres champs
-      try{
-        await db.collection("utilisateurs").doc(editId).update({ email:email, tel:tel, telephone:tel, nom:nom, role:role, ecoleId:ecoleId, ecoleNom:ecoleNom, modifieLe:new Date() });
-        msg.style.color="green"; msg.textContent="✅ Modifié : "+email;
-        annulerModificationUtilisateur(); chargerListeUtilisateursDirection();
-      }catch(e){ msg.style.color="red"; msg.textContent="❌ "+e.message; }
-      return;
-    }
-    // Si mot de passe fourni, on le met à jour aussi dans le doc (Auth reste avec l'ancien, l'utilisateur utilisera l'ancien ou on le recrée)
     try{
-      await db.collection("utilisateurs").doc(editId).update({ email:email, tel:tel, telephone:tel, nom:nom, role:role, ecoleId:ecoleId, ecoleNom:ecoleNom, modifieLe:new Date() });
-      msg.style.color="green"; msg.textContent="✅ Modifié : "+email+" (mot de passe inchangé dans Auth, utilise l'ancien)";
+      await db.collection("utilisateurs").doc(editId).update({ email:email, tel:tel, telephone:tel, nom:nom, role:role, type:typeUser, ecoleId:ecoleId, ecoleNom:ecoleNom, groupeId:groupeId, groupeNom:groupeNom, modifieLe:new Date() });
+      msg.style.color="green"; msg.textContent="✅ Modifié : "+email;
       annulerModificationUtilisateur(); chargerListeUtilisateursDirection();
     }catch(e){ msg.style.color="red"; msg.textContent="❌ "+e.message; }
     return;
   }
-  // === MODE CRÉATION ===
-  if(!password || password.length < 6){ msg.style.color="red"; msg.textContent="❌ Mets un Mot de passe de 6 chiffres minimum / ضع كلمة سر 6 أرقام"; return; }
-  try{ let secondary = firebase.apps.find(a=>a.name==="secondary") || firebase.initializeApp(firebase.app().options, "secondary"); try{ await secondary.auth().createUserWithEmailAndPassword(email, password); }catch(e){ if(e.code !== "auth/email-already-in-use") throw e; } await secondary.auth().signOut(); await db.collection("utilisateurs").doc(email).set({ email:email, tel:tel, telephone:tel, nom:nom, role:role, ecoleId:ecoleId, ecoleNom:ecoleNom, date:new Date().toLocaleDateString('fr-FR'), createdAt:new Date() });
-    if(role==="directeur" || role==="secretaire"){ let snap=await db.collection("ecoles").get(); for(let doc of snap.docs){ let upd={}; if(role==="directeur"){ upd.directeurEmail=email; upd.directeurTel=tel; } if(role==="secretaire"){ upd.secretaireEmail=email; upd.secretaireTel=tel; } await db.collection("ecoles").doc(doc.id).update(upd); } }
-    msg.style.color="green"; msg.textContent="✅ "+email+" créée."; document.getElementById('nouvelUtilisateurEmail').value=""; document.getElementById('nouvelUtilisateurTel').value=""; document.getElementById('nouvelUtilisateurPassword').value=""; document.getElementById('nouvelUtilisateurNom').value=""; chargerListeUtilisateursDirection();
+  if(!password || password.length < 6){ msg.style.color="red"; msg.textContent="❌ Mets un Mot de passe de 6 chiffres minimum"; return; }
+  try{
+    let secondary = firebase.apps.find(a=>a.name==="secondary") || firebase.initializeApp(firebase.app().options, "secondary");
+    try{ await secondary.auth().createUserWithEmailAndPassword(email, password); }catch(e){ if(e.code !== "auth/email-already-in-use") throw e; }
+    await secondary.auth().signOut();
+    await db.collection("utilisateurs").doc(email).set({ email:email, tel:tel, telephone:tel, nom:nom, role:role, type:typeUser, ecoleId:ecoleId, ecoleNom:ecoleNom, groupeId:groupeId, groupeNom:groupeNom, date:new Date().toLocaleDateString('fr-FR'), createdAt:new Date() });
+    // CORRIGÉ : on ne touche QUE à son école / son groupe, pas à toutes les écoles
+    if(ecoleId && (role==="directeur" || role==="secretaire" || role==="secretaire_particuliere" || role==="secretaire_generale")){
+      let upd={}; if(role==="directeur"){ upd.directeurEmail=email; upd.directeurTel=tel; } else { upd.secretaireEmail=email; upd.secretaireTel=tel; }
+      await db.collection("ecoles").doc(ecoleId).update(upd);
+    }
+    if(groupeId && (role==="secretaire" || role==="secretaire_particuliere" || role==="secretaire_generale" || role==="directeur")){
+      let upd={}; if(role==="directeur"){ upd.directeurEmail=email; upd.directeurTel=tel; } else { upd.secretaireEmail=email; upd.secretaireTel=tel; }
+      await db.collection("groupes").doc(groupeId).update(upd);
+    }
+    msg.style.color="green"; msg.textContent="✅ "+email+" créée. ("+libelleRoleAdmin(role)+")";
+    document.getElementById('nouvelUtilisateurEmail').value=""; document.getElementById('nouvelUtilisateurTel').value=""; document.getElementById('nouvelUtilisateurPassword').value=""; document.getElementById('nouvelUtilisateurNom').value="";
+    chargerListeUtilisateursDirection();
   }catch(e){ msg.style.color="red"; msg.textContent="❌ "+e.message; }
 }
-async function supprimerUtilisateurDirection(id){ if(!confirm("Supprimer cette personne ? / حذف هذا الشخص ؟")) return; await db.collection("utilisateurs").doc(id).delete(); chargerListeUtilisateursDirection(); }
+async function supprimerUtilisateurDirection(id){ if(!confirm("Supprimer cette personne ?")) return; await db.collection("utilisateurs").doc(id).delete(); chargerListeUtilisateursDirection(); }
 </script>
 <script>
 // ===== BLOC UNIQUE - DASHBOARD + INSCRIPTIONS + BULLETIN + ARABE =====
@@ -368,7 +442,7 @@ async function corrigerDerniersPaiementsDG(){
 async function supprimerPaiementAdmin(id, nom){
   if(!confirm("Supprimer ce paiement de "+(nom||"")+" ? Cette action est définitive.")) return;
   await db.collection("paiements").doc(id).delete();
-  alert("🗑️ Paiement supprimé. / تم حذف الدفع.");
+  alert("🗑️ Paiement supprimé.");
   chargerPaiementsEnAttenteAdmin(); corrigerDerniersPaiementsDG(); majDashboardSimpleDG();
 }
 async function supprimerAnciensPaiements(){
@@ -392,7 +466,6 @@ async function supprimerAnciensPaiements(){
     chargerPaiementsEnAttenteAdmin(); corrigerDerniersPaiementsDG(); majDashboardSimpleDG();
   }catch(e){ alert("❌ "+e.message); }
 }
-// ===== INSCRIPTIONS - STATUT QUI RESTE =====
 let TOUTES_INSCRIPTIONS_ADMIN = [];
 let filtreInsAdmin = 'Toutes';
 window.filtrerIns = function(type){ filtreInsAdmin = type; afficherInscriptionsTableAdmin(); };
@@ -447,7 +520,6 @@ function afficherInscriptionsTableAdmin(){
   h += `</tbody></table></div>`;
   box.innerHTML = h;
 }
-// ===== CORRECTIF STATUT : ON ÉCRIT TOUS LES CHAMPS, IL RESTE VALIDÉ =====
 async function validerEleveAdmin(id){
   try{
     await db.collection("inscriptions").doc(id).set({
@@ -455,13 +527,13 @@ async function validerEleveAdmin(id){
       accepte:true, accepteDG:true, valide:true,
       validePar:"Directeur", dateValidation:new Date()
     }, {merge:true});
-    alert("✅ Inscription validée - Elle restera validée même après reconnexion. / تم قبول التسجيل");
+    alert("✅ Inscription validée - Elle restera validée même après reconnexion.");
     chargerInscriptionsTableAdmin();
   }catch(e){ alert("❌ "+e.message); }
 }
-async function supprimerInscriptionAdmin(id){ if(!confirm("Supprimer cette inscription ? / حذف هذا التسجيل ؟")) return; await db.collection("inscriptions").doc(id).delete(); chargerInscriptionsTableAdmin(); }
+async function supprimerInscriptionAdmin(id){ if(!confirm("Supprimer cette inscription ?")) return; await db.collection("inscriptions").doc(id).delete(); chargerInscriptionsTableAdmin(); }
 function telechargerInscriptionsCSV(){
-  if(!TOUTES_INSCRIPTIONS_ADMIN.length){ alert("Aucune inscription / لا يوجد تسجيل"); return; }
+  if(!TOUTES_INSCRIPTIONS_ADMIN.length){ alert("Aucune inscription"); return; }
   let entete = ["Enfant","Parent","Tel Parent","Niveau","Ecole / Groupe","Date Naissance","Sexe","Date Inscription","Statut"];
   let lignes = TOUTES_INSCRIPTIONS_ADMIN.map(e=>{
     let r = [valPropre(champPropre(e,"enfant","nomEnfant","enfantNom","nom","eleve")), valPropre(champPropre(e,"parent","nomParent","pere","mere","tuteur")), valPropre(champPropre(e,"tel","telephone","telParent","phone")), valPropre(champPropre(e,"niveau","classe","level")), valPropre(champPropre(e,"ecole","ecoleNom","groupe","groupeNom")), valPropre(champPropre(e,"dateNaissance","naissance","date_naissance","age")), valPropre(champPropre(e,"sexe","genre")), valPropre(champPropre(e,"date","dateInscription","createdAt")), String(e.statut||"")];
@@ -475,7 +547,6 @@ function partagerInscriptionsWhatsApp(){
   TOUTES_INSCRIPTIONS_ADMIN.slice(0,30).forEach(e=>{ txt += `- ${valPropre(champPropre(e,"enfant","nomEnfant","nom"))} - ${valPropre(champPropre(e,"niveau","classe"))} - ${valPropre(champPropre(e,"ecole","ecoleNom","groupe"))}\n`; });
   window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank");
 }
-// ===== BULLETIN - MATIÈRES DEPUIS TA GESTION + FILTRE TOUTES ÉCOLES + GROUPES =====
 const MATIERES_GESTION_BASE = [
   {id:"coran", fr:"Coran", ar:"القرآن"}, {id:"hadith", fr:"Hadith", ar:"الحديث"}, {id:"aqida", fr:"Aquida", ar:"العقيدة"},
   {id:"fiqh", fr:"Fiqh", ar:"الفقه"}, {id:"arabe", fr:"Langue Arabe", ar:"اللغة العربية"}, {id:"sira", fr:"Sirah", ar:"السيرة"},
@@ -507,7 +578,7 @@ async function chargerMatieresDepuisGestion(){
         if(MATIERES_DE_LA_GESTION.length) return MATIERES_DE_LA_GESTION;
       }
     }
-  }catch(e){ console.log("matieres_publiees AN:", e.message); }
+  }catch(e){}
   try{
     let snap = await db.collection("matieres_publiees").limit(100).get();
     let meilleur = null, maxNb = 0;
@@ -537,7 +608,7 @@ async function chargerMatieresDepuisGestion(){
 }
 async function chargerBulletinsTableAdmin(){
   let box = document.getElementById('listeBulletinsAdmin'); if(!box) return;
-  box.innerHTML = "⏳ Chargement des bulletins depuis la Gestion... / تحميل الكشوف...";
+  box.innerHTML = "⏳ Chargement des bulletins depuis la Gestion...";
   await chargerMatieresDepuisGestion();
   try{
     let snap = await db.collection("bulletins").get();
@@ -568,7 +639,6 @@ async function chargerBulletinsTableAdmin(){
       return g;
     });
     BULLETINS_GROUPES_ADMIN.sort((a,b)=> (a.ecole||"").localeCompare(b.ecole||"") || a.eleve.localeCompare(b.eleve));
-    // ===== FILTRE CORRIGÉ : Écoles + Groupes + Bulletins + Inscriptions, même sans bulletin =====
     let selEcole = document.getElementById('filtreEcoleBulletin');
     if(selEcole){
       let garde = selEcole.value;
@@ -589,7 +659,7 @@ function afficherBulletinsTableAdmin(){
   let filtreTri = document.getElementById('filtreTrimestreBulletin')?.value || "";
   let filtreEcole = document.getElementById('filtreEcoleBulletin')?.value || "";
   if(!MATIERES_DE_LA_GESTION.length){
-    box.innerHTML = `<div style="background:#FFF9C4;padding:14px;border-radius:12px;text-align:center;font-weight:700">⚠️ Aucune matière trouvée dans la Gestion.<br><small>Va dans <b>gestion.html → Paramètres → Matières</b>, coche tes matières, clique sur <b>Enregistrer</b> (ça publie dans matieres_publiees), puis reviens ici et clique sur 🔄 Actualiser.</small><br><br><button onclick="chargerBulletinsTableAdmin()" style="background:#0F3D2E;color:white;border:none;padding:10px 14px;border-radius:10px;font-weight:800">🔄 Actualiser / تحديث</button></div>`;
+    box.innerHTML = `<div style="background:#FFF9C4;padding:14px;border-radius:12px;text-align:center;font-weight:700">⚠️ Aucune matière trouvée dans la Gestion.<br><small>Va dans <b>gestion.html → Paramètres → Matières</b>, coche tes matières, clique sur <b>Enregistrer</b>, puis reviens ici et clique sur 🔄 Actualiser.</small><br><br><button onclick="chargerBulletinsTableAdmin()" style="background:#0F3D2E;color:white;border:none;padding:10px 14px;border-radius:10px;font-weight:800">🔄 Actualiser</button></div>`;
     return;
   }
   let liste = BULLETINS_GROUPES_ADMIN.filter(g=>{
@@ -598,8 +668,8 @@ function afficherBulletinsTableAdmin(){
     if(q && !JSON.stringify(g).toLowerCase().includes(q)) return false;
     return true;
   });
-  if(!liste.length){ box.innerHTML = "<p style='text-align:center'>Aucun bulletin pour ce filtre. Les bulletins créés dans gestion.html vont s'afficher ici. / لا يوجد كشف لهذا التصفية.</p>"; return; }
-  let h = `<div style="background:#E8F5E9;padding:8px;border-radius:10px;text-align:center;font-size:12px;margin-bottom:8px">📚 Matières fixées par la Gestion (<b>matieres_publiees</b>) : <b>${MATIERES_DE_LA_GESTION.map(m=> m.fr + (m.ar ? " - " + m.ar : "")).join(" • ")}</b> - ${liste.length} bulletin(s)</div>`;
+  if(!liste.length){ box.innerHTML = "<p style='text-align:center'>Aucun bulletin pour ce filtre.</p>"; return; }
+  let h = `<div style="background:#E8F5E9;padding:8px;border-radius:10px;text-align:center;font-size:12px;margin-bottom:8px">📚 Matières fixées par la Gestion : <b>${MATIERES_DE_LA_GESTION.map(m=> m.fr + (m.ar ? " - " + m.ar : "")).join(" • ")}</b> - ${liste.length} bulletin(s)</div>`;
   h += `<div style="overflow-x:auto"><table class="table-blanc"><thead><tr><th>Élève / التلميذ</th><th>École / المدرسة</th><th>Trimestre / الفصل</th>`;
   MATIERES_DE_LA_GESTION.forEach(m=>{
     let ar = arPourMatiereAdmin(m.fr, m.ar);
@@ -609,7 +679,7 @@ function afficherBulletinsTableAdmin(){
   liste.forEach((g, idx)=>{
     let menu = menuLigne3('mBul'+idx, [
       {label:'🖨️ Imprimer ce bulletin / طباعة', onclick:`window.print()`},
-      {label:'🗑️ Supprimer ce bulletin (toutes les matières) / حذف', onclick:`supprimerBulletinGroupeAdmin('${g.eleve}','${g.trimestre}')`, danger:true}
+      {label:'🗑️ Supprimer ce bulletin / حذف', onclick:`supprimerBulletinGroupeAdmin('${g.eleve}','${g.trimestre}')`, danger:true}
     ]);
     h += `<tr><td><b>${g.eleve}</b></td><td>${g.ecole||"—"}</td><td>${g.trimestre}</td>`;
     MATIERES_DE_LA_GESTION.forEach(m=>{
@@ -622,11 +692,11 @@ function afficherBulletinsTableAdmin(){
     });
     h += `<td style="text-align:center;font-weight:800;background:#E8F5E9">${g.moyenneGenerale}/20</td><td>${menu}</td></tr>`;
   });
-  h += `</tbody></table></div><p style="text-align:center;font-size:12px;color:#666">1 élève + 1 trimestre = 1 ligne. Les matières viennent de la Gestion. / تلميذ واحد + فصل واحد = سطر واحد.</p>`;
+  h += `</tbody></table></div><p style="text-align:center;font-size:12px;color:#666">1 élève + 1 trimestre = 1 ligne.</p>`;
   box.innerHTML = h;
 }
 async function supprimerBulletinGroupeAdmin(eleve, trimestre){
-  if(!confirm(`Supprimer le bulletin de ${eleve} - ${trimestre} ?\nToutes ses matières seront supprimées.`)) return;
+  if(!confirm(`Supprimer le bulletin de ${eleve} - ${trimestre} ?`)) return;
   try{
     let snap = await db.collection("bulletins").where("eleve","==",eleve).get();
     let n = 0;
@@ -638,9 +708,9 @@ async function supprimerBulletinGroupeAdmin(eleve, trimestre){
     chargerBulletinsTableAdmin();
   }catch(e){ alert("❌ "+e.message); }
 }
-async function supprimerBulletinAdmin(id){ if(!confirm("Supprimer ce bulletin ? / حذف هذا الكشف ؟")) return; try{ await db.collection("bulletins").doc(id).delete(); }catch(e){} chargerBulletinsTableAdmin(); }
+async function supprimerBulletinAdmin(id){ if(!confirm("Supprimer ce bulletin ?")) return; try{ await db.collection("bulletins").doc(id).delete(); }catch(e){} chargerBulletinsTableAdmin(); }
 function telechargerBulletinsCSV(){
-  if(!BULLETINS_GROUPES_ADMIN.length){ alert("Aucun bulletin / لا يوجد كشف"); return; }
+  if(!BULLETINS_GROUPES_ADMIN.length){ alert("Aucun bulletin"); return; }
   let entete = ["Eleve","Ecole","Trimestre", ...MATIERES_DE_LA_GESTION.map(m=>m.fr), "Moyenne"];
   let lignes = BULLETINS_GROUPES_ADMIN.map(g=>{
     let r = [g.eleve, g.ecole, g.trimestre, ...MATIERES_DE_LA_GESTION.map(m=>{
@@ -653,13 +723,12 @@ function telechargerBulletinsCSV(){
   let csv = "\uFEFF" + entete.join(";") + "\n" + lignes.join("\n");
   let blob = new Blob([csv], {type:"text/csv;charset=utf-8;"}); let a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "bulletins-an-nourou-iman.csv"; a.click();
 }
-// --- PAIEMENTS EN ATTENTE ---
 async function chargerPaiementsEnAttenteAdmin(){
   let box = document.getElementById('listePaiements'); if(!box) return;
-  box.innerHTML = "⏳ Chargement... / تحميل...";
+  box.innerHTML = "⏳ Chargement...";
   try{
     let snap = await db.collection("paiements").where("statut","==","en_attente").get();
-    if(snap.empty){ box.innerHTML = "<p style='text-align:center;color:green;font-weight:800;padding:14px'>✅ Aucun paiement en attente. / لا يوجد دفع في الانتظار.</p>"; }
+    if(snap.empty){ box.innerHTML = "<p style='text-align:center;color:green;font-weight:800;padding:14px'>✅ Aucun paiement en attente.</p>"; }
     else{
       let h = ""; let total = 0; let idx=0;
       snap.forEach(doc=>{
@@ -678,9 +747,9 @@ async function chargerPaiementsEnAttenteAdmin(){
   }catch(e){ box.innerHTML = "❌ "+e.message; }
   await majDashboardSimpleDG();
 }
-async function validerPaiementAdmin(id){ if(!confirm("Valider ce paiement ? / قبول هذا الدفع ؟")) return; await db.collection("paiements").doc(id).update({ statut:"valide", statutPaiement:"valide", validePar:"directeur", dateValidation:new Date(), updatedAt:new Date() }); alert("✅ Paiement VALIDÉ ! / تم قبول الدفع!"); chargerPaiementsEnAttenteAdmin(); if(typeof chargerPaiementsAdmin==="function") chargerPaiementsAdmin(); if(typeof chargerDashboardDG==="function") chargerDashboardDG(); }
-async function refuserPaiementAdmin(id){ if(!confirm("Refuser ce paiement ? / رفض هذا الدفع ؟")) return; await db.collection("paiements").doc(id).update({ statut:"refuse", statutPaiement:"refuse", validePar:"directeur", dateValidation:new Date() }); alert("❌ Paiement refusé. / تم رفض الدفع."); chargerPaiementsEnAttenteAdmin(); }
-function telechargerPaiementsCSV(){ alert("Va dans Paiements → ⋮ → Télécharger. / اذهب إلى المدفوعات"); }
+async function validerPaiementAdmin(id){ if(!confirm("Valider ce paiement ?")) return; await db.collection("paiements").doc(id).update({ statut:"valide", statutPaiement:"valide", validePar:"directeur", dateValidation:new Date(), updatedAt:new Date() }); alert("✅ Paiement VALIDÉ !"); chargerPaiementsEnAttenteAdmin(); if(typeof chargerPaiementsAdmin==="function") chargerPaiementsAdmin(); if(typeof chargerDashboardDG==="function") chargerDashboardDG(); }
+async function refuserPaiementAdmin(id){ if(!confirm("Refuser ce paiement ?")) return; await db.collection("paiements").doc(id).update({ statut:"refuse", statutPaiement:"refuse", validePar:"directeur", dateValidation:new Date() }); alert("❌ Paiement refusé."); chargerPaiementsEnAttenteAdmin(); }
+function telechargerPaiementsCSV(){ alert("Va dans Paiements → ⋮ → Télécharger."); }
 window.chargerPaiements = chargerPaiementsEnAttenteAdmin;
 window.chargerInscriptions = chargerInscriptionsTableAdmin;
 let _oldDashboardDG = null;
