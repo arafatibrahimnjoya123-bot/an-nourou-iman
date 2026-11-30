@@ -240,49 +240,6 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #C8E6C9;border-ra
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase.js"></script>
-<script>
-// ===== GARDIEN GESTION.HTML - SEULE LA GENERALE ENTRE =====
-firebase.auth().onAuthStateChanged(async function(user){
-  if(!user) return;
-
-  try{
-    let role = "";
-    // 1. On cherche le rôle dans utilisateurs
-    let doc = await db.collection("utilisateurs").doc(user.uid).get();
-    if(doc.exists) role = String(doc.data().role || "").toLowerCase();
-    if(!role){
-      let snap = await db.collection("utilisateurs").where("email","==",user.email).get();
-      if(!snap.empty) role = String(snap.docs[0].data().role || "").toLowerCase();
-    }
-
-    // 2. On regarde qui c'est
-    let estSecParticuliere = role.includes("particuliere") || role.includes("particulière") || role === "secretaire";
-    let estSecGenerale = role.includes("generale") || role.includes("générale");
-    let estDirecteur = role.includes("directeur") || role.includes("admin");
-
-    // 3. Secrétaire Particulière = BLOQUÉE
-    if(estSecParticuliere){
-      alert("⛔ Accès refusé. Tu es Secrétaire Particulière, tu restes sur ta page.");
-      // On nettoie le marqueur de secrétaire générale si il y en avait
-      localStorage.removeItem("autoriseGestion");
-      window.location.href = "secretaire.html";
-      return;
-    }
-
-    // 4. Secrétaire Générale = AUTORISÉE, on la laisse
-    if(estSecGenerale){
-      localStorage.setItem("autoriseGestion", "oui");
-      return;
-    }
-
-    // 5. Directeur / Admin = AUTORISÉ
-    if(estDirecteur) return;
-
-  }catch(e){ console.log("Gardien gestion:", e.message); }
-});
-</script>
-
-
 <script src="gestion.js"></script>
 <script>
 // ===== PARTIE 2 - MENU + BASE - CORRIGÉE =====
@@ -1052,70 +1009,6 @@ window.calculerBulletinAnnuelEleve = function(){
   }
 };
 window.voirBulletinAnnuel = window.calculerBulletinAnnuelEleve;
-</script>
-
-<script>
-// ===== CORRECTION GESTION - ECOLES + GROUPES DANS PRIX FIXÉ =====
-function champGestion(d, ...noms){
-  for(let n of noms){
-    if(d[n] !== undefined && d[n] !== null && d[n] !== "" && d[n] !== "undefined") return d[n];
-  }
-  return "";
-}
-
-window.chargerEcolesEtGroupesPourPrix = async function(){
-  try{
-    let ecoles = [];
-    let snapE = await db.collection("ecoles").get();
-    snapE.forEach(doc=>{
-      let d = doc.data();
-      let nom = champGestion(d, "nom", "nomEcole", "name", "titre") || doc.id;
-      ecoles.push({ id: doc.id, nom: nom, quartier: champGestion(d, "quartier", "ville", "adresse", "lieu"), type: "ecole" });
-    });
-
-    let groupes = [];
-    let snapG = await db.collection("groupes").get();
-    snapG.forEach(doc=>{
-      let d = doc.data();
-      let nom = champGestion(d, "nom", "nomGroupe", "name", "titre") || doc.id;
-      groupes.push({ id: doc.id, nom: nom, quartier: champGestion(d, "quartier", "ville", "adresse", "lieu"), type: "groupe" });
-    });
-
-    console.log("✅ Ecoles:", ecoles.length, "✅ Groupes:", groupes.length);
-
-    // On remplit tous les select de prix
-    let idsPossibles = ["selectEcolePrix","prixEcoleSelect","choixEcolePrix","ecolePrix","selectEcole","filtreEcolePrix","listeEcolesPrix","ecolePourPrix","selectGroupePrix","prixGroupeSelect"];
-    idsPossibles.forEach(id=>{
-      let sel = document.getElementById(id);
-      if(sel){
-        let garde = sel.value;
-        sel.innerHTML = `<option value="">— Choisis École ou Groupe —</option>`
-          + `<optgroup label="🏫 Écoles">` + ecoles.map(e=>`<option value="ecole||${e.id}||${e.nom}">🏫 ${e.nom}${e.quartier ? " - "+e.quartier : ""}</option>`).join("") + `</optgroup>`
-          + `<optgroup label="👥 Groupes">` + groupes.map(g=>`<option value="groupe||${g.id}||${g.nom}">👥 ${g.nom}${g.quartier ? " - "+g.quartier : ""}</option>`).join("") + `</optgroup>`;
-        if(garde) sel.value = garde;
-      }
-    });
-
-    // Au cas où ton select a un autre nom
-    document.querySelectorAll('select').forEach(sel=>{
-      if(sel.id && sel.id.toLowerCase().includes('prix') && (sel.id.toLowerCase().includes('ecole') || sel.id.toLowerCase().includes('groupe'))){
-        if(!idsPossibles.includes(sel.id)){
-          sel.innerHTML = `<option value="">— Choisis École ou Groupe —</option>`
-            + `<optgroup label="🏫 Écoles">` + ecoles.map(e=>`<option value="ecole||${e.id}||${e.nom}">🏫 ${e.nom}</option>`).join("") + `</optgroup>`
-            + `<optgroup label="👥 Groupes">` + groupes.map(g=>`<option value="groupe||${g.id}||${g.nom}">👥 ${g.nom}</option>`).join("") + `</optgroup>`;
-        }
-      }
-    });
-    return {ecoles, groupes};
-  }catch(e){ console.log("❌ Prix ecoles/groupes:", e.message); return {ecoles:[], groupes:[]}; }
-};
-
-setTimeout(()=>{ chargerEcolesEtGroupesPourPrix(); }, 800);
-document.addEventListener('click', (e)=>{
-  if(e.target && e.target.textContent && (e.target.textContent.includes('Prix') || e.target.textContent.includes('Paramètre'))){
-    setTimeout(()=>{ chargerEcolesEtGroupesPourPrix(); }, 300);
-  }
-});
 </script>
 
 
