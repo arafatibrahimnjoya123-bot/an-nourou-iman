@@ -1053,58 +1053,67 @@ window.calculerBulletinAnnuelEleve = function(){
 };
 window.voirBulletinAnnuel = window.calculerBulletinAnnuelEleve;
 </script>
+
 <script>
-// ===== CORRECTION GESTION - VOIR LES ECOLES DANS PRIX FIXÉ =====
-function champEcoleGestion(d, ...noms){
+// ===== CORRECTION GESTION - ECOLES + GROUPES DANS PRIX FIXÉ =====
+function champGestion(d, ...noms){
   for(let n of noms){
     if(d[n] !== undefined && d[n] !== null && d[n] !== "" && d[n] !== "undefined") return d[n];
   }
   return "";
 }
 
-window.chargerEcolesPourPrixGestion = async function(){
+window.chargerEcolesEtGroupesPourPrix = async function(){
   try{
-    let snap = await db.collection("ecoles").get();
     let ecoles = [];
-    snap.forEach(doc=>{
+    let snapE = await db.collection("ecoles").get();
+    snapE.forEach(doc=>{
       let d = doc.data();
-      let nom = champEcoleGestion(d, "nom", "nomEcole", "name", "titre");
-      if(!nom) nom = doc.id; // si vraiment aucun nom, on prend l'ID
-      ecoles.push({ id: doc.id, nom: nom, quartier: champEcoleGestion(d, "quartier", "ville", "adresse", "lieu") });
+      let nom = champGestion(d, "nom", "nomEcole", "name", "titre") || doc.id;
+      ecoles.push({ id: doc.id, nom: nom, quartier: champGestion(d, "quartier", "ville", "adresse", "lieu"), type: "ecole" });
     });
 
-    // On remplit TOUS les select d'écoles possibles dans gestion.html
-    let idsPossibles = ["selectEcolePrix","prixEcoleSelect","choixEcolePrix","ecolePrix","selectEcole","filtreEcolePrix","listeEcolesPrix","ecolePourPrix"];
+    let groupes = [];
+    let snapG = await db.collection("groupes").get();
+    snapG.forEach(doc=>{
+      let d = doc.data();
+      let nom = champGestion(d, "nom", "nomGroupe", "name", "titre") || doc.id;
+      groupes.push({ id: doc.id, nom: nom, quartier: champGestion(d, "quartier", "ville", "adresse", "lieu"), type: "groupe" });
+    });
+
+    console.log("✅ Ecoles:", ecoles.length, "✅ Groupes:", groupes.length);
+
+    // On remplit tous les select de prix
+    let idsPossibles = ["selectEcolePrix","prixEcoleSelect","choixEcolePrix","ecolePrix","selectEcole","filtreEcolePrix","listeEcolesPrix","ecolePourPrix","selectGroupePrix","prixGroupeSelect"];
     idsPossibles.forEach(id=>{
       let sel = document.getElementById(id);
       if(sel){
         let garde = sel.value;
-        sel.innerHTML = `<option value="">— Choisis une école —</option>` + ecoles.map(e=>`<option value="${e.id}||${e.nom}">${e.nom}${e.quartier ? " - "+e.quartier : ""}</option>`).join("");
+        sel.innerHTML = `<option value="">— Choisis École ou Groupe —</option>`
+          + `<optgroup label="🏫 Écoles">` + ecoles.map(e=>`<option value="ecole||${e.id}||${e.nom}">🏫 ${e.nom}${e.quartier ? " - "+e.quartier : ""}</option>`).join("") + `</optgroup>`
+          + `<optgroup label="👥 Groupes">` + groupes.map(g=>`<option value="groupe||${g.id}||${g.nom}">👥 ${g.nom}${g.quartier ? " - "+g.quartier : ""}</option>`).join("") + `</optgroup>`;
         if(garde) sel.value = garde;
       }
     });
 
-    // Si ton select a un autre nom, on le cherche par son texte
+    // Au cas où ton select a un autre nom
     document.querySelectorAll('select').forEach(sel=>{
-      if(sel.id && sel.id.toLowerCase().includes('prix') && sel.id.toLowerCase().includes('ecole')){
+      if(sel.id && sel.id.toLowerCase().includes('prix') && (sel.id.toLowerCase().includes('ecole') || sel.id.toLowerCase().includes('groupe'))){
         if(!idsPossibles.includes(sel.id)){
-          let garde = sel.value;
-          sel.innerHTML = `<option value="">— Choisis une école —</option>` + ecoles.map(e=>`<option value="${e.id}||${e.nom}">${e.nom}</option>`).join("");
-          if(garde) sel.value = garde;
+          sel.innerHTML = `<option value="">— Choisis École ou Groupe —</option>`
+            + `<optgroup label="🏫 Écoles">` + ecoles.map(e=>`<option value="ecole||${e.id}||${e.nom}">🏫 ${e.nom}</option>`).join("") + `</optgroup>`
+            + `<optgroup label="👥 Groupes">` + groupes.map(g=>`<option value="groupe||${g.id}||${g.nom}">👥 ${g.nom}</option>`).join("") + `</optgroup>`;
         }
       }
     });
-
-    console.log("✅ Ecoles trouvées pour Prix :", ecoles.length, ecoles);
-    return ecoles;
-  }catch(e){ console.log("❌ Prix ecoles:", e.message); return []; }
+    return {ecoles, groupes};
+  }catch(e){ console.log("❌ Prix ecoles/groupes:", e.message); return {ecoles:[], groupes:[]}; }
 };
 
-// On recharge dès que la page s'ouvre + quand tu cliques sur Paramètres / Prix
-setTimeout(()=>{ chargerEcolesPourPrixGestion(); }, 800);
+setTimeout(()=>{ chargerEcolesEtGroupesPourPrix(); }, 800);
 document.addEventListener('click', (e)=>{
   if(e.target && e.target.textContent && (e.target.textContent.includes('Prix') || e.target.textContent.includes('Paramètre'))){
-    setTimeout(()=>{ chargerEcolesPourPrixGestion(); }, 300);
+    setTimeout(()=>{ chargerEcolesEtGroupesPourPrix(); }, 300);
   }
 });
 </script>
