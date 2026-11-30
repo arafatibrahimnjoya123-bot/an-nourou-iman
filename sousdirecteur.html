@@ -417,7 +417,6 @@ function afficherSD(){
 }
 function nomEcoleDocSD(d){ return String(d.ecole||d.ecoleNom||d.groupe||d.groupeNom||"").trim(); }
 function idEcoleDocSD(d){ return String(d.ecoleId||d.groupeId||d.idEcole||d.idGroupe||""); }
-// ===== CORRIGÉ : estAMoi ne bloque plus si l'ID est différent mais le NOM est le même =====
 function estAMoi(d){
   if(!SD) return false;
   let idDoc=idEcoleDocSD(d);
@@ -438,7 +437,19 @@ function estAMoi(d){
 }
 function estAMoiEcole(d, ecole){ if(idEcoleDocSD(d) && String(idEcoleDocSD(d))===String(ecole.id)) return true; if(idEcoleDocSD(d)) return false; return normaliserSD(nomEcoleDocSD(d))===normaliserSD(ecole.nom||""); }
 function estAMoiGroupe(d, groupe){ if(idEcoleDocSD(d) && String(idEcoleDocSD(d))===String(groupe.id)) return true; if(idEcoleDocSD(d)) return false; return normaliserSD(nomEcoleDocSD(d))===normaliserSD(groupe.nom||""); }
+// ===== ✅ PRIX CORRIGÉ : respect des prix supprimés dans Gestion =====
+function getPrixSupprimesSD(){ try{ return JSON.parse(localStorage.getItem("prixSupprimesDefinitif")||"[]"); }catch(e){ return []; } }
+function estPrixSupprimeSD(nomEcole, ecoleId){
+  let supprimes=getPrixSupprimesSD(); if(!supprimes.length) return false;
+  let noms=supprimes.map(function(n){ return normaliserSD(n); });
+  if(nomEcole && noms.indexOf(normaliserSD(nomEcole))!==-1) return true;
+  return false;
+}
 function getPrixEcoleSD(nomEcole, ecoleId){
+  if(estPrixSupprimeSD(nomEcole, ecoleId)){
+    if(PRIX_SECOURS_SD>0) return Number(PRIX_SECOURS_SD);
+    return 0;
+  }
   if(ecoleId && PRIX_PAR_ECOLE_SD["ecoleId:"+ecoleId]) return Number(PRIX_PAR_ECOLE_SD["ecoleId:"+ecoleId]);
   if(ecoleId && PRIX_PAR_ECOLE_SD["id:"+ecoleId]) return Number(PRIX_PAR_ECOLE_SD["id:"+ecoleId]);
   if(nomEcole && PRIX_PAR_ECOLE_SD[clePrixSD(nomEcole)]) return Number(PRIX_PAR_ECOLE_SD[clePrixSD(nomEcole)]);
@@ -447,12 +458,81 @@ function getPrixEcoleSD(nomEcole, ecoleId){
   return 0;
 }
 function getPrixPourEleveSD(eleveObj){ if(!eleveObj) return PRIX_SECOURS_SD||0; return getPrixEcoleSD(eleveObj.ecole||eleveObj.ecoleNom||eleveObj.groupe||eleveObj.groupeNom||"", eleveObj.ecoleId||eleveObj.groupeId||""); }
+// ===== ✅ CORRIGÉ : LIT LE PRIX FIXÉ PAR LA GESTION EN PRIORITÉ =====
 async function chargerPrixEcolesSD(){
   PRIX_PAR_ECOLE_SD={};
-  function setPrix(id, nom, prix){ if(!prix || prix<=0) return; if(id){ PRIX_PAR_ECOLE_SD["ecoleId:"+id]=prix; PRIX_PAR_ECOLE_SD["id:"+id]=prix; } if(nom){ PRIX_PAR_ECOLE_SD[normaliserSD(nom)]=prix; PRIX_PAR_ECOLE_SD[clePrixSD(nom)]=prix; } }
+  function setPrix(id, nom, prix){ if(!prix || prix<=0) return; if(estPrixSupprimeSD(nom, id)) return; if(id){ PRIX_PAR_ECOLE_SD["ecoleId:"+id]=prix; PRIX_PAR_ECOLE_SD["id:"+id]=prix; } if(nom){ PRIX_PAR_ECOLE_SD[normaliserSD(nom)]=prix; PRIX_PAR_ECOLE_SD[clePrixSD(nom)]=prix; } }
+  // --- 0. ANCIEN SYSTÈME (gardé en secours, sera écrasé par Gestion si Gestion a un prix) ---
   try{ let s=await db.collection("configMatieres").get(); s.forEach(d=>{ let v=d.data(); let prix=Number(v.fraisTotal||v.fraisTotalInscription||0); if(prix>0){ if(d.id==="global"){ if(SD){ SD.ecoles.forEach(e=> setPrix(e.id, e.nom, prix)); SD.groupes.forEach(g=> setPrix(g.id, g.nom, prix)); } } else setPrix(d.id, v.ecoleNom||v.nom||"", prix); } }); }catch(e){}
   try{ let d3=await db.collection("configFrais").doc("global").get(); if(d3.exists && d3.data().montant) PRIX_SECOURS_SD=Number(d3.data().montant); if(SD){ for(let e of SD.ecoles){ try{ let dd=await db.collection("configFrais").doc(e.id).get(); if(dd.exists && dd.data().montant) setPrix(e.id, e.nom, Number(dd.data().montant)); }catch(e){} } } }catch(e){}
   try{ let docsALire=["global"]; if(SD){ SD.ecoles.forEach(e=>{ if(e.id) docsALire.push(e.id); }); SD.groupes.forEach(g=>{ if(g.id) docsALire.push(g.id); }); } docsALire.push("TOUTES"); for(let docId of docsALire){ try{ let doc=await db.collection("configPrixEcoles").doc(docId).get(); if(doc.exists && doc.data().prix){ let mapPrix=doc.data().prix||{}; Object.keys(mapPrix).forEach(k=>{ if(k.endsWith("_nom")) return; let prix=Number(mapPrix[k]); if(prix>0){ PRIX_PAR_ECOLE_SD[k]=prix; let nomStocke=mapPrix[k+"_nom"]||""; if(nomStocke) setPrix("", nomStocke, prix); if(SD){ SD.ecoles.forEach(e=>{ if(clePrixSD(e.nom)===k) setPrix(e.id, e.nom, prix); }); SD.groupes.forEach(g=>{ if(clePrixSD(g.nom)===k) setPrix(g.id, g.nom, prix); }); } } }); } }catch(e){} } }catch(e){}
+  // --- 1. ✅ NOUVEAU : PRIX DE LA GESTION - parametres / prixParEcole (PRIORITAIRE, écrase tout) ---
+  try{
+    let docsGestion=[["parametres","prixParEcole"],["parametres","prix"],["parametres","config"],["config","prixParEcole"],["prixParEcole","prixParEcole"],["prixParEcole","config"]];
+    for(let [col, docId] of docsGestion){
+      try{
+        let doc=await db.collection(col).doc(docId).get();
+        if(!doc.exists) continue;
+        let data=doc.data()||{};
+        if(data.prixSecours) PRIX_SECOURS_SD=Number(data.prixSecours);
+        if(data.prixSecoursGlobal) PRIX_SECOURS_SD=Number(data.prixSecoursGlobal);
+        if(data.fraisTotal) PRIX_SECOURS_SD=Number(data.fraisTotal);
+        // Cas A : { "Ecole A": 15000, "Ecole B": 12000 }
+        Object.keys(data).forEach(function(k){
+          if(["prix","prixParEcole","prixEcoles","ecoles","prixSecours","prixSecoursGlobal","fraisTotal"].indexOf(k)!==-1) return;
+          let prix=Number(data[k]);
+          if(prix>0 && !estPrixSupprimeSD(k, "")){
+            setPrix("", k, prix);
+            if(SD){ SD.ecoles.forEach(function(e){ if(normaliserSD(e.nom)===normaliserSD(k)) setPrix(e.id, e.nom, prix); }); SD.groupes.forEach(function(g){ if(normaliserSD(g.nom)===normaliserSD(k)) setPrix(g.id, g.nom, prix); }); }
+          }
+        });
+        // Cas B : { prix: { "Ecole A": 15000 } } ou { prixParEcole: {...} }
+        ["prix","prixParEcole","prixEcoles","ecoles"].forEach(function(cle){
+          if(data[cle] && typeof data[cle]==="object"){
+            Object.keys(data[cle]).forEach(function(k){
+              let prix=Number(data[cle][k]);
+              if(prix>0 && !estPrixSupprimeSD(k, "")){
+                setPrix("", k, prix);
+                if(SD){ SD.ecoles.forEach(function(e){ if(normaliserSD(e.nom)===normaliserSD(k)) setPrix(e.id, e.nom, prix); }); SD.groupes.forEach(function(g){ if(normaliserSD(g.nom)===normaliserSD(k)) setPrix(g.id, g.nom, prix); }); }
+              }
+            });
+          }
+        });
+      }catch(e){}
+    }
+  }catch(e){}
+  // --- 2. ✅ Collection prixParEcole : 1 doc par école { ecole: "Ecole A", prix: 15000 } ---
+  try{
+    let snap=await db.collection("prixParEcole").get();
+    snap.forEach(function(doc){
+      let d=doc.data()||{};
+      let nom=d.ecole||d.nomEcole||d.nom||d.ecoleNom||doc.id;
+      let prix=Number(d.prix||d.montant||d.prixEcole||d.valeur||0);
+      if(nom && prix>0 && !estPrixSupprimeSD(nom, "")){
+        setPrix("", nom, prix);
+        if(SD){ SD.ecoles.forEach(function(e){ if(normaliserSD(e.nom)===normaliserSD(nom)) setPrix(e.id, e.nom, prix); }); SD.groupes.forEach(function(g){ if(normaliserSD(g.nom)===normaliserSD(nom)) setPrix(g.id, g.nom, prix); }); }
+      }
+      if(d.ecoleId && prix>0) setPrix(d.ecoleId, nom, prix);
+    });
+  }catch(e){}
+  // --- 3. ✅ LocalStorage Gestion (si Gestion a sauvé en local) ---
+  try{
+    ["prixParEcole","prixEcoles","prix_par_ecole","PRIX_PAR_ECOLE"].forEach(function(k){
+      let v=localStorage.getItem(k); if(!v) return;
+      try{ let obj=JSON.parse(v); Object.keys(obj).forEach(function(n){ let prix=Number(obj[n]); if(prix>0 && !estPrixSupprimeSD(n,"")) setPrix("", n, prix); }); }catch(e){}
+    });
+  }catch(e){}
+  // --- 4. ✅ On enlève les prix supprimés définitivement ---
+  try{
+    let supprimes=getPrixSupprimesSD();
+    supprimes.forEach(function(nomSup){
+      Object.keys(PRIX_PAR_ECOLE_SD).forEach(function(k){
+        if(normaliserSD(k)===normaliserSD(nomSup) || clePrixSD(k)===clePrixSD(nomSup)) delete PRIX_PAR_ECOLE_SD[k];
+      });
+      if(SD){ SD.ecoles.forEach(function(e){ if(normaliserSD(e.nom)===normaliserSD(nomSup)){ delete PRIX_PAR_ECOLE_SD["ecoleId:"+e.id]; delete PRIX_PAR_ECOLE_SD["id:"+e.id]; } }); }
+    });
+  }catch(e){}
+  console.log("✅ Prix Gestion chargés dans SD :", PRIX_PAR_ECOLE_SD, "Secours:", PRIX_SECOURS_SD);
   if(!SD) return;
   let maEcole = SD.ecoles[0]?.nom || SD.groupes[0]?.nom || "";
   let maId = SD.ecoles[0]?.id || SD.groupes[0]?.id || "";
@@ -585,7 +665,6 @@ async function ajouterEnseignantSD(){
 async function supprimerEnseignantSD(id){ if(!confirm("Supprimer cet enseignant ?")) return; try{ await db.collection("enseignants").doc(id).delete(); chargerEnseignantsSD(); }catch(e){ alert("❌ "+e.message); } }
 async function supprimerTousEnseignantsSD(){ try{ for(let e of TOUS_ENSEIGNANTS){ await db.collection("enseignants").doc(e.id).delete(); } chargerEnseignantsSD(); }catch(e){ alert("❌ "+e.message); } }
 async function supprimerToutEmploiSD(){ try{ let snap=await db.collection("emploi_temps").get(); for(let doc of snap.docs){ if(estAMoi(doc.data())) await db.collection("emploi_temps").doc(doc.id).delete(); } chargerEmploi(); }catch(e){ alert("❌ "+e.message); } }
-// ===== CORRIGÉ : PRÉSENCE ENSEIGNANT → SOUS-DIRECTEUR =====
 async function chargerPourPresence(){
   if(!SD) return;
   let tbody=document.getElementById('tbodyPresence'); if(!tbody) return;
@@ -691,7 +770,7 @@ function totalVraiNoteSD(n){
     if(oral>0) return Math.min(20, oral);
     if(unique>0) return Math.min(20, unique);
   }
-  if(mode.includes("controle") || mode.includes("continu")){
+    if(mode.includes("controle") || mode.includes("continu")){
     let cc=Number(n.controle||n.controleContinu||n.cc||0);
     if(cc>0) return Math.min(20, cc);
     if(unique>0) return Math.min(20, unique);
@@ -950,8 +1029,16 @@ window.addEventListener('load', ()=>{
     if(s){ SD=JSON.parse(s); if(!SD||!Array.isArray(SD.ecoles)||!Array.isArray(SD.groupes)||!SD.email){ effacerSessionSD(); return; } if(typeof db==="undefined"||!db){ return; } afficherSD(); }
   }catch(e){ effacerSessionSD(); }
 });
+// ===== ✅ ÉCOUTE EN TEMPS RÉEL : Gestion change un prix -> SD le voit sans recharger =====
+try{
+  db.collection("parametres").doc("prixParEcole").onSnapshot(function(){ if(SD) chargerPrixEcolesSD(); });
+}catch(e){}
+try{
+  db.collection("prixParEcole").onSnapshot(function(){ if(SD) chargerPrixEcolesSD(); });
+}catch(e){}
+setInterval(function(){ if(SD && typeof chargerPrixEcolesSD==="function") chargerPrixEcolesSD(); }, 30000);
 </script>
 </body>
 </html>
 
-
+  
