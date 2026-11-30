@@ -1053,6 +1053,61 @@ window.calculerBulletinAnnuelEleve = function(){
 };
 window.voirBulletinAnnuel = window.calculerBulletinAnnuelEleve;
 </script>
+<script>
+// ===== CORRECTION GESTION - VOIR LES ECOLES DANS PRIX FIXÉ =====
+function champEcoleGestion(d, ...noms){
+  for(let n of noms){
+    if(d[n] !== undefined && d[n] !== null && d[n] !== "" && d[n] !== "undefined") return d[n];
+  }
+  return "";
+}
+
+window.chargerEcolesPourPrixGestion = async function(){
+  try{
+    let snap = await db.collection("ecoles").get();
+    let ecoles = [];
+    snap.forEach(doc=>{
+      let d = doc.data();
+      let nom = champEcoleGestion(d, "nom", "nomEcole", "name", "titre");
+      if(!nom) nom = doc.id; // si vraiment aucun nom, on prend l'ID
+      ecoles.push({ id: doc.id, nom: nom, quartier: champEcoleGestion(d, "quartier", "ville", "adresse", "lieu") });
+    });
+
+    // On remplit TOUS les select d'écoles possibles dans gestion.html
+    let idsPossibles = ["selectEcolePrix","prixEcoleSelect","choixEcolePrix","ecolePrix","selectEcole","filtreEcolePrix","listeEcolesPrix","ecolePourPrix"];
+    idsPossibles.forEach(id=>{
+      let sel = document.getElementById(id);
+      if(sel){
+        let garde = sel.value;
+        sel.innerHTML = `<option value="">— Choisis une école —</option>` + ecoles.map(e=>`<option value="${e.id}||${e.nom}">${e.nom}${e.quartier ? " - "+e.quartier : ""}</option>`).join("");
+        if(garde) sel.value = garde;
+      }
+    });
+
+    // Si ton select a un autre nom, on le cherche par son texte
+    document.querySelectorAll('select').forEach(sel=>{
+      if(sel.id && sel.id.toLowerCase().includes('prix') && sel.id.toLowerCase().includes('ecole')){
+        if(!idsPossibles.includes(sel.id)){
+          let garde = sel.value;
+          sel.innerHTML = `<option value="">— Choisis une école —</option>` + ecoles.map(e=>`<option value="${e.id}||${e.nom}">${e.nom}</option>`).join("");
+          if(garde) sel.value = garde;
+        }
+      }
+    });
+
+    console.log("✅ Ecoles trouvées pour Prix :", ecoles.length, ecoles);
+    return ecoles;
+  }catch(e){ console.log("❌ Prix ecoles:", e.message); return []; }
+};
+
+// On recharge dès que la page s'ouvre + quand tu cliques sur Paramètres / Prix
+setTimeout(()=>{ chargerEcolesPourPrixGestion(); }, 800);
+document.addEventListener('click', (e)=>{
+  if(e.target && e.target.textContent && (e.target.textContent.includes('Prix') || e.target.textContent.includes('Paramètre'))){
+    setTimeout(()=>{ chargerEcolesPourPrixGestion(); }, 300);
+  }
+});
+</script>
 
 
 <div id="popupBulletin" class="popup"><div class="popupBox popupBoxLarge">
