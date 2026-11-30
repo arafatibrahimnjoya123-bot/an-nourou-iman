@@ -889,6 +889,129 @@ window.afficherBulletin = voirBulletinDetail;
 window.genererBulletin = voirBulletinDetail;
 </script>
 
+<script>
+// ===== ✅ REMETTRE L'ARABE DANS LE BULLETIN - À COLLER À LA FIN, AVANT </body> =====
+function _nomMatiereArabe(nom){
+  let m = {
+    "coran":"القرآن الكريم",
+    "langue arabe":"اللغة العربية",
+    "arabe":"اللغة العربية",
+    "hadith":"الحديث",
+    "fiqh":"الفقه",
+    "aquida":"العقيدة",
+    "sirah":"السيرة النبوية",
+    "sira":"السيرة النبوية",
+    "ecriture":"الكتابة",
+    "lecture":"القراءة",
+    "memorisation":"الحفظ",
+    "tajwid":"التجويد",
+    "education islamique":"التربية الإسلامية",
+    "francais":"الفرنسية",
+    "anglais":"الإنجليزية",
+    "mathematiques":"الرياضيات",
+    "maths":"الرياضيات",
+    "sciences":"العلوم",
+    "histoire":"التاريخ",
+    "geographie":"الجغرافيا"
+  };
+  let k = String(nom||"").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  if(m[k]) return m[k];
+  // Si la matière a déjà un nom arabe dans MATIERES, on le garde
+  try{
+    if(typeof getMatieresActives==="function"){
+      let list = getMatieresActives()||[];
+      let f = list.find(function(x){ return String(x.fr||x.nom||x||"").toLowerCase()===String(nom||"").toLowerCase(); });
+      if(f && (f.ar||f.arabe)) return f.ar||f.arabe;
+    }
+  }catch(e){}
+  return "";
+}
+function _nomMatiereBil(nom){
+  let ar = _nomMatiereArabe(nom);
+  if(ar) return nom + " <br><span style='color:#C9A227;font-weight:700;font-size:12px' dir='rtl'>"+ar+"</span>";
+  return nom;
+}
+function _trimestreArabe(tri){
+  if(tri==="Trimestre 1") return "الفصل الأول";
+  if(tri==="Trimestre 2") return "الفصل الثاني";
+  if(tri==="Trimestre 3") return "الفصل الثالث";
+  return "";
+}
+
+// On garde l'ancienne fonction, on la remplace par la version ARABE
+let _oldVoirBulletinDetail = window.voirBulletinDetail;
+window.voirBulletinDetail = function(eleve, tri){
+  // On appelle l'ancienne pour calculer, puis on remplace juste les textes
+  // Mais pour être sûr, on refait l'affichage ici en ARABE + FRANÇAIS
+  let lignes = (typeof TOUS_BULLETINS!=="undefined" ? TOUS_BULLETINS : []).filter(function(b){ return _normBul(b.eleve)===_normBul(eleve) && b.trimestre===tri; });
+  if(!lignes.length){
+    let z = document.getElementById('zoneImpression');
+    if(z){ z.innerHTML = '<p class="centre" style="background:white;padding:16px">Aucune note pour '+eleve+' - '+tri+'</p>'; z.style.display="block"; }
+    return;
+  }
+  let moy = calculerMoyenneTrimestreCorrige(lignes).toFixed(2);
+  let infoRang = calculerRangBulletin(eleve, tri, Number(moy));
+  let ecoleSpecifique = (lignes[0] && lignes[0].ecole) || (typeof ecoleDeEleveBulletin==="function" ? ecoleDeEleveBulletin(eleve) : "") || "INSTITUT NOUROUL IYMANE";
+  let eleveObj = (typeof TOUS_ELEVES_GESTION!=="undefined" ? TOUS_ELEVES_GESTION.find(function(e){ return _normBul(e.enfant||e.nomEnfant||"")===_normBul(eleve); }) : null) || {};
+  let appManuel = ((document.getElementById('bulAppreciationGenerale')?.value||"").trim() || (lignes[0] && lignes[0].appreciation) || "");
+  let app = appManuel ? appManuel : appreciationAuto(moy);
+  let medal = infoRang.rang===1 ? "🥇" : infoRang.rang===2 ? "🥈" : infoRang.rang===3 ? "🥉" : "🏅";
+  let modeAff = String(window.TYPE_COMPOSITION || localStorage.getItem('typeComposition') || "oral-ecrit").toLowerCase();
+  let col1 = modeAff.includes("devoir") ? "Devoir /10<br><span dir='rtl'>الواجب</span>" : modeAff.includes("composition") ? "Composition /20<br><span dir='rtl'>الاختبار</span>" : "Oral /10<br><span dir='rtl'>الشفوي</span>";
+  let col2 = modeAff.includes("devoir") ? "Composition /10<br><span dir='rtl'>الاختبار</span>" : modeAff.includes("composition") ? "—" : "Écrit /10<br><span dir='rtl'>الكتابي</span>";
+
+  let html = '<div class="bulletin-page">';
+  html += '<div class="b-head"><h2>☪️ INSTITUT NOUROUL IYMANE</h2><h2 dir="rtl" style="color:#C9A227;margin:4px 0">معهد نور الإيمان</h2><h3>🏫 '+ecoleSpecifique+'</h3><p>Bulletin de Notes - '+tri+' - <span dir="rtl">'+_trimestreArabe(tri)+'</span><br><small>كشف النقاط - '+_trimestreArabe(tri)+'</small></p><p>'+(window.TYPE_COMPOSITION||"Oral + Écrit")+'</p></div>';
+  html += '<div class="b-infos"><div><b>Élève : '+eleve+'</b><br><span dir="rtl">التلميذ : '+eleve+'</span><br><small>Parent : '+(eleveObj.parent||"")+' - '+(eleveObj.tel||"")+'</small><br><small>Niveau : '+(eleveObj.niveau||"")+' - <span dir="rtl">المستوى</span></small></div><div style="text-align:center"><b>École</b><br><span dir="rtl">المدرسة</span><br>'+ecoleSpecifique+'</div><div style="text-align:center"><b>Moyenne</b><br><span dir="rtl">المعدل</span><br><b style="font-size:16px">'+moy+' / 20</b><br><b style="font-size:13px;color:#0F3D2E">'+medal+' Rang : '+infoRang.rang+'e / '+infoRang.total+'</b><br><span dir="rtl">الرتبة : '+infoRang.rang+' من '+infoRang.total+'</span></div></div>';
+  html += '<table><thead><tr><th>Matière<br><span dir="rtl">المادة</span></th><th>'+col1+'</th><th>'+col2+'</th><th>Total /20<br><span dir="rtl">المجموع</span></th><th>Détail<br><span dir="rtl">التفاصيل</span></th></tr></thead><tbody>';
+  lignes.forEach(function(l){
+    let oral = Number(l.oral||0), ecrit = Number(l.ecrit||0), devoir = Number(l.devoir||0), compo = Number(l.composition||0);
+    let c1 = modeAff.includes("devoir") ? devoir : modeAff.includes("composition") ? compo : oral;
+    let c2 = modeAff.includes("devoir") ? compo : modeAff.includes("composition") ? "-" : ecrit;
+    let tot = totalVraiNoteGestion(l);
+    let nomMat = _nomMatiereBil(l.matiere);
+    html += '<tr><td>'+nomMat+'</td><td>'+c1+'</td><td>'+c2+'</td><td><b>'+tot+'</b></td><td style="white-space:nowrap"><small>'+detailNoteGestion(l)+'</small></td></tr>';
+  });
+  try{
+    getListeMatieresFixees().forEach(function(m){
+      if(!lignes.find(function(l){ return _normBul(l.matiere)===_normBul(m); })){
+        html += '<tr><td>'+_nomMatiereBil(m)+' <small style="color:red">(Absent) - غائب</small></td><td>0</td><td>-</td><td><b style="color:red">0</b></td><td><small>0 + 0</small></td></tr>';
+      }
+    });
+  }catch(e){}
+  html += '</tbody></table>';
+  html += '<div class="b-total"><span>MOYENNE GÉNÉRALE - <span dir="rtl">المعدل العام</span> - Rang : '+infoRang.rang+'e / '+infoRang.total+' - '+ecoleSpecifique+'</span><span>'+moy+' / 20</span></div>';
+  html += '<div class="b-app"><b>💬 Appréciation : <span style="font-weight:400">'+app+'</span></b><br><span dir="rtl">ملاحظة : '+app+'</span></div>';
+  html += '<div class="b-sign"><div style="border-top:1px solid #333;padding-top:4px"><b>Le Directeur</b><br><span dir="rtl">المدير</span><br><br><span style="font-size:11px;color:#666">Signature + Cachet - التوقيع والختم</span></div><div style="border-top:1px solid #333;padding-top:4px"><b>Le Parent</b><br><span dir="rtl">ولي الأمر</span><br><br><span style="font-size:11px;color:#666">Vu et signé - اطلع ووقع</span></div></div>';
+  html += '<p style="text-align:center;font-size:11px;color:#666;margin:4px 0 0">INSTITUT NOUROUL IYMANE - معهد نور الإيمان - '+ecoleSpecifique+' - '+new Date().toLocaleDateString('fr-FR')+'</p></div>';
+  html = '<div class="no-print" style="text-align:center;margin-bottom:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button onclick="imprimerSeulBulletin()" class="btn-noir" style="width:auto;padding:10px 16px">⬇️ PDF</button><button onclick="cacherBulletinBas()" style="background:#FF9800;color:white;border:none;padding:10px 16px;border-radius:10px;font-weight:800;cursor:pointer">🙈 Cacher</button></div>'+html;
+  let z2 = document.getElementById('zoneImpression'); if(z2){ z2.innerHTML = html; z2.style.display="block"; z2.scrollIntoView({behavior:'smooth'}); }
+  let zt = document.getElementById('zoneBulletinTrimestre'); if(zt) zt.innerHTML = html;
+};
+window.voirBulletin = window.voirBulletinDetail;
+window.afficherBulletin = window.voirBulletinDetail;
+window.genererBulletin = window.voirBulletinDetail;
+
+// ✅ Aussi l'arabe dans le Bulletin Annuel
+let _oldAnnuel = window.calculerBulletinAnnuelEleve;
+window.calculerBulletinAnnuelEleve = function(){
+  _oldAnnuel();
+  // On rajoute juste le titre arabe en haut, sans recalculer
+  let box = document.getElementById('bulletinAnnuelEleve');
+  if(box && box.innerHTML && !box.innerHTML.includes("معهد نور الإيمان")){
+    box.innerHTML = box.innerHTML.replace("INSTITUT NOUROUL IYMANE", "INSTITUT NOUROUL IYMANE<br><span dir='rtl' style='color:#C9A227'>معهد نور الإيمان</span>");
+    box.innerHTML = box.innerHTML.replace("Bulletin Annuel", "Bulletin Annuel - <span dir='rtl'>كشف النقاط السنوي</span>");
+    box.innerHTML = box.innerHTML.replace("Moyenne Annuelle", "Moyenne Annuelle - <span dir='rtl'>المعدل السنوي</span>");
+  }
+  let z = document.getElementById('zoneImpression');
+  if(z && z.innerHTML && !z.innerHTML.includes("معهد نور الإيمان")){
+    z.innerHTML = z.innerHTML.replace("INSTITUT NOUROUL IYMANE", "INSTITUT NOUROUL IYMANE<br><span dir='rtl' style='color:#C9A227'>معهد نور الإيمان</span>");
+  }
+};
+window.voirBulletinAnnuel = window.calculerBulletinAnnuelEleve;
+</script>
+
+
 <div id="popupBulletin" class="popup"><div class="popupBox popupBoxLarge">
 <button type="button" class="btnFermer" onclick="fermerBulletin()">X</button>
 <div id="contenuBulletin"></div>
