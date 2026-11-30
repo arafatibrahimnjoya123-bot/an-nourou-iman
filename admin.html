@@ -793,5 +793,79 @@ setTimeout(()=>{ brancherDashboardSimple(); chargerPaiementsEnAttenteAdmin(); co
 setInterval(()=>{ if(document.getElementById('tabDashboard')?.style.display!=="none" || document.getElementById('tabPaiements')?.style.display!=="none") majDashboardSimpleDG(); }, 20000);
 let _rechIns2 = document.getElementById('rechercheIns'); if(_rechIns2){ _rechIns2.oninput = ()=> afficherInscriptionsTableAdmin(); }
 </script>
+<script>
+// ===== CORRECTION AFFICHAGE ECOLES - PLUS DE "undefined" =====
+function champEcole(d, ...noms){
+  for(let n of noms){
+    if(d[n] !== undefined && d[n] !== null && d[n] !== "" && d[n] !== "undefined") return d[n];
+  }
+  return "—";
+}
+
+window.chargerEcolesAdmin = async function(){
+  let box = document.getElementById('listeEcolesAdmin');
+  if(!box) return;
+  box.innerHTML = "⏳ Chargement...";
+  try{
+    let snap = await db.collection("ecoles").get();
+    if(snap.empty){ box.innerHTML = "<p style='text-align:center'>Aucune école pour le moment.</p>"; return; }
+    let h = "";
+    snap.forEach(doc=>{
+      let d = doc.data();
+      let nom = champEcole(d, "nom", "nomEcole", "name", "titre");
+      let quartier = champEcole(d, "quartier", "ville", "adresse", "lieu");
+      let responsable = champEcole(d, "responsable", "responsableEcole", "directeur", "nomResponsable");
+      let whatsapp = champEcole(d, "whatsapp", "tel", "telephone", "phone");
+      let fraisIns = champEcole(d, "fraisIns", "fraisInscription", "frais", "prix");
+      let fraisMens = champEcole(d, "fraisMens", "fraisMensuel", "mensuel");
+      let horaires = champEcole(d, "horaires", "horaire");
+      let desc = champEcole(d, "desc", "description", "detail");
+
+      h += `<div style="background:#F1F8E9;border:1px solid #C8E6C9;border-radius:12px;padding:12px;margin-bottom:10px;font-size:13px">
+        <b>🏫 ${nom}</b> - 📍 ${quartier}<br>
+        👤 Responsable : ${responsable} | 📱 ${whatsapp}<br>
+        💰 Inscription : ${fraisIns} FCFA | 💰 Mensuel : ${fraisMens} FCFA<br>
+        🕐 ${horaires}<br>📝 ${desc}<br>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button onclick="modifierEcoleCorrige('${doc.id}')" style="flex:1;background:#1976D2;color:white;border:none;padding:8px;border-radius:20px;font-weight:800">✏️ Modifier</button>
+          <button onclick="supprimerEcoleCorrige('${doc.id}','${nom}')" style="flex:1;background:#FFCDD2;color:#7A1A1A;border:none;padding:8px;border-radius:20px;font-weight:800">🗑️ Supprimer</button>
+        </div>
+      </div>`;
+    });
+    box.innerHTML = h;
+  }catch(e){ box.innerHTML = "❌ "+e.message; }
+};
+
+window.modifierEcoleCorrige = async function(id){
+  try{
+    let doc = await db.collection("ecoles").doc(id).get();
+    if(!doc.exists){ alert("École introuvable"); return; }
+    let d = doc.data();
+    document.getElementById('ecEditId').value = id;
+    document.getElementById('ecNom').value = champEcole(d, "nom", "nomEcole", "name", "titre") === "—" ? "" : champEcole(d, "nom", "nomEcole", "name", "titre");
+    document.getElementById('ecQuartier').value = champEcole(d, "quartier", "ville", "adresse", "lieu") === "—" ? "" : champEcole(d, "quartier", "ville", "adresse", "lieu");
+    document.getElementById('ecResponsable').value = champEcole(d, "responsable", "responsableEcole", "directeur") === "—" ? "" : champEcole(d, "responsable", "responsableEcole", "directeur");
+    document.getElementById('ecWhatsapp').value = champEcole(d, "whatsapp", "tel", "telephone") === "—" ? "" : champEcole(d, "whatsapp", "tel", "telephone");
+    document.getElementById('ecSousDirecteur').value = d.sousDirecteur || d.sousDirecteurEmail || "";
+    document.getElementById('ecSousDirecteurTel').value = d.sousDirecteurTel || "";
+    document.getElementById('ecFraisIns').value = d.fraisIns ?? d.fraisInscription ?? d.frais ?? "";
+    document.getElementById('ecFraisMens').value = d.fraisMens ?? d.fraisMensuel ?? "";
+    document.getElementById('ecHoraires').value = d.horaires || d.horaire || "";
+    document.getElementById('ecDesc').value = d.desc || d.description || "";
+    document.getElementById('ecPhotoUrl').value = d.photo || d.image || "";
+    document.getElementById('msgEcole').textContent = "✏️ Tu modifies : " + champEcole(d, "nom", "nomEcole");
+    document.getElementById('tabEcoles').scrollIntoView({behavior:"smooth"});
+  }catch(e){ alert("❌ "+e.message); }
+};
+
+window.supprimerEcoleCorrige = async function(id, nom){
+  if(!confirm("Supprimer l'école "+nom+" ?")) return;
+  await db.collection("ecoles").doc(id).delete();
+  chargerEcolesAdmin();
+};
+
+// On recharge la liste avec la nouvelle version
+setTimeout(()=>{ if(typeof chargerEcolesAdmin==='function') chargerEcolesAdmin(); }, 500);
+</script>
 </body></html>
 
