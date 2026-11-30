@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>An Nourou Iman - Écoles & Groupes d'Études</title>
+<title>An-Nouroul- Iman - Écoles & Groupes d'Études</title>
 <style>
 :root{--couleur-principale:#00A651;--couleur-bouton:#FF7A00;--couleur-or:#FFC107;--couleur-fond:#F7FAF5}
 *{box-sizing:border-box}
@@ -33,6 +33,19 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 .drawer-links a.blanc{background:#fff;color:#0F2A14;border-color:#ddd}
 .drawer-links a.dark{background:#0F2A14;color:#fff;border-color:#0F2A14}
 .drawer-links small{color:#666;font-weight:400;font-size:12px}
+/* ===== BOUTONS PETITS + COULEURS DIFFÉRENTES ===== */
+.drawer-links a.btn-petit{
+  display:inline-flex !important;flex-direction:row !important;align-items:center;gap:6px;
+  width:auto !important;padding:8px 11px !important;border-radius:20px !important;
+  font-size:12px !important;font-weight:800 !important;margin:0 4px 8px 0 !important;
+  box-shadow:0 2px 5px rgba(0,0,0,.12);
+}
+.drawer-links a.btn-petit small{display:none}
+.btn-directeur{background:#0F2A14 !important;color:#fff !important;border-color:#0F2A14 !important}
+.btn-gestion{background:#007BFF !important;color:#fff !important;border-color:#007BFF !important}
+.btn-enseignant{background:#00A651 !important;color:#fff !important;border-color:#00A651 !important}
+.btn-secretaire{background:#FF7A00 !important;color:#fff !important;border-color:#FF7A00 !important}
+.btn-sous-directeur{background:#7B1FA2 !important;color:#fff !important;border-color:#7B1FA2 !important}
 .drawer-foot{margin-top:auto;padding:12px;text-align:center;border-top:1px solid #eee;font-size:12px;color:#888}
 .top-nav{background:#fff;border-bottom:1px solid #E8F5E9}
 .top-nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px 0;white-space:nowrap;scrollbar-width:none}
@@ -74,9 +87,18 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:99}
 .modal-box{background:#fff;border-radius:18px;max-width:600px;width:100%;padding:16px;max-height:85vh;overflow:auto;position:relative}
 .modal-close{position:absolute;right:12px;top:12px;background:#fff;border:1px solid #ddd;border-radius:50%;width:32px;height:32px;cursor:pointer}
+/* ===== FOOTER BIEN PRÉSENTÉ ===== */
 .footer{background:#0F2A14;color:#fff;text-align:center;margin-top:14px}
-.footer .wrap{padding:16px 14px}
+.footer .wrap{padding:22px 14px 16px}
 .footer small{opacity:.7}
+.footer-logo{font-size:20px;font-weight:900}
+.footer-logo span{color:var(--couleur-or)}
+.footer-ar{color:var(--couleur-or);font-weight:700;font-size:16px;margin:4px 0}
+.footer-liens{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.footer-liens a{color:#fff;text-decoration:none;font-size:12px;font-weight:700;background:rgba(255,255,255,.12);padding:6px 11px;border-radius:20px}
+.footer-sep{width:60px;height:3px;background:var(--couleur-or);border-radius:10px;margin:14px auto}
+.footer-createur{font-size:13px;line-height:1.6}
+.footer-createur b{color:var(--couleur-or);font-size:15px}
 .signature-box{display:inline-block;background:rgba(255,255,255,.08);border:1px solid rgba(201,162,39,.5);border-radius:12px;padding:10px 18px;margin:10px 0}
 .signature-name{font-family:'Brush Script MT','Segoe Script',cursive;font-size:28px;color:var(--couleur-or);line-height:1.1;margin:2px 0}
 .ar{color:var(--couleur-or);font-weight:700;direction:rtl}
@@ -91,14 +113,15 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 </div></div>
 <div id="drawerBg" class="drawer-bg" onclick="fermerDrawer()"></div>
 <div id="drawer" class="drawer">
-<div class="drawer-head"><button class="drawer-close" onclick="fermerDrawer()">✖️</button><b>☪️ An Nourou Iman</b><br><small>النور الإيمان</small><p id="drawerSignature">Cheick Ibrahim Arafat<br>Fondateur & Directeur <span class="ar">المؤسس والمدير</span></p></div>
+<div class="drawer-head"><button class="drawer-close" onclick="fermerDrawer()">✖️</button><b>☪️ An Nourou Iman</b><br><small>النور الإيمان</small><p id="drawerSignature">Cheick Ibrahim Arafat<br><span class="ar">الشيخ إبراهيم عرفات</span></p></div>
 <div class="drawer-links">
 <button onclick="allerA('secAccueil')">🏠 Retour à l'Accueil <span class="ar">/ العودة إلى الرئيسية</span><small>Page principale / الصفحة الرئيسية</small></button>
-<a href="admin.html" class="dark">🔐 Directeur</a>
-<a href="secretaire.html" class="dark">👩‍💼 Secrétaire <span class="ar">/ السكرتيرة</span><small>Toutes les écoles / كل المدارس</small></a>
-<a href="sousdirecteur.html" class="orange">👨‍🏫 Sous-Directeur <span class="ar">/ نائب المدير</span><small>Élèves, notes, présence / التلاميذ، النقاط، الحضور</small></a>
-<a href="gestion.html" class="vert">⚙️ Gestion <span class="ar">/ التسيير</span><small>Élèves • Paiements • Bulletins / التلاميذ • الدفع • الكشوف</small></a>
-<a href="enseignant.html" class="vert">👨‍🏫 Enseignant <span class="ar">/ المعلم</span><small>Notes, présence, bulletins / النقاط، الحضور، الكشوف</small></a>
+<!-- BOUTONS PETITS + COULEURS DIFFÉRENTES -->
+<a href="admin.html" class="btn-petit btn-directeur">👑 Directeur</a>
+<a href="gestion.html" class="btn-petit btn-gestion">📊 Gestion</a>
+<a href="enseignant.html" class="btn-petit btn-enseignant">👨‍🏫 Enseignant</a>
+<a href="secretaire.html" class="btn-petit btn-secretaire">👩‍💼 Secrétaire</a>
+<a href="sousdirecteur.html" class="btn-petit btn-sous-directeur">🧑‍💼 Sous-Directeur</a>
 <a href="admin-accueil.html" class="blanc">✏️ Modifier l'accueil <span class="ar">/ تعديل الرئيسية</span><small>Réservé Directeur - Mot de passe / خاص بالمدير</small></a>
 <button onclick="allerA('secContact')">📞 Contact <span class="ar">/ الاتصال</span><small>WhatsApp Directeur / واتساب المدير</small></button>
 <a href="resultats.html">🔍 Résultats <span class="ar">/ النتائج</span><small>Voir les bulletins / رؤية الكشوف</small></a>
@@ -118,7 +141,7 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 <img src="https://images.unsplash.com/photo-1585036156171-384164a8c675?w=900" class="hero-img" alt="École Coranique" id="heroImg">
 <h1 id="heroTitre">An Nourou Iman <span id="heroSousTitreAr">النور الإيمان</span></h1>
 <p id="heroTexte">Assalamou Aleykoum. Nous formons vos enfants dans le Coran et les bonnes manières, à l'école ou près de chez vous. <br><span class="ar">السلام عليكم. نكوّن أبناءكم في القرآن وحسن الأخلاق، في المدرسة أو قرب منزلكم.</span></p>
-<p class="signature-header" id="heroSignature">— Cheick Ibrahim Arafat, Fondateur & Directeur — <span class="ar">الشيخ إبراهيم عرفات، المؤسس والمدير</span></p>
+<p class="signature-header" id="heroSignature">— Cheick Oumar & cheick Ibrahim — <span class="ar">الشيخ إبراهيم و الشيخ عمر</span></p>
 <div class="hero-btns">
 <button onclick="allerA('secEcoles')" class="btn-dark">🏫 Voir nos écoles <span class="ar">/ رؤية مدارسنا</span> →</button>
 <button onclick="allerA('secInscription')" class="btn-gold">📝 S'inscrire <span class="ar">/ التسجيل</span></button>
@@ -177,14 +200,25 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 </section>
 </div>
 <div id="secParcours" class="section-page" style="display:none"><section style="padding:12px 0;text-align:center"><p style="color:#C9A227;font-weight:800;letter-spacing:2px;font-size:11px">PARCOURS ÉDUCATIF <span class="ar">/ المسار التعليمي</span></p><h2>Un seul programme, 5 niveaux <span class="ar">/ برنامج واحد، 5 مستويات</span></h2><p style="color:#666;font-size:13px">Coran • Arabe • Tajwid • Hadith • Akhlaq <span class="ar">/ القرآن • العربية • التجويد • الحديث • الأخلاق</span></p><div id="listeNiveaux"></div></section></div>
-<div id="secContact" class="section-page" style="display:none;padding:12px 0;text-align:center"><div class="contact-card"><h2>📞 Contact <span class="ar">/ الاتصال</span></h2><p><b>Groupe An Nourou Iman</b><br>Yaoundé • Douala • Cameroun</p><p>📱 WhatsApp Directeur : <b id="contactWhats">697 91 91 16</b> <span class="ar">/ واتساب المدير</span></p><a href="https://wa.me/237697919116" target="_blank" class="btn-whatsapp" id="lienWhats">💬 WhatsApp Direct <span class="ar">/ واتساب مباشر</span></a></div></div>
+<div id="secContact" class="section-page" style="display:none;padding:12px 0;text-align:center"><div class="contact-card"><h2>📞 Contact <span class="ar">/ الاتصال</span></h2><p><b>Groupe An Nourou Iman</b><br>Cameroun et partout ailleurs</p><p>📱 WhatsApp Directeur : <b id="contactWhats">697 91 91 16</b> <span class="ar">/ واتساب المدير</span></p><a href="https://wa.me/237697919116" target="_blank" class="btn-whatsapp" id="lienWhats">💬 WhatsApp Direct <span class="ar">/ واتساب مباشر</span></a></div></div>
 <div id="modalEcole" class="modal"><div class="modal-box"><button onclick="fermerModal()" class="modal-close">✖️</button><div id="detailEcole"></div><button onclick="fermerModal();allerA('secInscription')" class="btn-publier">📝 S'inscrire dans cette école <span class="ar">/ التسجيل في هذه المدرسة</span></button></div></div>
 <div id="modalGroupe" class="modal"><div class="modal-box"><button onclick="fermerModalGroupe()" class="modal-close">✖️</button><div id="detailGroupe"></div><button onclick="fermerModalGroupe();allerA('secInscription')" class="btn-publier">👥 Rejoindre ce groupe <span class="ar">/ الانضمام إلى هذه المجموعة</span></button></div></div>
+
+<!-- ===== FOOTER BIEN PRÉSENTÉ ===== -->
 <footer class="footer"><div class="wrap">
-<b>☪️ Groupe An Nourou Iman</b><br><small>Yaoundé • Douala • Cameroun</small><br>
-<div class="signature-box"><small style="letter-spacing:2px;opacity:.8;">FONDATEUR & DIRECTEUR <span class="ar">/ المؤسس والمدير</span></small><br><div class="signature-name" id="footerNom">Cheick Ibrahim Arafat</div><div style="font-size:13px;font-weight:800;"><span id="footerNom2">Cheick Ibrahim Arafat</span> <span class="ar">/ الشيخ إبراهيم عرفات</span></div><div style="font-size:12px;opacity:.8;" id="footerFonction">Fondateur & Directeur / المؤسس والمدير</div></div><br>
-<small style="opacity:.6;">© 2026 An Nourou Iman</small>
+<div class="footer-logo">☪️An-<span>Nouroul-iman</span></div>
+<div class="footer-ar" dir="rtl">النور الإيمان</div>
+<p style="font-size:12px;color:#DDD;margin:6px 0;line-height:1.6;">Écoles coraniques - Cameroun et partout ailleurs<br>Apprendre, Grandir, Briller par la Lumière de la Foi</p>
+
+<div class="footer-sep"></div>
+<div class="footer-createur">
+Site créé par<br>
+<b id="footerNom">Cheick Ibrahim Arafat</b><br>
+<span style="font-size:12px;color:#DDD;" dir="rtl">صمم الموقع من قبل الشيخ إبراهيم عرفات</span>
+</div>
+<small style="opacity:.6;">© 2026 An Nourou Iman - Tous droits réservés</small>
 </div></footer>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase.js"></script>
@@ -348,12 +382,10 @@ async function appliquerConfigAccueil(){
       let lien=document.getElementById('lienWhats'); if(lien) lien.href="https://wa.me/237"+telNettoye;
     }
     if(d.nom){
-      let sig=document.getElementById('heroSignature'); if(sig) sig.innerHTML="— "+d.nom+", "+(d.fonction||"Fondateur & Directeur")+" —";
-      let dr=document.getElementById('drawerSignature'); if(dr) dr.innerHTML=d.nom+"<br>"+(d.fonction||"Fondateur & Directeur");
+      let sig=document.getElementById('heroSignature'); if(sig) sig.innerHTML="— "+d.nom+" —";
+      let dr=document.getElementById('drawerSignature'); if(dr) dr.innerHTML=d.nom+"<br><span class='ar'>الشيخ إبراهيم عرفات</span>";
       let f1=document.getElementById('footerNom'); if(f1) f1.textContent=d.nom;
-      let f2=document.getElementById('footerNom2'); if(f2) f2.textContent=d.nom;
     }
-    if(d.fonction){ let ff=document.getElementById('footerFonction'); if(ff) ff.textContent=d.fonction; }
   }catch(e){ console.log('config accueil:', e.message); }
 }
 appliquerCouleursAccueil();
