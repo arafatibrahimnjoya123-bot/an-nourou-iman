@@ -750,7 +750,7 @@ async function sauverPrixPourSD(nomEcole, prix){
     if(!data.prix) data.prix = {};
     data.prix[nomEcole] = Number(prix);
     await ref.set(data, {merge:true});
-    await db.collection("prixParEcole").doc(nomEcole).set({ecole: nomEcole, nomEcole: nomEcole, prix: Number(prix)}, {merge:true});
+    
     try{
       let s = await db.collection("ecoles").where("nom","==",nomEcole).get();
       s.forEach(async function(d){ await db.collection("ecoles").doc(d.id).update({prix: Number(prix), fraisTotal: Number(prix)}); });
@@ -758,15 +758,13 @@ async function sauverPrixPourSD(nomEcole, prix){
     console.log("✅ Prix sauvé pour SD :", nomEcole, prix);
   }catch(e){ console.log("Erreur sauverPrixPourSD", e); }
 }
-let _oldEnregistrerPrix = window.enregistrerPrixParEcole;
-if(typeof _oldEnregistrerPrix === "function"){
-  window.enregistrerPrixParEcole = async function(){
-    let nom = document.getElementById("selectNomEcolePrix")?.value || document.getElementById("inputNomEcolePrix")?.value || "";
-    let prix = Number(document.getElementById("inputPrixEcole")?.value || 0);
-    await _oldEnregistrerPrix();
-    if(nom && prix>0) await sauverPrixPourSD(nom.trim(), prix);
-  };
-}
+
+window.enregistrerPrixParEcole = async function(){
+  let nom = document.getElementById("nomEcolePrix").value.trim();
+  let prix = parseFloat(document.getElementById("prixEcole").value);
+  if(nom && prix>0) await sauverPrixPourSD(nom, prix);
+  else alert("Remplis le nom et le prix");
+};
 </script>
 <script>
 // ===== SUPPRIMER VRAIMENT UNE ANCIENNE ÉCOLE + SON PRIX - 1 SEULE VERSION =====
@@ -1009,7 +1007,32 @@ window.calculerBulletinAnnuelEleve = function(){
   }
 };
 window.voirBulletinAnnuel = window.calculerBulletinAnnuelEleve;
+async function enregistrerPrixParEcole(){
+  const select = document.getElementById('selectEcolePrix');
+  const inputNom = document.getElementById('inputNomEcolePrix');
+  const inputPrix = document.getElementById('inputPrixEcole');
+
+  let nom = inputNom ? inputNom.value.trim() : '';
+  if(!nom && select) nom = select.value.trim();
+
+  let prix = inputPrix ? parseInt(inputPrix.value.trim()) : NaN;
+
+  if(!nom || !prix){
+    alert('Remplis le nom de l’école et le prix');
+    return;
+  }
+
+  try{
+await db.collection('parametres').doc('prixParEcole').set({ [nom]: prix }, {merge:true});
+    alert('Prix enregistré pour ' + nom + ' : ' + prix);
+    if(inputPrix) inputPrix.value = '';
+    if(inputNom) inputNom.value = '';
+  }catch(e){
+    alert('Erreur : ' + e.message);
+  }
+}
 </script>
+
 
 
 <div id="popupBulletin" class="popup"><div class="popupBox popupBoxLarge">
