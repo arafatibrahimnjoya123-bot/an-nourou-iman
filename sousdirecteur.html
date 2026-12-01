@@ -445,6 +445,7 @@ function estPrixSupprimeSD(nomEcole, ecoleId){
   if(nomEcole && noms.indexOf(normaliserSD(nomEcole))!==-1) return true;
   return false;
 }
+
 function getPrixEcoleSD(nomEcole, ecoleId){
   if(estPrixSupprimeSD(nomEcole, ecoleId)){
     if(PRIX_SECOURS_SD>0) return Number(PRIX_SECOURS_SD);
@@ -487,6 +488,10 @@ async function chargerPrixEcolesSD(){
           }
         });
         // Cas B : { prix: { "Ecole A": 15000 } } ou { prixParEcole: {...} }
+        Object.keys(data).forEach(function(k){
+  let prix=Number(data[k]);
+  if(prix>0 && typeof data[k]!=="object") setPrix("", k, prix);
+});
         ["prix","prixParEcole","prixEcoles","ecoles"].forEach(function(cle){
           if(data[cle] && typeof data[cle]==="object"){
             Object.keys(data[cle]).forEach(function(k){
@@ -623,7 +628,7 @@ async function ajouterInscriptionSD(){
   let msg=document.getElementById('msgAjout');
   if(!nom||!parent||!tel){ msg.style.color="red"; msg.textContent="❌ Mets Nom enfant + Parent + WhatsApp"; return; }
   let parts=ecoleVal.split("||"); let ecoleId=parts[0]||""; let ecoleNom=parts[1]||"";
-  let prix=getPrixEcoleSD(ecoleNom, ecoleId);
+  let prix= getPrixEcoleSD(ecoleNom, ecoleId);
   if(montant>prix){ msg.style.color="red"; msg.textContent="❌ Trop payé ! Prix = "+prix+" FCFA, tu as mis "+montant; return; }
   try{
     let ref=await db.collection("inscriptions").add({enfant:nom, parent, tel, niveau, ecole:ecoleNom, ecoleNom:ecoleNom, ecoleId:ecoleId, groupe:ecoleNom, sexe, dateNaissance:naissance, statut:"en_attente", date:new Date().toLocaleDateString('fr-FR'), createdAt:new Date()});
