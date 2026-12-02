@@ -9,17 +9,33 @@ body{margin:0;font-family:Inter,Arial,sans-serif;background:#0F2A14;padding:14px
 .wrap{max-width:700px;margin:0 auto}
 .carte{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px}
 h2{text-align:center;color:#1B5E20;margin:6px 0}
+h3{margin:4px 0;color:#1B5E20}
 label{display:block;font-weight:700;font-size:13px;margin-top:12px;color:#1B5E20}
-input,textarea{width:100%;padding:12px;border:1px solid #C8E6C9;border-radius:12px;margin-top:5px;box-sizing:border-box}
+input,textarea,select{width:100%;padding:12px;border:1px solid #C8E6C9;border-radius:12px;margin-top:5px;box-sizing:border-box;background:#fff}
 textarea{min-height:70px}
 .btn{width:100%;background:#1B5E20;color:#fff;border:none;padding:14px;border-radius:12px;font-weight:800;cursor:pointer;margin-top:14px;font-size:15px}
 .btn-vert{background:#66BB6A}
+.btn-rouge{background:#fff;color:#C62828;border:1px solid #FFCDD2}
 .centre{text-align:center}
 #ecranVerrou{max-width:400px;margin:60px auto;background:#fff;border-radius:20px;padding:24px;text-align:center}
 #contenuAccueil{display:none !important}
 #contenuAccueil.deverrouille{display:block !important}
 .erreur{color:red;font-weight:800;display:none;margin-top:10px}
 .badge-lock{display:inline-block;background:#FFEBEE;color:#C62828;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;white-space:nowrap;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:1px solid #E8F5E9;background:#F1F8E9;color:#1B5E20;padding:10px 14px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;flex:0 0 auto}
+.tabs button.active{background:#0F2A14;color:#fff;border-color:#0F2A14}
+.onglet{display:none}
+.onglet.active{display:block}
+.couleur-ligne{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F7FAF5;border:1px solid #E8F5E9;border-radius:12px;padding:10px 12px;margin-top:8px}
+.couleur-ligne b{font-size:13px;color:#1B5E20}
+.couleur-ligne .droite{display:flex;gap:6px;align-items:center}
+.couleur-ligne input[type=text]{width:86px;padding:8px;text-align:center;font-weight:800;margin:0}
+.couleur-ligne input[type=color]{width:48px;height:36px;border:none;border-radius:8px;cursor:pointer;background:none;padding:0}
+.doc-item{background:#F7FAF5;border:1px solid #E8F5E9;border-radius:12px;padding:12px;margin-top:10px}
+.doc-item b{font-size:14px}
+.doc-item small{color:#666}
 </style>
 </head>
 <body>
@@ -38,10 +54,19 @@ textarea{min-height:70px}
 <div id="contenuAccueil">
 <div class="wrap">
 <div class="carte centre"><h2>✅ Déverrouillé - Bienvenue Directeur</h2><p style="color:#666;font-size:13px;">Cheick Ibrahim Arafat<br><a href="index.html">← Retour à l'accueil</a> • <a href="#" onclick="verrouiller();return false;">🔒 Re-verrouiller</a></p></div>
-<div class="carte">
+<div class="carte" style="padding-bottom:8px">
+<div class="tabs">
+<button onclick="changerOnglet('ongletTexte',this)" class="active">📝 Texte & Photo</button>
+<button onclick="changerOnglet('ongletCouleurs',this)">🎨 Couleurs</button>
+<button onclick="changerOnglet('ongletLegendes',this)">🏷️ Légendes</button>
+<button onclick="changerOnglet('ongletDivers',this)">📢 Divers / News</button>
+<button onclick="changerOnglet('ongletDocs',this)">📄 Documents</button>
+</div>
+</div>
+<div id="ongletTexte" class="onglet active"><div class="carte">
 <h3>1. Le Grand Titre</h3>
 <label>Titre principal</label><input id="cfgTitre" placeholder="Ex : An Nourou Iman">
-<label>Sous-titre arabe</label><input id="cfgSousTitreAr" placeholder="Ex : مجموعة النور الإيمان">
+<label>Sous-titre arabe</label><input id="cfgSousTitreAr" placeholder="Ex : النور الإيمان">
 <label>Texte d'accueil</label><textarea id="cfgTexte" placeholder="Ex : Assalamou Aleykoum..."></textarea>
 <label>Photo d'accueil - lien image</label><input id="cfgPhoto" placeholder="Colle le lien de ta photo ici">
 </div>
@@ -50,8 +75,59 @@ textarea{min-height:70px}
 <label>WhatsApp Directeur</label><input id="cfgWhats" placeholder="Ex : 697919116">
 <label>Nom du Fondateur</label><input id="cfgNom" placeholder="Ex : Cheick Ibrahim Arafat">
 <label>Fonction</label><input id="cfgFonction" placeholder="Ex : Fondateur & Directeur">
+</div></div>
+<div id="ongletCouleurs" class="onglet"><div class="carte">
+<h3>🎨 Toutes les couleurs</h3>
+<div class="couleur-ligne"><b>🟢 Principale</b><div class="droite"><input type="text" id="cPrincipaleTxt" onchange="syncC('cPrincipale','cPrincipaleTxt')"><input type="color" id="cPrincipale" oninput="syncC('cPrincipaleTxt','cPrincipale')"></div></div>
+<div class="couleur-ligne"><b>🟠 Bouton</b><div class="droite"><input type="text" id="cBoutonTxt" onchange="syncC('cBouton','cBoutonTxt')"><input type="color" id="cBouton" oninput="syncC('cBoutonTxt','cBouton')"></div></div>
+<div class="couleur-ligne"><b>🟡 Or</b><div class="droite"><input type="text" id="cOrTxt" onchange="syncC('cOr','cOrTxt')"><input type="color" id="cOr" oninput="syncC('cOrTxt','cOr')"></div></div>
+<div class="couleur-ligne"><b>⚪ Fond</b><div class="droite"><input type="text" id="cFondTxt" onchange="syncC('cFond','cFondTxt')"><input type="color" id="cFond" oninput="syncC('cFondTxt','cFond')"></div></div>
+<div class="couleur-ligne"><b>⬛ Header / Footer</b><div class="droite"><input type="text" id="cHeaderTxt" onchange="syncC('cHeader','cHeaderTxt')"><input type="color" id="cHeader" oninput="syncC('cHeaderTxt','cHeader')"></div></div>
+<div class="couleur-ligne"><b>✍️ Texte</b><div class="droite"><input type="text" id="cTexteTxt" onchange="syncC('cTexte','cTexteTxt')"><input type="color" id="cTexte" oninput="syncC('cTexteTxt','cTexte')"></div></div>
+<button onclick="resetCouleurs()" class="btn" style="background:#fff;color:#0F2A14;border:1px solid #ddd">↩️ Remettre les couleurs d'origine</button>
+</div></div>
+<div id="ongletLegendes" class="onglet"><div class="carte">
+<h3>🏷️ Légendes</h3>
+<label>Badge en haut</label><input id="cfgBadge" placeholder="Ex : Coran • Arabe • Tajwid...">
+<label>Signature sous le texte</label><input id="cfgSignature" placeholder="Ex : — Cheick Oumar & Cheick Ibrahim —">
+<label>Bouton Écoles</label><input id="cfgBtnEcoles">
+<label>Bouton Inscription</label><input id="cfgBtnInscription">
+<label>Bouton Groupes</label><input id="cfgBtnGroupes">
+<label>Carte 1 - Titre</label><input id="cfgCard1Titre">
+<label>Carte 1 - Texte</label><input id="cfgCard1Texte">
+<label>Carte 2 - Titre</label><input id="cfgCard2Titre">
+<label>Carte 2 - Texte</label><input id="cfgCard2Texte">
+<label>Carte 3 - Titre</label><input id="cfgCard3Titre">
+<label>Carte 3 - Texte</label><input id="cfgCard3Texte">
+<label>Valeurs (séparées par • )</label><input id="cfgValeurs">
+</div></div>
+<div id="ongletDivers" class="onglet"><div class="carte">
+<h3>📢 Divers / News</h3>
+<label>Titre du divers</label><input id="cfgDiversTitre" placeholder="Ex : News">
+<label>Message</label><textarea id="cfgDiversMessage" placeholder="Ex : Demain il n'y a pas cours..."></textarea>
+<label>École concernée</label><input id="cfgDiversEcole" placeholder="Ex : Ekounou">
+<label>Durée en jours</label><input id="cfgDiversDuree" type="number" value="7">
+<label>Type</label><select id="cfgDiversType"><option value="Annonce">Annonce</option><option value="Divers">Divers</option><option value="Info">Info</option><option value="Urgent">Urgent</option></select>
+<button onclick="apercuDivers()" class="btn" style="background:#FFF9C4;color:#0F2A14;border:1px solid #FFE082">👁️ Aperçu</button>
+<div id="apercuDiversBox" style="display:none;background:#FFF9C4;border:1px solid #FFE082;border-radius:12px;padding:12px;margin-top:12px"></div>
+<button onclick="effacerDivers()" class="btn btn-rouge">🗑️ Effacer le divers actuel</button>
+</div></div>
+<!-- ===== NOUVEL ONGLET DOCUMENTS ===== -->
+<div id="ongletDocs" class="onglet"><div class="carte">
+<h3>📄 Ajouter un document à télécharger</h3>
+<p style="color:#666;font-size:13px">1. Mets ton PDF sur Google Drive → Partager → Copier le lien<br>2. Colle le lien ici → Enregistrer<br>3. Les élèves le verront dans le menu ☰ → Documents</p>
+<label>📄 Titre du document *</label><input id="docTitre" placeholder="Ex : Coran Niveau 1 - Sourate Al-Fatiha">
+<label>📝 Petite description</label><input id="docDesc" placeholder="Ex : Pour les élèves Niveau 1 - Efoulan">
+<label>🎯 Pour qui ?</label><select id="docCategorie"><option value="Tous les élèves">Tous les élèves</option><option value="Niveau 1">Niveau 1</option><option value="Niveau 2">Niveau 2</option><option value="Niveau 3">Niveau 3</option><option value="Niveau 4">Niveau 4</option><option value="Niveau 5">Niveau 5</option><option value="Parents">Parents</option><option value="Enseignants">Enseignants</option></select>
+<label>🔗 Lien du document (Google Drive) *</label><input id="docLien" placeholder="Colle ici le lien Drive : https://drive.google.com/...">
+<button onclick="ajouterDocument()" class="btn">➕ Ajouter ce document</button>
+<p id="msgDoc" class="centre" style="font-weight:800"></p>
 </div>
-<button onclick="sauverAccueil()" class="btn">💾 ENREGISTRER - Changer l'accueil</button>
+<div class="carte">
+<h3>📄 Documents déjà envoyés</h3>
+<div id="listeDocsAdmin">⏳ Chargement...</div>
+</div></div>
+<button onclick="sauverAccueil()" class="btn">💾 ENREGISTRER TOUT - Accueil</button>
 <button onclick="window.location.href='index.html'" class="btn btn-vert">👀 Voir l'accueil</button>
 <p id="msgAccueil" class="centre" style="font-weight:800;color:green;"></p>
 </div>
@@ -60,50 +136,69 @@ textarea{min-height:70px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase.js"></script>
 <script>
-// 👇 TON MOT DE PASSE DIRECTEUR - FORT 👇
 const MOT_DE_PASSE_DIRECTEUR = "pierrecardin12";
-// 👆 TON MOT DE PASSE DIRECTEUR - FORT 👆
 let tentatives = 0;
+function changerOnglet(id, btn){
+  document.querySelectorAll('.onglet').forEach(o=>o.classList.remove('active'));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(id==='ongletDocs') chargerDocsAdmin();
+}
+function syncC(idCible, idSource){ let a=document.getElementById(idSource); let b=document.getElementById(idCible); if(a && b) b.value=a.value; }
+function resetCouleurs(){ let def={cPrincipale:'#00A651',cBouton:'#FF7A00',cOr:'#FFC107',cFond:'#F7FAF5',cHeader:'#0F2A14',cTexte:'#1A2B1A'}; for(let k in def){ let a=document.getElementById(k); let b=document.getElementById(k+'Txt'); if(a) a.value=def[k]; if(b) b.value=def[k]; } }
+function apercuDivers(){ let t=document.getElementById('cfgDiversTitre').value||""; let m=document.getElementById('cfgDiversMessage').value||""; let e=document.getElementById('cfgDiversEcole').value||""; let b=document.getElementById('apercuDiversBox'); b.style.display='block'; b.innerHTML="<b>"+t+"</b><br>"+m+"<br><small>"+e+"</small>"; }
+async function effacerDivers(){ if(!confirm("Effacer le divers actuel ?")) return; try{ await db.collection("diversAccueil").doc("dernier").delete(); document.getElementById('cfgDiversTitre').value=""; document.getElementById('cfgDiversMessage').value=""; alert("✅ Divers effacé"); }catch(e){ alert("❌ "+e.message); } }
 function verifierCode(){
   let code = document.getElementById('inputCode').value.trim();
-  if(code === MOT_DE_PASSE_DIRECTEUR){
-    document.getElementById('ecranVerrou').style.display='none';
-    let contenu = document.getElementById('contenuAccueil');
-    contenu.classList.add('deverrouille');
-    chargerConfigAccueil();
-  }else{
-    tentatives++;
-    document.getElementById('msgErreur').style.display='block';
-    document.getElementById('msgTentative').textContent = "Tentative " + tentatives + " / 3 - Accès refusé";
-    document.getElementById('inputCode').value='';
-    document.getElementById('inputCode').focus();
-    if(tentatives>=3){
-      alert("⛔ Trop de tentatives. Tu es bloqué 10 secondes.");
-      document.querySelector('#ecranVerrou .btn').disabled = true;
-      setTimeout(()=>{ document.querySelector('#ecranVerrou .btn').disabled=false; tentatives=0; document.getElementById('msgTentative').textContent=''; }, 10000);
-    }
-  }
+  if(code === MOT_DE_PASSE_DIRECTEUR){ document.getElementById('ecranVerrou').style.display='none'; document.getElementById('contenuAccueil').classList.add('deverrouille'); chargerConfigAccueil(); }
+  else{ tentatives++; document.getElementById('msgErreur').style.display='block'; document.getElementById('msgTentative').textContent = "Tentative " + tentatives + " / 3 - Accès refusé"; document.getElementById('inputCode').value=''; document.getElementById('inputCode').focus(); if(tentatives>=3){ alert("⛔ Trop de tentatives. Tu es bloqué 10 secondes."); document.querySelector('#ecranVerrou .btn').disabled = true; setTimeout(()=>{ document.querySelector('#ecranVerrou .btn').disabled=false; tentatives=0; document.getElementById('msgTentative').textContent=''; }, 10000); } }
 }
-function verrouiller(){
-  document.getElementById('contenuAccueil').classList.remove('deverrouille');
-  document.getElementById('ecranVerrou').style.display='block';
-  document.getElementById('inputCode').value='';
-  window.scrollTo(0,0);
-}
+function verrouiller(){ document.getElementById('contenuAccueil').classList.remove('deverrouille'); document.getElementById('ecranVerrou').style.display='block'; document.getElementById('inputCode').value=''; window.scrollTo(0,0); }
 async function chargerConfigAccueil(){
   try{
     let doc = await db.collection("configAccueil").doc("accueil").get();
-    if(!doc.exists) return;
-    let d = doc.data();
-    let set = (id,v)=>{ let e=document.getElementById(id); if(e && v) e.value=v; };
-    set('cfgTitre',d.titre); set('cfgSousTitreAr',d.sousTitreAr); set('cfgTexte',d.texte); set('cfgPhoto',d.photo);
-    set('cfgWhats',d.whats); set('cfgNom',d.nom); set('cfgFonction',d.fonction);
+    if(doc.exists){ let d = doc.data(); let set = (id,v)=>{ let e=document.getElementById(id); if(e && v!==undefined) e.value=v; }; set('cfgTitre',d.titre); set('cfgSousTitreAr',d.sousTitreAr); set('cfgTexte',d.texte); set('cfgPhoto',d.photo); set('cfgWhats',d.whats); set('cfgNom',d.nom); set('cfgFonction',d.fonction); set('cfgBadge',d.badge); set('cfgSignature',d.signature); set('cfgBtnEcoles',d.btnEcoles); set('cfgBtnInscription',d.btnInscription); set('cfgBtnGroupes',d.btnGroupes); set('cfgCard1Titre',d.card1Titre); set('cfgCard1Texte',d.card1Texte); set('cfgCard2Titre',d.card2Titre); set('cfgCard2Texte',d.card2Texte); set('cfgCard3Titre',d.card3Titre); set('cfgCard3Texte',d.card3Texte); set('cfgValeurs',d.valeurs); }
+    let col = await db.collection("configAccueil").doc("couleurs").get(); let c = col.exists ? col.data() : {principale:'#00A651',bouton:'#FF7A00',or:'#FFC107',fond:'#F7FAF5',header:'#0F2A14',texte:'#1A2B1A'}; let setC=(id,v)=>{ let a=document.getElementById(id); let b=document.getElementById(id+'Txt'); if(a) a.value=v; if(b) b.value=v; }; setC('cPrincipale',c.principale||'#00A651'); setC('cBouton',c.bouton||'#FF7A00'); setC('cOr',c.or||'#FFC107'); setC('cFond',c.fond||'#F7FAF5'); setC('cHeader',c.header||'#0F2A14'); setC('cTexte',c.texte||'#1A2B1A');
+    let div = await db.collection("diversAccueil").doc("dernier").get(); if(div.exists){ let d=div.data(); let set=(id,v)=>{ let e=document.getElementById(id); if(e) e.value=v||""; }; set('cfgDiversTitre',d.titre); set('cfgDiversMessage',d.message||d.texte); set('cfgDiversEcole',d.ecole); set('cfgDiversDuree',d.duree||7); set('cfgDiversType',d.type||"Annonce"); }
+    chargerDocsAdmin();
   }catch(e){ console.log(e); }
 }
 async function sauverAccueil(){
-  let v = id => document.getElementById(id).value.trim();
-  let data = {titre:v('cfgTitre'), sousTitreAr:v('cfgSousTitreAr'), texte:v('cfgTexte'), photo:v('cfgPhoto'), whats:v('cfgWhats'), nom:v('cfgNom'), fonction:v('cfgFonction'), date:new Date().toISOString()};
-  try{ await db.collection("configAccueil").doc("accueil").set(data); document.getElementById('msgAccueil').textContent = "✅ Enregistré ! Va voir l'accueil, ça a changé."; alert("✅ Accueil modifié !"); }catch(e){ alert("Erreur : "+e.message); }
+  let v = id => document.getElementById(id).value.trim(); let getC = id => document.getElementById(id)?.value || "";
+  let data = {titre:v('cfgTitre'), sousTitreAr:v('cfgSousTitreAr'), texte:v('cfgTexte'), photo:v('cfgPhoto'), whats:v('cfgWhats'), nom:v('cfgNom'), fonction:v('cfgFonction'), badge:v('cfgBadge'), signature:v('cfgSignature'), btnEcoles:v('cfgBtnEcoles'), btnInscription:v('cfgBtnInscription'), btnGroupes:v('cfgBtnGroupes'), card1Titre:v('cfgCard1Titre'), card1Texte:v('cfgCard1Texte'), card2Titre:v('cfgCard2Titre'), card2Texte:v('cfgCard2Texte'), card3Titre:v('cfgCard3Titre'), card3Texte:v('cfgCard3Texte'), valeurs:v('cfgValeurs'), date:new Date().toISOString()};
+  try{ await db.collection("configAccueil").doc("accueil").set(data, {merge:true}); await db.collection("configAccueil").doc("couleurs").set({principale:getC('cPrincipale'), bouton:getC('cBouton'), or:getC('cOr'), fond:getC('cFond'), header:getC('cHeader'), texte:getC('cTexte')}, {merge:true}); let titreD=v('cfgDiversTitre'); let msgD=v('cfgDiversMessage'); if(titreD || msgD){ await db.collection("diversAccueil").doc("dernier").set({titre:titreD, message:msgD, texte:msgD, ecole:v('cfgDiversEcole'), duree:Number(document.getElementById('cfgDiversDuree')?.value||7), type:document.getElementById('cfgDiversType')?.value||"Annonce", actif:true, visible:true, date:new Date().toLocaleDateString('fr-FR'), createdAt:new Date()}, {merge:true}); } document.getElementById('msgAccueil').textContent = "✅ Enregistré !"; alert("✅ Accueil modifié !"); }catch(e){ alert("Erreur : "+e.message); }
+}
+// ===== DOCUMENTS =====
+async function ajouterDocument(){
+  let msg=document.getElementById('msgDoc');
+  let titre=document.getElementById('docTitre').value.trim();
+  let desc=document.getElementById('docDesc').value.trim();
+  let cat=document.getElementById('docCategorie').value;
+  let lien=document.getElementById('docLien').value.trim();
+  if(!titre || !lien){ msg.style.color="red"; msg.textContent="❌ Mets le titre + le lien"; return; }
+  if(!lien.startsWith("http")) lien="https://"+lien;
+  msg.style.color="#666"; msg.textContent="⏳ Envoi...";
+  try{
+    await db.collection("documents").add({titre:titre, desc:desc, categorie:cat, lien:lien, date:new Date().toLocaleDateString('fr-FR'), createdAt:new Date(), actif:true});
+    msg.style.color="green"; msg.textContent="✅ Document ajouté !";
+    document.getElementById('docTitre').value=""; document.getElementById('docDesc').value=""; document.getElementById('docLien').value="";
+    chargerDocsAdmin();
+  }catch(e){ msg.style.color="red"; msg.textContent="❌ "+e.message; }
+}
+async function chargerDocsAdmin(){
+  let box=document.getElementById('listeDocsAdmin'); if(!box) return;
+  try{
+    let snap=await db.collection("documents").orderBy("createdAt","desc").limit(30).get();
+    if(snap.empty){ box.innerHTML="<p style='color:#888'>Aucun document pour le moment.</p>"; return; }
+    let h="";
+    snap.forEach(doc=>{ let d=doc.data(); h+=`<div class="doc-item"><b>📄 ${d.titre||""}</b><br><small>${d.categorie||""} • ${d.desc||""} • ${d.date||""}</small><br><a href="${d.lien}" target="_blank" style="color:#1B5E20;font-weight:800">👀 Voir</a> &nbsp; <a href="#" onclick="supprimerDoc('${doc.id}');return false;" style="color:#C62828;font-weight:800">🗑️ Supprimer</a></div>`; });
+    box.innerHTML=h;
+  }catch(e){ box.innerHTML="❌ "+e.message; }
+}
+async function supprimerDoc(id){
+  if(!confirm("Supprimer ce document ?")) return;
+  try{ await db.collection("documents").doc(id).delete(); chargerDocsAdmin(); }catch(e){ alert(e.message); }
 }
 document.getElementById('contenuAccueil').classList.remove('deverrouille');
 document.getElementById('ecranVerrou').style.display='block';

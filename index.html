@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>An-Nouroul- Iman - Écoles & Groupes d'Études</title>
 <style>
-:root{--couleur-principale:#00A651;--couleur-bouton:#FF7A00;--couleur-or:#FFC107;--couleur-fond:#F7FAF5}
+:root{--couleur-principale:#00A651;--couleur-bouton:#FF7A00;--couleur-or:#FFC107;--couleur-fond:#F7FAF5;--couleur-header:#0F2A14;--couleur-texte:#1A2B1A}
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--couleur-fond);color:#1A2B1A}
+body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--couleur-fond);color:var(--couleur-texte)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 14px}
-.top-utility{background:#0F2A14;color:#fff;position:sticky;top:0;z-index:100}
+.top-utility{background:var(--couleur-header);color:#fff;position:sticky;top:0;z-index:100}
 .top-utility .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px}
 .brand-left{display:flex;align-items:center;gap:10px}
 .btn-burger{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:20px;width:40px;height:40px;border-radius:10px;cursor:pointer}
@@ -21,7 +21,7 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 .drawer{position:fixed;top:0;left:0;bottom:0;width:280px;max-width:85vw;background:#fff;z-index:201;transform:translateX(-100%);transition:transform .25s ease;box-shadow:10px 0 30px rgba(0,0,0,.25);display:flex;flex-direction:column}
 .drawer.open{transform:translateX(0)}
 .drawer-bg.show{display:block}
-.drawer-head{background:#0F2A14;color:#fff;padding:18px 16px;position:relative}
+.drawer-head{background:var(--couleur-header);color:#fff;padding:18px 16px;position:relative}
 .drawer-head b{font-size:16px}
 .drawer-head small{color:var(--couleur-or)}
 .drawer-head p{margin:8px 0 0;font-size:12px;opacity:.8}
@@ -31,14 +31,9 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 .drawer-links a.vert,.drawer-links button.vert{background:#66BB6A;color:#fff;border-color:#66BB6A}
 .drawer-links a.orange{background:var(--couleur-bouton);color:#fff;border-color:var(--couleur-bouton)}
 .drawer-links a.blanc{background:#fff;color:#0F2A14;border-color:#ddd}
-.drawer-links a.dark{background:#0F2A14;color:#fff;border-color:#0F2A14}
+.drawer-links a.dark{background:var(--couleur-header);color:#fff;border-color:var(--couleur-header)}
 .drawer-links small{color:#666;font-weight:400;font-size:12px}
-.drawer-links a.btn-petit{
-  display:inline-flex !important;flex-direction:row !important;align-items:center;gap:6px;
-  width:auto !important;padding:8px 11px !important;border-radius:20px !important;
-  font-size:12px !important;font-weight:800 !important;margin:0 4px 8px 0 !important;
-  box-shadow:0 2px 5px rgba(0,0,0,.12);
-}
+.drawer-links a.btn-petit{display:inline-flex !important;flex-direction:row !important;align-items:center;gap:6px;width:auto !important;padding:8px 11px !important;border-radius:20px !important;font-size:12px !important;font-weight:800 !important;margin:0 4px 8px 0 !important;box-shadow:0 2px 5px rgba(0,0,0,.12)}
 .drawer-links a.btn-petit small{display:none}
 .btn-directeur{background:#0F2A14 !important;color:#fff !important;border-color:#0F2A14 !important}
 .btn-gestion{background:#007BFF !important;color:#fff !important;border-color:#007BFF !important}
@@ -54,12 +49,12 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 .hero-court{text-align:center;padding:14px 0 10px}
 .hero-badge{display:inline-block;background:#FFF9C4;border:1px solid var(--couleur-or);color:#5D4037;padding:6px 12px;border-radius:999px;font-weight:700;font-size:12px}
 .hero-img{width:100%;height:180px;object-fit:cover;border-radius:16px;margin:10px auto;display:block;border:3px solid var(--couleur-or)}
-.hero-court h1{font-size:30px;line-height:1.1;margin:6px 0 4px;color:#0F2A14}
+.hero-court h1{font-size:30px;line-height:1.1;margin:6px 0 4px;color:var(--couleur-header)}
 .hero-court h1 span{font-size:18px;color:var(--couleur-or)}
 .hero-court p{max-width:600px;margin:0 auto 10px;color:#4A5A4A;line-height:1.5;font-size:13.5px}
 .signature-header{margin:0 0 10px;font-size:12px;color:var(--couleur-or);font-weight:700}
 .hero-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.btn-dark{background:#0F2A14;color:#fff;border:none;padding:11px 16px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13px}
+.btn-dark{background:var(--couleur-header);color:#fff;border:none;padding:11px 16px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13px}
 .btn-gold{background:var(--couleur-or);color:#0F2A14;border:none;padding:11px 16px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13px}
 .mini-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px}
 .mini-card{background:#fff;border:1px solid #E8F5E9;border-radius:14px;padding:12px;text-align:center}
@@ -69,7 +64,7 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 .mini-valeurs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
 .mini-valeurs span{background:#fff;border:1px solid #E8F5E9;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:600}
 .section-page{max-width:1080px;margin:0 auto;padding:0 14px}
-.titre-section{font-size:22px;color:#0F2A14;margin:6px 0}
+.titre-section{font-size:22px;color:var(--couleur-header);margin:6px 0}
 .sous-section{color:#666;margin:0 0 12px;font-size:13px}
 .filtres{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .filtres input,.filtres select{flex:1;min-width:180px;padding:11px;border:1px solid #C8E6C9;border-radius:12px;background:#fff}
@@ -86,7 +81,7 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:99}
 .modal-box{background:#fff;border-radius:18px;max-width:600px;width:100%;padding:16px;max-height:85vh;overflow:auto;position:relative}
 .modal-close{position:absolute;right:12px;top:12px;background:#fff;border:1px solid #ddd;border-radius:50%;width:32px;height:32px;cursor:pointer}
-.footer{background:#0F2A14;color:#fff;text-align:center;margin-top:14px}
+.footer{background:var(--couleur-header);color:#fff;text-align:center;margin-top:14px}
 .footer .wrap{padding:22px 14px 16px}
 .footer small{opacity:.7}
 .footer-logo{font-size:20px;font-weight:900}
@@ -97,9 +92,18 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 .footer-sep{width:60px;height:3px;background:var(--couleur-or);border-radius:10px;margin:14px auto}
 .footer-createur{font-size:13px;line-height:1.6}
 .footer-createur b{color:var(--couleur-or);font-size:15px}
-.signature-box{display:inline-block;background:rgba(255,255,255,.08);border:1px solid rgba(201,162,39,.5);border-radius:12px;padding:10px 18px;margin:10px 0}
-.signature-name{font-family:'Brush Script MT','Segoe Script',cursive;font-size:28px;color:var(--couleur-or);line-height:1.1;margin:2px 0}
 .ar{color:var(--couleur-or);font-weight:700;direction:rtl}
+.tabs-edit{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;white-space:nowrap}
+.tabs-edit button{border:1px solid #E8F5E9;background:#F1F8E9;color:#1B5E20;padding:9px 13px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;flex:0 0 auto}
+.tabs-edit button.active{background:#0F2A14;color:#fff}
+.onglet-edit{display:none}
+.onglet-edit.active{display:block}
+.couleur-ligne{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F7FAF5;border:1px solid #E8F5E9;border-radius:12px;padding:10px 12px;margin-top:8px}
+.couleur-ligne b{font-size:13px}
+.couleur-ligne input[type=color]{width:52px;height:36px;border:none;border-radius:8px;cursor:pointer;background:none;padding:0}
+.couleur-ligne input[type=text]{width:90px;padding:8px;border:1px solid #ddd;border-radius:8px;text-align:center;font-weight:700}
+.input-edit{width:100%;padding:11px;border:1px solid #C8E6C9;border-radius:12px;background:#fff;margin-top:5px}
+textarea.input-edit{min-height:70px;resize:vertical}
 @media(max-width:760px){.hero-court h1{font-size:26px}.hero-img{height:160px}}
 @media(max-width:480px){.mini-row{grid-template-columns:1fr 1fr}.brand-txt small{display:none}}
 </style>
@@ -119,9 +123,11 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 <a href="enseignant.html" class="btn-petit btn-enseignant">👨‍🏫 Enseignant</a>
 <a href="secretaire.html" class="btn-petit btn-secretaire">👩‍💼 Secrétaire</a>
 <a href="sousdirecteur.html" class="btn-petit btn-sous-directeur">🧑‍💼 Sous-Directeur</a>
-<a href="admin-accueil.html" class="blanc">✏️ Modifier l'accueil <span class="ar">/ تعديل الرئيسية</span><small>Réservé Directeur - Mot de passe / خاص بالمدير</small></a>
+<button onclick="ouvrirEditeurAccueil()" style="background:#fff;color:#0F2A14;border-color:#ddd">✏️ Modifier l'accueil <span class="ar">/ تعديل الرئيسية</span><small>Sans toucher le code - En onglets</small></button>
 <button onclick="allerA('secContact')">📞 Contact <span class="ar">/ الاتصال</span><small>WhatsApp Directeur / واتساب المدير</small></button>
 <a href="resultats.html">🔍 Résultats <span class="ar">/ النتائج</span><small>Voir les bulletins / رؤية الكشوف</small></a>
+<!-- ===== NOUVEAU : DOCUMENTS DANS LE MENU 3 TIRETS ===== -->
+<button onclick="allerA('secDocuments')" style="background:#FF7A00;color:#fff;border-color:#FF7A00">📄 Documents <span class="ar" style="color:#fff">/ المستندات</span><small style="color:#fff;opacity:.9">Télécharger les cours / تحميل الدروس</small></button>
 </div>
 <div class="drawer-foot">© 2026 An Nourou Iman<br>Yaoundé • Douala • Cameroun</div>
 </div>
@@ -134,26 +140,27 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 </div></nav>
 <div id="secAccueil" class="section-page">
 <section class="hero-court">
-<div class="hero-badge">✨ Coran • Arabe • Tajwid • Hadith • Akhlaq <span class="ar">/ القرآن • العربية • التجويد • الحديث • الأخلاق</span></div>
+<div class="hero-badge" id="heroBadge">✨ Coran • Arabe • Tajwid • Hadith • Akhlaq <span class="ar">/ القرآن • العربية • التجويد • الحديث • الأخلاق</span></div>
 <img src="https://images.unsplash.com/photo-1585036156171-384164a8c675?w=900" class="hero-img" alt="École Coranique" id="heroImg">
 <h1 id="heroTitre">An Nourou Iman <span id="heroSousTitreAr">النور الإيمان</span></h1>
 <p id="heroTexte">Assalamou Aleykoum. Nous formons vos enfants dans le Coran et les bonnes manières, à l'école ou près de chez vous. <br><span class="ar">السلام عليكم. نكوّن أبناءكم في القرآن وحسن الأخلاق، في المدرسة أو قرب منزلكم.</span></p>
 <p class="signature-header" id="heroSignature">— Cheick Oumar & cheick Ibrahim — <span class="ar">الشيخ إبراهيم و الشيخ عمر</span></p>
 <div class="hero-btns">
-<button onclick="allerA('secEcoles')" class="btn-dark">🏫 Voir nos écoles <span class="ar">/ رؤية مدارسنا</span> →</button>
-<button onclick="allerA('secInscription')" class="btn-gold">📝 S'inscrire <span class="ar">/ التسجيل</span></button>
-<button onclick="allerA('secGroupes')" class="btn-dark">👥 Groupes <span class="ar">/ المجموعات</span> →</button>
+<button onclick="allerA('secEcoles')" class="btn-dark" id="btnEcolesLegende">🏫 Voir nos écoles <span class="ar">/ رؤية مدارسنا</span> →</button>
+<button onclick="allerA('secInscription')" class="btn-gold" id="btnInscriptionLegende">📝 S'inscrire <span class="ar">/ التسجيل</span></button>
+<button onclick="allerA('secGroupes')" class="btn-dark" id="btnGroupesLegende">👥 Groupes <span class="ar">/ المجموعات</span> →</button>
+<button onclick="allerA('secDocuments')" class="btn-gold">📄 Documents <span class="ar">/ المستندات</span></button>
 </div>
 <div id="boxNews" style="display:none; background:#FFF9C4; border:1px solid #FFE082; border-left:6px solid #FF7A3D; border-radius:14px; padding:14px; margin:12px auto; max-width:600px; text-align:left;">
 <h3 style="margin:0 0 8px 0; color:#0F2A14;">📢 NEWS / ANNONCES <span class="ar">/ الأخبار / الإعلانات</span></h3>
 <div id="listeNewsAccueil"></div>
 </div>
 <div class="mini-row">
-<div class="mini-card"><span>🏫</span><b>Écoles Fixes <span class="ar">/ مدارس ثابتة</span></b><small>Efoulan • Ekounou • Foumbane</small></div>
-<div class="mini-card"><span>👥</span><b>Groupes d'Études <span class="ar">/ مجموعات الدراسة</span></b><small>Douala • Yaoundé • Partout</small></div>
-<div class="mini-card"><span>🎓</span><b>5 Niveaux <span class="ar">/ 5 مستويات</span></b><small>Même programme <span class="ar">/ نفس البرنامج</span></small></div>
+<div class="mini-card"><span>🏫</span><b id="legendeCard1Titre">Écoles Fixes <span class="ar">/ مدارس ثابتة</span></b><small id="legendeCard1Texte">Efoulan • Ekounou • Foumbane</small></div>
+<div class="mini-card"><span>👥</span><b id="legendeCard2Titre">Groupes d'Études <span class="ar">/ مجموعات الدراسة</span></b><small id="legendeCard2Texte">Douala • Yaoundé • Partout</small></div>
+<div class="mini-card"><span>🎓</span><b id="legendeCard3Titre">5 Niveaux <span class="ar">/ 5 مستويات</span></b><small id="legendeCard3Texte">Même programme <span class="ar">/ نفس البرنامج</span></small></div>
 </div>
-<div class="mini-valeurs"><span>📖 Coran <span class="ar">/ القرآن</span></span><span>✍️ Arabe <span class="ar">/ العربية</span></span><span>🤲 Akhlaq <span class="ar">/ الأخلاق</span></span><span>📊 Suivi parents <span class="ar">/ متابعة الأولياء</span></span></div>
+<div class="mini-valeurs" id="legendeValeurs"><span>📖 Coran <span class="ar">/ القرآن</span></span><span>✍️ Arabe <span class="ar">/ العربية</span></span><span>🤲 Akhlaq <span class="ar">/ الأخلاق</span></span><span>📊 Suivi parents <span class="ar">/ متابعة الأولياء</span></span></div>
 </section>
 </div>
 <div id="secEcoles" class="section-page" style="display:none;padding:12px 0">
@@ -168,6 +175,14 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 <div class="filtres"><input id="rechercheGroupe" placeholder="🔍 Douala, Bafoussam... / ابحث..." oninput="afficherGroupesSafe()"><select id="filtreVilleGroupe" onchange="afficherGroupesSafe()"><option value="">Toutes les villes / كل المدن</option></select></div>
 <div id="listeGroupes">⏳ Chargement... / جاري التحميل...</div>
 <div class="info-box" style="margin-top:10px">💡 <b>Tu ne vois pas ta ville ? <span class="ar">/ لا ترى مدينتك؟</span></b><br><small>Inscris-toi, choisis "Groupe d'Études" et dis ta ville. <span class="ar">سجّل، اختر "مجموعة دراسة" وقل مدينتك.</span></small></div>
+</div>
+<!-- ===== NOUVELLE SECTION DOCUMENTS - SEULEMENT INDEX.HTML ===== -->
+<div id="secDocuments" class="section-page" style="display:none;padding:12px 0">
+<h2 class="titre-section">📄 Documents à télécharger <span class="ar">/ المستندات للتحميل</span></h2>
+<p class="sous-section">Clique sur Télécharger pour avoir le document. <span class="ar">اضغط على تحميل للحصول على المستند.</span></p>
+<div class="filtres"><input id="rechercheDoc" placeholder="🔍 Cherche un document... / ابحث..." oninput="afficherDocs()"><select id="filtreDocCat" onchange="afficherDocs()"><option value="">Toutes les catégories / كل الفئات</option><option value="Tous les élèves">Tous les élèves</option><option value="Niveau 1">Niveau 1</option><option value="Niveau 2">Niveau 2</option><option value="Niveau 3">Niveau 3</option><option value="Niveau 4">Niveau 4</option><option value="Niveau 5">Niveau 5</option><option value="Parents">Parents</option><option value="Enseignants">Enseignants</option></select></div>
+<div id="listeDocs">⏳ Chargement... / جاري التحميل...</div>
+<div class="info-box" style="margin-top:10px">💡 <b>Tu ne trouves pas ton document ?</b><br><small>Contacte le Directeur sur WhatsApp : 697 91 91 16</small></div>
 </div>
 <div id="secInscription" class="section-page" style="display:none;padding:12px 0">
 <section class="form-card">
@@ -200,16 +215,71 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 <div id="secContact" class="section-page" style="display:none;padding:12px 0;text-align:center"><div class="contact-card"><h2>📞 Contact <span class="ar">/ الاتصال</span></h2><p><b>Groupe An Nourou Iman</b><br>Cameroun et partout ailleurs</p><p>📱 WhatsApp Directeur : <b id="contactWhats">697 91 91 16</b> <span class="ar">/ واتساب المدير</span></p><a href="https://wa.me/237697919116" target="_blank" class="btn-whatsapp" id="lienWhats">💬 WhatsApp Direct <span class="ar">/ واتساب مباشر</span></a></div></div>
 <div id="modalEcole" class="modal"><div class="modal-box"><button onclick="fermerModal()" class="modal-close">✖️</button><div id="detailEcole"></div><button onclick="fermerModal();allerA('secInscription')" class="btn-publier">📝 S'inscrire dans cette école <span class="ar">/ التسجيل في هذه المدرسة</span></button></div></div>
 <div id="modalGroupe" class="modal"><div class="modal-box"><button onclick="fermerModalGroupe()" class="modal-close">✖️</button><div id="detailGroupe"></div><button onclick="fermerModalGroupe();allerA('secInscription')" class="btn-publier">👥 Rejoindre ce groupe <span class="ar">/ الانضمام إلى هذه المجموعة</span></button></div></div>
+<div id="modalEditeur" class="modal"><div class="modal-box" style="max-width:680px">
+<button onclick="fermerEditeurAccueil()" class="modal-close">✖️</button>
+<h2 style="margin:4px 0 2px">✏️ Modifier l'accueil</h2>
+<p style="margin:0 0 10px;color:#666;font-size:13px">Sans toucher le code. Tu modifies, tu enregistres, ça s'applique tout seul.</p>
+<div id="boxMotDePasseEdit">
+<label class="label">🔒 Mot de passe Directeur</label>
+<input id="mdpEditAccueil" type="password" class="input-edit" placeholder="Ton mot de passe">
+<button onclick="verifierMdpEditeur()" class="btn-publier">🔓 Débloquer l'éditeur</button>
+<p id="msgMdpEdit" style="text-align:center;font-weight:700"></p>
+</div>
+<div id="boxEditeur" style="display:none">
+<div class="tabs-edit">
+<button onclick="changerOngletEdit('ongletTexte',this)" class="active">📝 Texte & Photo</button>
+<button onclick="changerOngletEdit('ongletCouleurs',this)">🎨 Couleurs</button>
+<button onclick="changerOngletEdit('ongletLegendes',this)">🏷️ Légendes</button>
+<button onclick="changerOngletEdit('ongletDivers',this)">📢 Divers / News</button>
+</div>
+<div id="ongletTexte" class="onglet-edit active">
+<label class="label">Titre principal</label><input id="editTitre" class="input-edit">
+<label class="label">Sous-titre arabe</label><input id="editSousTitreAr" class="input-edit">
+<label class="label">Texte d'accueil</label><textarea id="editTexte" class="input-edit"></textarea>
+<label class="label">Lien photo d'accueil</label><input id="editPhoto" class="input-edit" placeholder="https://...">
+<label class="label">WhatsApp Directeur (9 chiffres)</label><input id="editWhats" class="input-edit" placeholder="697919116">
+<label class="label">Nom dans le pied de page</label><input id="editNomFooter" class="input-edit">
+</div>
+<div id="ongletCouleurs" class="onglet-edit">
+<div class="couleur-ligne"><b>🟢 Principale</b><span><input type="text" id="cPrincipaleTxt" onchange="syncCouleur('cPrincipale','cPrincipaleTxt')"><input type="color" id="cPrincipale" oninput="syncCouleur('cPrincipaleTxt','cPrincipale');appliquerCouleursLive()"></span></div>
+<div class="couleur-ligne"><b>🟠 Bouton</b><span><input type="text" id="cBoutonTxt" onchange="syncCouleur('cBouton','cBoutonTxt')"><input type="color" id="cBouton" oninput="syncCouleur('cBoutonTxt','cBouton');appliquerCouleursLive()"></span></div>
+<div class="couleur-ligne"><b>🟡 Or</b><span><input type="text" id="cOrTxt" onchange="syncCouleur('cOr','cOrTxt')"><input type="color" id="cOr" oninput="syncCouleur('cOrTxt','cOr');appliquerCouleursLive()"></span></div>
+<div class="couleur-ligne"><b>⚪ Fond</b><span><input type="text" id="cFondTxt" onchange="syncCouleur('cFond','cFondTxt')"><input type="color" id="cFond" oninput="syncCouleur('cFondTxt','cFond');appliquerCouleursLive()"></span></div>
+<div class="couleur-ligne"><b>⬛ Header / Footer</b><span><input type="text" id="cHeaderTxt" onchange="syncCouleur('cHeader','cHeaderTxt')"><input type="color" id="cHeader" oninput="syncCouleur('cHeaderTxt','cHeader');appliquerCouleursLive()"></span></div>
+<div class="couleur-ligne"><b>✍️ Texte</b><span><input type="text" id="cTexteTxt" onchange="syncCouleur('cTexte','cTexteTxt')"><input type="color" id="cTexte" oninput="syncCouleur('cTexteTxt','cTexte');appliquerCouleursLive()"></span></div>
+<button onclick="resetCouleurs()" style="margin-top:10px;width:100%;padding:11px;border:1px solid #ddd;background:#fff;border-radius:12px;font-weight:800;cursor:pointer">↩️ Remettre les couleurs d'origine</button>
+</div>
+<div id="ongletLegendes" class="onglet-edit">
+<label class="label">Badge en haut</label><input id="editBadge" class="input-edit">
+<label class="label">Signature</label><input id="editSignature" class="input-edit">
+<label class="label">Bouton Écoles</label><input id="editBtnEcoles" class="input-edit">
+<label class="label">Bouton Inscription</label><input id="editBtnInscription" class="input-edit">
+<label class="label">Bouton Groupes</label><input id="editBtnGroupes" class="input-edit">
+<label class="label">Carte 1 - Titre</label><input id="editCard1Titre" class="input-edit">
+<label class="label">Carte 1 - Texte</label><input id="editCard1Texte" class="input-edit">
+<label class="label">Carte 2 - Titre</label><input id="editCard2Titre" class="input-edit">
+<label class="label">Carte 2 - Texte</label><input id="editCard2Texte" class="input-edit">
+<label class="label">Carte 3 - Titre</label><input id="editCard3Titre" class="input-edit">
+<label class="label">Carte 3 - Texte</label><input id="editCard3Texte" class="input-edit">
+<label class="label">Valeurs (séparées par • )</label><input id="editValeurs" class="input-edit">
+</div>
+<div id="ongletDivers" class="onglet-edit">
+<label class="label">Titre du divers</label><input id="editDiversTitre" class="input-edit">
+<label class="label">Message</label><textarea id="editDiversMessage" class="input-edit"></textarea>
+<label class="label">École</label><input id="editDiversEcole" class="input-edit">
+<label class="label">Durée en jours</label><input id="editDiversDuree" type="number" class="input-edit" value="7">
+<label class="label">Type</label><select id="editDiversType" class="input-edit"><option value="Annonce">Annonce</option><option value="Divers">Divers</option><option value="Info">Info</option><option value="Urgent">Urgent</option></select>
+</div>
+<p id="msgEditAccueil" style="text-align:center;font-weight:700"></p>
+<button onclick="enregistrerAccueilEditeur()" class="btn-publier">💾 Enregistrer tout</button>
+</div>
+</div></div>
 <footer class="footer"><div class="wrap">
 <div class="footer-logo">☪️An-<span>Nouroul-iman</span></div>
 <div class="footer-ar" dir="rtl">النور الإيمان</div>
-<p style="font-size:12px;color:#DDD;margin:6px 0;line-height:1.6;">Écoles coraniques - Cameroun et partout ailleurs<br>Apprendre, Grandir, Briller par la Lumière de la Foi</p>
+<p style="font-size:12px;color:#DDD;margin:6px 0;line-height:1.6;" id="footerTexte">Écoles coraniques - Cameroun et partout ailleurs<br>Apprendre, Grandir, Briller par la Lumière de la Foi</p>
 <div class="footer-sep"></div>
-<div class="footer-createur">
-Site créé par<br>
-<b id="footerNom">Cheick Ibrahim Arafat</b><br>
-<span style="font-size:12px;color:#DDD;" dir="rtl">صمم الموقع من قبل الشيخ إبراهيم عرفات</span>
-</div>
+<div class="footer-createur">Site créé par<br><b id="footerNom">Cheick Ibrahim Arafat</b><br><span style="font-size:12px;color:#DDD;" dir="rtl">صمم الموقع من قبل الشيخ إبراهيم عرفات</span></div>
 <small style="opacity:.6;">© 2026 An Nourou Iman - Tous droits réservés</small>
 </div></footer>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -234,6 +304,7 @@ function allerA(sectionId){
   var map={secAccueil:0,secEcoles:1,secGroupes:2,secInscription:3,secParcours:4};
   if(map[sectionId]!==undefined && btns[map[sectionId]]){ btns[map[sectionId]].classList.add('active'); }
   if(sectionId==='secInscription'){ chargerEcolesGroupesInscription(); }
+  if(sectionId==='secDocuments'){ afficherDocs(); }
   window.scrollTo(0,0);
 }
 function showSection(id){ allerA(id); }
@@ -351,6 +422,8 @@ async function appliquerCouleursAccueil(){
     if(c.bouton) r.style.setProperty('--couleur-bouton', c.bouton);
     if(c.or) r.style.setProperty('--couleur-or', c.or);
     if(c.fond) r.style.setProperty('--couleur-fond', c.fond);
+    if(c.header) r.style.setProperty('--couleur-header', c.header);
+    if(c.texte) r.style.setProperty('--couleur-texte', c.texte);
   }catch(e){ console.log('couleurs:', e.message); }
 }
 async function appliquerConfigAccueil(){
@@ -359,27 +432,78 @@ async function appliquerConfigAccueil(){
     let doc=await db.collection("configAccueil").doc("accueil").get();
     if(!doc.exists) return;
     let d=doc.data();
-    if(d.titre){
-      let h1=document.getElementById('heroTitre'); if(h1){ let span=document.getElementById('heroSousTitreAr'); h1.innerHTML=d.titre+' '+(span?'<span id="heroSousTitreAr">'+(d.sousTitreAr||span.textContent)+'</span>':''); }
-      let brand=document.getElementById('brandTitre'); if(brand) brand.textContent=d.titre;
-    }
-    if(d.sousTitreAr){
-      let s=document.getElementById('heroSousTitreAr'); if(s) s.textContent=d.sousTitreAr;
-      let b=document.getElementById('brandSousTitre'); if(b) b.textContent=d.sousTitreAr+' • Yaoundé - Douala';
-    }
+    if(d.titre){ let h1=document.getElementById('heroTitre'); if(h1){ let span=document.getElementById('heroSousTitreAr'); h1.innerHTML=d.titre+' '+(span?'<span id="heroSousTitreAr">'+(d.sousTitreAr||span.textContent)+'</span>':''); } let brand=document.getElementById('brandTitre'); if(brand) brand.textContent=d.titre; }
+    if(d.sousTitreAr){ let s=document.getElementById('heroSousTitreAr'); if(s) s.textContent=d.sousTitreAr; let b=document.getElementById('brandSousTitre'); if(b) b.textContent=d.sousTitreAr+' • Yaoundé - Douala'; }
     if(d.texte){ let p=document.getElementById('heroTexte'); if(p){ p.innerHTML=d.texte; } }
     if(d.photo){ let img=document.getElementById('heroImg'); if(img) img.src=d.photo; }
-    if(d.whats){
-      let telNettoye=String(d.whats).replace(/[^0-9]/g,"").replace(/^237/,"");
-      let c=document.getElementById('contactWhats'); if(c) c.textContent=telNettoye;
-      let lien=document.getElementById('lienWhats'); if(lien) lien.href="https://wa.me/237"+telNettoye;
-    }
-    if(d.nom){
-      let sig=document.getElementById('heroSignature'); if(sig) sig.innerHTML="— "+d.nom+" —";
-      let dr=document.getElementById('drawerSignature'); if(dr) dr.innerHTML=d.nom+"<br><span class='ar'>الشيخ إبراهيم عرفات</span>";
-      let f1=document.getElementById('footerNom'); if(f1) f1.textContent=d.nom;
-    }
+    if(d.whats){ let telNettoye=String(d.whats).replace(/[^0-9]/g,"").replace(/^237/,""); let c=document.getElementById('contactWhats'); if(c) c.textContent=telNettoye; let lien=document.getElementById('lienWhats'); if(lien) lien.href="https://wa.me/237"+telNettoye; }
+    if(d.nom){ let sig=document.getElementById('heroSignature'); if(sig) sig.innerHTML="— "+d.nom+" —"; let dr=document.getElementById('drawerSignature'); if(dr) dr.innerHTML=d.nom+"<br><span class='ar'>الشيخ إبراهيم عرفات</span>"; let f1=document.getElementById('footerNom'); if(f1) f1.textContent=d.nom; }
+    if(d.badge){ let b=document.getElementById('heroBadge'); if(b) b.innerHTML=d.badge; }
+    if(d.signature){ let s=document.getElementById('heroSignature'); if(s) s.innerHTML=d.signature; }
+    if(d.btnEcoles){ let b=document.getElementById('btnEcolesLegende'); if(b) b.innerHTML=d.btnEcoles; }
+    if(d.btnInscription){ let b=document.getElementById('btnInscriptionLegende'); if(b) b.innerHTML=d.btnInscription; }
+    if(d.btnGroupes){ let b=document.getElementById('btnGroupesLegende'); if(b) b.innerHTML=d.btnGroupes; }
+    if(d.card1Titre){ let e=document.getElementById('legendeCard1Titre'); if(e) e.innerHTML=d.card1Titre; }
+    if(d.card1Texte){ let e=document.getElementById('legendeCard1Texte'); if(e) e.textContent=d.card1Texte; }
+    if(d.card2Titre){ let e=document.getElementById('legendeCard2Titre'); if(e) e.innerHTML=d.card2Titre; }
+    if(d.card2Texte){ let e=document.getElementById('legendeCard2Texte'); if(e) e.textContent=d.card2Texte; }
+    if(d.card3Titre){ let e=document.getElementById('legendeCard3Titre'); if(e) e.innerHTML=d.card3Titre; }
+    if(d.card3Texte){ let e=document.getElementById('legendeCard3Texte'); if(e) e.textContent=d.card3Texte; }
+    if(d.valeurs){ let e=document.getElementById('legendeValeurs'); if(e){ e.innerHTML=""; d.valeurs.split("•").forEach(v=>{ if(v.trim()){ let sp=document.createElement('span'); sp.textContent=v.trim(); e.appendChild(sp); } }); } }
   }catch(e){ console.log('config accueil:', e.message); }
+}
+// ===== DOCUMENTS - SEULEMENT INDEX.HTML =====
+async function afficherDocs(){
+  let box=document.getElementById('listeDocs'); if(!box) return;
+  try{
+    if(typeof db==='undefined' || !db){ box.innerHTML="Aucun document"; return; }
+    let snap=await db.collection("documents").orderBy("createdAt","desc").limit(50).get();
+    let rech=(document.getElementById('rechercheDoc')?.value||"").toLowerCase();
+    let cat=document.getElementById('filtreDocCat')?.value||"";
+    let h="";
+    snap.forEach(doc=>{ let d=doc.data(); if(d.actif===false) return;
+      if(cat && d.categorie!==cat && d.categorie!=="Tous les élèves") return;
+      if(rech && !((d.titre||"").toLowerCase().includes(rech) || (d.desc||"").toLowerCase().includes(rech))) return;
+      h+=`<div style="background:#fff;border:1px solid #E8F5E9;border-radius:14px;padding:14px;margin-bottom:10px"><b>📄 ${d.titre||""}</b><br><small style="color:#666">${d.categorie||""} • ${d.desc||""} • ${d.date||""}</small><br><a href="${d.lien}" target="_blank" style="display:inline-block;background:#00A651;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:800;margin-top:8px">📥 Télécharger</a></div>`;
+    });
+    box.innerHTML=h||"<p>Aucun document pour le moment.</p>";
+  }catch(e){ box.innerHTML="❌ "+e.message; }
+}
+// ===== EDITEUR =====
+function ouvrirEditeurAccueil(){ fermerDrawer(); let m=document.getElementById('modalEditeur'); if(m) m.style.display='flex'; chargerValeursEditeur(); }
+function fermerEditeurAccueil(){ let m=document.getElementById('modalEditeur'); if(m) m.style.display='none'; }
+function changerOngletEdit(id,btn){ document.querySelectorAll('.onglet-edit').forEach(o=>o.classList.remove('active')); document.querySelectorAll('.tabs-edit button').forEach(b=>b.classList.remove('active')); let c=document.getElementById(id); if(c) c.classList.add('active'); if(btn) btn.classList.add('active'); }
+function syncCouleur(idCible,idSource){ let a=document.getElementById(idSource); let b=document.getElementById(idCible); if(a && b) b.value=a.value; }
+function appliquerCouleursLive(){ let r=document.documentElement; let g=id=>document.getElementById(id)?.value; if(g('cPrincipale')) r.style.setProperty('--couleur-principale', g('cPrincipale')); if(g('cBouton')) r.style.setProperty('--couleur-bouton', g('cBouton')); if(g('cOr')) r.style.setProperty('--couleur-or', g('cOr')); if(g('cFond')) r.style.setProperty('--couleur-fond', g('cFond')); if(g('cHeader')) r.style.setProperty('--couleur-header', g('cHeader')); if(g('cTexte')) r.style.setProperty('--couleur-texte', g('cTexte')); }
+function resetCouleurs(){ let def={cPrincipale:'#00A651',cBouton:'#FF7A00',cOr:'#FFC107',cFond:'#F7FAF5',cHeader:'#0F2A14',cTexte:'#1A2B1A'}; for(let k in def){ let a=document.getElementById(k); let b=document.getElementById(k+'Txt'); if(a) a.value=def[k]; if(b) b.value=def[k]; } appliquerCouleursLive(); }
+function verifierMdpEditeur(){
+  let mdp=document.getElementById('mdpEditAccueil')?.value||"";
+  let msg=document.getElementById('msgMdpEdit');
+  if(mdp==="pierrecardin12"){
+    document.getElementById('boxMotDePasseEdit').style.display='none';
+    document.getElementById('boxEditeur').style.display='block';
+  } else { if(msg){ msg.style.color="red"; msg.textContent="❌ Mot de passe incorrect"; } }
+}
+async function chargerValeursEditeur(){
+  try{
+    if(typeof db==='undefined' || !db) return;
+    let doc=await db.collection("configAccueil").doc("accueil").get();
+    if(doc.exists){ let d=doc.data(); let set=(id,v)=>{ let e=document.getElementById(id); if(e && v!==undefined) e.value=v; }; set('editTitre', d.titre||"An Nourou Iman"); set('editSousTitreAr', d.sousTitreAr||"النور الإيمان"); set('editTexte', (d.texte||"").replace(/<br>/g,"\n").replace(/<[^>]*>/g,"")); set('editPhoto', d.photo||""); set('editWhats', d.whats||"697919116"); set('editNomFooter', d.nom||"Cheick Ibrahim Arafat"); set('editBadge', (d.badge||"").replace(/<[^>]*>/g,"")); set('editSignature', (d.signature||"").replace(/<[^>]*>/g,"")); set('editBtnEcoles', (d.btnEcoles||"").replace(/<[^>]*>/g,"")); set('editBtnInscription', (d.btnInscription||"").replace(/<[^>]*>/g,"")); set('editBtnGroupes', (d.btnGroupes||"").replace(/<[^>]*>/g,"")); set('editCard1Titre', (d.card1Titre||"").replace(/<[^>]*>/g,"")); set('editCard1Texte', d.card1Texte||""); set('editCard2Titre', (d.card2Titre||"").replace(/<[^>]*>/g,"")); set('editCard2Texte', d.card2Texte||""); set('editCard3Titre', (d.card3Titre||"").replace(/<[^>]*>/g,"")); set('editCard3Texte', d.card3Texte||""); set('editValeurs', d.valeurs||"📖 Coran • ✍️ Arabe • 🤲 Akhlaq • 📊 Suivi parents"); }
+    let col=await db.collection("configAccueil").doc("couleurs").get(); let c=col.exists?col.data():{principale:'#00A651',bouton:'#FF7A00',or:'#FFC107',fond:'#F7FAF5',header:'#0F2A14',texte:'#1A2B1A'}; let setC=(id,v)=>{ let a=document.getElementById(id); let b=document.getElementById(id+'Txt'); if(a) a.value=v; if(b) b.value=v; }; setC('cPrincipale', c.principale||'#00A651'); setC('cBouton', c.bouton||'#FF7A00'); setC('cOr', c.or||'#FFC107'); setC('cFond', c.fond||'#F7FAF5'); setC('cHeader', c.header||'#0F2A14'); setC('cTexte', c.texte||'#1A2B1A');
+    let div=await db.collection("diversAccueil").doc("dernier").get(); if(div.exists){ let d=div.data(); let set=(id,v)=>{ let e=document.getElementById(id); if(e) e.value=v||""; }; set('editDiversTitre', d.titre||""); set('editDiversMessage', d.message||d.texte||""); set('editDiversEcole', d.ecole||""); set('editDiversDuree', d.duree||7); set('editDiversType', d.type||"Annonce"); }
+  }catch(e){ console.log('editeur:', e.message); }
+}
+async function enregistrerAccueilEditeur(){
+  let msg=document.getElementById('msgEditAccueil'); if(msg){ msg.style.color="#666"; msg.textContent="⏳ Enregistrement..."; }
+  try{
+    let get=id=>document.getElementById(id)?.value.trim()||""; let getC=id=>document.getElementById(id)?.value||"";
+    await db.collection("configAccueil").doc("accueil").set({titre:get('editTitre'), sousTitreAr:get('editSousTitreAr'), texte:get('editTexte'), photo:get('editPhoto'), whats:get('editWhats'), nom:get('editNomFooter'), badge:get('editBadge'), signature:get('editSignature'), btnEcoles:get('editBtnEcoles'), btnInscription:get('editBtnInscription'), btnGroupes:get('editBtnGroupes'), card1Titre:get('editCard1Titre'), card1Texte:get('editCard1Texte'), card2Titre:get('editCard2Titre'), card2Texte:get('editCard2Texte'), card3Titre:get('editCard3Titre'), card3Texte:get('editCard3Texte'), valeurs:get('editValeurs')}, {merge:true});
+    await db.collection("configAccueil").doc("couleurs").set({principale:getC('cPrincipale'), bouton:getC('cBouton'), or:getC('cOr'), fond:getC('cFond'), header:getC('cHeader'), texte:getC('cTexte')}, {merge:true});
+    let titreD=get('editDiversTitre'); let msgD=get('editDiversMessage');
+    if(titreD || msgD){ await db.collection("diversAccueil").doc("dernier").set({titre:titreD, message:msgD, texte:msgD, ecole:get('editDiversEcole'), duree:Number(document.getElementById('editDiversDuree')?.value||7), type:document.getElementById('editDiversType')?.value||"Annonce", actif:true, visible:true, date:new Date().toLocaleDateString('fr-FR'), createdAt:new Date()}, {merge:true}); }
+    if(msg){ msg.style.color="green"; msg.textContent="✅ Enregistré ! Rechargement..."; }
+    setTimeout(()=>location.reload(), 800);
+  }catch(e){ if(msg){ msg.style.color="red"; msg.textContent="❌ "+e.message; } }
 }
 appliquerCouleursAccueil();
 appliquerConfigAccueil();
@@ -391,7 +515,6 @@ async function chargerNewsAccueil(){
   try{
     if(typeof db==='undefined' || !db){ box.style.display="none"; return; }
     let tous=[];
-    // ✅ CORRIGÉ : on ne lit que 2 sources, plus annonces / configDivers qui faisaient les doublons
     try{ let d=await db.collection("diversAccueil").doc("dernier").get(); if(d.exists) tous.push(d.data()); }catch(e){}
     try{ let s=await db.collection("divers").limit(20).get(); s.forEach(doc=>tous.push(doc.data())); }catch(e){}
     let maintenant=new Date();
