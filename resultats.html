@@ -170,7 +170,6 @@ function nomMatiereAvecArabeHTML(fr){
   }
   return `<b>${fr}</b>${ar ? `<br><span dir="rtl" style="color:#C9A227">${ar}</span>` : ""}`;
 }
-// ✅ NOM ÉCOLE DU BULLETIN : jamais "Nouroul Iymane" en dur. On prend l'école du bulletin, sinon l'école de l'inscription.
 function nomEcoleDuBulletin(trim){
   let lignes = bulletinsParTrimestre[trim] || [];
   for(let l of lignes){ if(l.ecole) return l.ecole; }
@@ -215,23 +214,76 @@ async function chercherResultat(){
     eleveTrouve = trouve;
     let ecoleNom = trouve.ecole || trouve.ecoleNom || trouve.groupe || trouve.groupeNom || "";
     let ecoleId = trouve.ecoleId || trouve.groupeId || trouve.idEcole || "";
+    // ===== PRIX FIXÉ PAR ÉCOLE : Firebase -> parametres / prixParEcole =====
     fraisTotal = 0;
-    try{
-      if(ecoleId){
-        let doc = await db.collection("configMatieres").doc(ecoleId).get();
-        if(doc.exists && doc.data().fraisTotal) fraisTotal = Number(doc.data().fraisTotal||0);
+    function prixDepuisVal(v){
+      if(v===null || v===undefined) return 0;
+      if(typeof v==="number") return Number(v||0);
+      if(typeof v==="string") return Number(v.replace(/[^0-9]/g,"")||0);
+      if(typeof v==="object"){
+        let x = v.prixFixe || v.prix_fixe || v.prix || v.fraisTotal || v.fraisScolarite || v.total || v.montant || v.montantTotal || 0;
+        if(x) return Number(String(x).replace(/[^0-9]/g,"")||0);
+        let fIns = Number(v.fraisIns||v.fraisInscription||0);
+        let fMens = Number(v.fraisMens||v.fraisMensuel||0);
+        if(fIns || fMens) return fIns + fMens;
       }
+      return 0;
+    }
+    function trouverPrixParEcole(data){
+      if(!data) return 0;
+      if(data[ecoleNom]!==undefined) return prixDepuisVal(data[ecoleNom]);
+      if(ecoleId && data[ecoleId]!==undefined) return prixDepuisVal(data[ecoleId]);
+      let cleEcole = normaliser(ecoleNom);
+      let cleId = ecoleId ? normaliser(ecoleId) : "";
+      for(let cle of Object.keys(data)){
+        if(normaliser(cle)===cleEcole) return prixDepuisVal(data[cle]);
+        if(cleId && normaliser(cle)===cleId) return prixDepuisVal(data[cle]);
+        if(cleEcole && (normaliser(cle).includes(cleEcole) || cleEcole.includes(normaliser(cle)))) return prixDepuisVal(data[cle]);
+      }
+      if(data.prix!==undefined) return prixDepuisVal(data.prix);
+      if(data.prixFixe!==undefined) return prixDepuisVal(data.prixFixe);
+      return 0;
+    }
+    try{
+      let doc = await db.collection("parametres").doc("prixParEcole").get();
+      if(doc.exists) fraisTotal = trouverPrixParEcole(doc.data());
     }catch(e){}
     if(!fraisTotal){
       try{
-        let snapC = await db.collection("configMatieres").get();
-        snapC.forEach(d=>{ let data = d.data(); if(normaliser(data.ecoleNom)===normaliser(ecoleNom) && data.fraisTotal) fraisTotal = Number(data.fraisTotal||0); });
+        let doc = await db.collection("prixParEcole").doc("prixParEcole").get();
+        if(doc.exists) fraisTotal = trouverPrixParEcole(doc.data());
+      }catch(e){}
+    }
+    if(!fraisTotal){
+      try{
+        let snapP = await db.collection("prixParEcole").get();
+        snapP.forEach(d=>{ let v = trouverPrixParEcole(d.data()); if(v) fraisTotal = v; });
+      }catch(e){}
+    }
+    if(!fraisTotal){
+      try{
+        let doc = await db.collection("configPrixEcoles").doc("prixParEcole").get();
+        if(doc.exists) fraisTotal = trouverPrixParEcole(doc.data());
+      }catch(e){}
+    }
+    if(!fraisTotal){
+      try{
+        let snapC = await db.collection("configPrixEcoles").get();
+        snapC.forEach(d=>{ let v = trouverPrixParEcole(d.data()); if(v) fraisTotal = v; });
+      }catch(e){}
+    }
+    if(!fraisTotal){
+      try{
+        if(ecoleId){
+          let doc = await db.collection("configMatieres").doc(ecoleId).get();
+          if(doc.exists) fraisTotal = prixDepuisVal(doc.data().fraisTotal || doc.data().prixFixe || doc.data().prix || 0);
+        }
       }catch(e){}
     }
     if(!fraisTotal){
       try{
         let snapE = await db.collection("ecoles").get();
-        snapE.forEach(d=>{ let data = d.data(); if(d.id===ecoleId || normaliser(data.nom)===normaliser(ecoleNom)){ let fIns = Number(data.fraisIns||data.fraisInscription||0); let fMens = Number(data.fraisMens||data.fraisMensuel||0); if(fIns || fMens) fraisTotal = fIns + fMens; } });
+        snapE.forEach(d=>{ let data = d.data(); if(d.id===ecoleId || normaliser(data.nom)===normaliser(ecoleNom)){ let v = prixDepuisVal(data.fraisTotal || data.prixFixe || data.prix || 0); if(v) fraisTotal = v; } });
       }catch(e){}
     }
     matieresActivesGlobal = [];
@@ -302,7 +354,15 @@ async function chercherResultat(){
     toutesPresencesEleve = [];
     try{
       let snapPr = await db.collection("presences").get();
-      snapPr.forEach(d=>{ let p = d.data(); let liste = p.eleves || p.liste || p.presences || []; if(Array.isArray(liste)){ liste.forEach(x=>{ if(normaliser(x.nom||x.enfant||"")===normaliser(trouve.enfant||trouve.nomEnfant)) toutesPresencesEleve.push({date:p.date||p.datePresence||"", statut:x.statut||x.present, ...x}); }); } else if(normaliser(p.enfantNom||p.nom||p.enfant||"")===normaliser(trouve.enfant||trouve.nomEnfant)){ toutesPresencesEleve.push(p); } });
+      snapPr.forEach(d=>{
+        let p = d.data();
+        let nomP = p.eleve || p.enfant || p.enfantNom || p.nom || "";
+        if(normaliser(nomP)===normaliser(trouve.enfant||trouve.nomEnfant)){
+          if(String(p.statut||"").toLowerCase()==="valide"){
+            toutesPresencesEleve.push({ ...p, date: p.date || p.dateISO || "", presence: p.presence || p.statutPresence || "", statut: p.presence || p.statutPresence || "" });
+          }
+        }
+      });
     }catch(e){}
     try{
       if(!toutesPresencesEleve.length){
@@ -366,8 +426,7 @@ function afficherResultat(trim){
       document.getElementById('resRang').textContent = "-";
       document.getElementById('resMention').textContent = mentionPour(moyG);
       let appreciation = lignes[0]?.appreciation || mentionPour(moyG);
-      // ✅ BULLETIN : en haut = NOM PROPRE DE L'ÉCOLE, plus "INSTITUT NOUROUL IYMANE"
-      document.getElementById('resBulletin').innerHTML = `
+            document.getElementById('resBulletin').innerHTML = `
       <div class="bulletin-page">
         <div class="b-head"><h2>${nomEcoleAff.toUpperCase()}</h2><p>${trim} - Année 2026-2027</p></div>
         <div class="b-infos"><div><b>${nomEleve}</b><br>Classe : ${eleveTrouve.niveau||""}</div><div><b>${trim}</b><br>${libelleType()}</div><div><b>Moyenne</b><br>${moyG.toFixed(2)} / 20</div></div>
@@ -403,17 +462,17 @@ function afficherResultat(trim){
   });
   hP += `</table>`;
   document.getElementById('resHistoriquePaiements').innerHTML = hP;
-  let nbP = toutesPresencesEleve.filter(p=>{ let s=(p.statut||p.present||"").toString().toLowerCase(); return s.includes("present") || s==="oui" || s==="1" || s===true || p.present===true; }).length;
-  let nbA = toutesPresencesEleve.length - nbP;
+  let nbP = toutesPresencesEleve.filter(p => String(p.presence || p.statut || "").toLowerCase() === "present").length;
+  let nbA = toutesPresencesEleve.filter(p => String(p.presence || p.statut || "").toLowerCase() === "absent").length;
   let taux = toutesPresencesEleve.length ? Math.round(nbP/toutesPresencesEleve.length*100) : 0;
   document.getElementById('resNbPresent').textContent = nbP;
   document.getElementById('resNbAbsent').textContent = nbA;
   document.getElementById('resTauxPresence').textContent = toutesPresencesEleve.length ? taux+"%" : "-";
-  let dernierAbs = [...toutesPresencesEleve].reverse().find(p=>{ let s=(p.statut||"").toString().toLowerCase(); return s.includes("absent") || p.present===false; });
+  let dernierAbs = [...toutesPresencesEleve].reverse().find(p=> String(p.presence||p.statut||"").toLowerCase()==="absent");
   document.getElementById('resDernierAbsent').textContent = dernierAbs ? "Dernier absent : " + (dernierAbs.date || dernierAbs.datePresence || "") : (toutesPresencesEleve.length ? "Aucune absence enregistrée." : "Présence pas encore saisie.");
   let hPr = `<table class="table-blanc"><tr><th>Date</th><th>Statut</th></tr>`;
   if(!toutesPresencesEleve.length) hPr += `<tr><td colspan="2" class="centre">Aucune présence enregistrée.</td></tr>`;
-  [...toutesPresencesEleve].slice(-10).reverse().forEach(p=>{ let s = p.statut || (p.present===true?"Présent":p.present===false?"Absent":"-"); hPr += `<tr><td>${p.date||p.datePresence||""}</td><td><b>${s}</b></td></tr>`; });
+  [...toutesPresencesEleve].slice(-10).reverse().forEach(p=>{ let s = p.presence || p.statut || "-"; hPr += `<tr><td>${p.date||p.datePresence||""}</td><td><b>${s}</b></td></tr>`; });
   hPr += `</table>`;
   document.getElementById('resHistoriquePresence').innerHTML = hPr;
   afficherAnnuel();
@@ -422,9 +481,13 @@ function afficherAnnuel(){
   let m1 = moyenneTrimestreRes("Trimestre 1");
   let m2 = moyenneTrimestreRes("Trimestre 2");
   let m3 = moyenneTrimestreRes("Trimestre 3");
-  let vals = [m1,m2,m3].filter(v=>v!==null);
-  let moyAn = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0;
-  let badge = moyAn>=10 ? `<span class="badge badge-admis">ADMIS</span>` : `<span class="badge badge-redouble">REDOUBLE</span>`;
+  let vals = [m1, m2, m3].filter(v => v !== null);
+  let somme = (m1 || 0) + (m2 || 0) + (m3 || 0);
+  let moyAn = somme / 3;
+  let badge = `<span class="badge badge-avance">EN COURS...</span>`;
+  if (m1 !== null && m2 !== null && m3 !== null) {
+    badge = moyAn >= 10 ? `<span class="badge badge-admis">ADMIS</span>` : `<span class="badge badge-redouble">REDOUBLE</span>`;
+  }
   document.getElementById('resAnnuel').innerHTML = `
     <table class="table-blanc"><tr><th>Trimestre 1</th><th>Trimestre 2</th><th>Trimestre 3</th><th>Moyenne Annuelle</th><th>Décision</th></tr>
     <tr><td>${m1!==null?m1.toFixed(2):"-"}</td><td>${m2!==null?m2.toFixed(2):"-"}</td><td>${m3!==null?m3.toFixed(2):"-"}</td><td><b>${vals.length?moyAn.toFixed(2):"-"} / 20</b></td><td>${vals.length?badge:"-"}</td></tr></table>
@@ -450,3 +513,4 @@ function nouvelleRecherche(){
 </script>
 </body>
 </html>
+      
