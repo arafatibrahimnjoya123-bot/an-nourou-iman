@@ -33,7 +33,6 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 .drawer-links a.blanc{background:#fff;color:#0F2A14;border-color:#ddd}
 .drawer-links a.dark{background:#0F2A14;color:#fff;border-color:#0F2A14}
 .drawer-links small{color:#666;font-weight:400;font-size:12px}
-/* ===== BOUTONS PETITS + COULEURS DIFFÉRENTES ===== */
 .drawer-links a.btn-petit{
   display:inline-flex !important;flex-direction:row !important;align-items:center;gap:6px;
   width:auto !important;padding:8px 11px !important;border-radius:20px !important;
@@ -87,7 +86,6 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:99}
 .modal-box{background:#fff;border-radius:18px;max-width:600px;width:100%;padding:16px;max-height:85vh;overflow:auto;position:relative}
 .modal-close{position:absolute;right:12px;top:12px;background:#fff;border:1px solid #ddd;border-radius:50%;width:32px;height:32px;cursor:pointer}
-/* ===== FOOTER BIEN PRÉSENTÉ ===== */
 .footer{background:#0F2A14;color:#fff;text-align:center;margin-top:14px}
 .footer .wrap{padding:22px 14px 16px}
 .footer small{opacity:.7}
@@ -116,7 +114,6 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 <div class="drawer-head"><button class="drawer-close" onclick="fermerDrawer()">✖️</button><b>☪️ An Nourou Iman</b><br><small>النور الإيمان</small><p id="drawerSignature">Cheick Ibrahim Arafat<br><span class="ar">الشيخ إبراهيم عرفات</span></p></div>
 <div class="drawer-links">
 <button onclick="allerA('secAccueil')">🏠 Retour à l'Accueil <span class="ar">/ العودة إلى الرئيسية</span><small>Page principale / الصفحة الرئيسية</small></button>
-<!-- BOUTONS PETITS + COULEURS DIFFÉRENTES -->
 <a href="admin.html" class="btn-petit btn-directeur">👑 Directeur</a>
 <a href="gestion.html" class="btn-petit btn-gestion">📊 Gestion</a>
 <a href="enseignant.html" class="btn-petit btn-enseignant">👨‍🏫 Enseignant</a>
@@ -203,13 +200,10 @@ body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--coul
 <div id="secContact" class="section-page" style="display:none;padding:12px 0;text-align:center"><div class="contact-card"><h2>📞 Contact <span class="ar">/ الاتصال</span></h2><p><b>Groupe An Nourou Iman</b><br>Cameroun et partout ailleurs</p><p>📱 WhatsApp Directeur : <b id="contactWhats">697 91 91 16</b> <span class="ar">/ واتساب المدير</span></p><a href="https://wa.me/237697919116" target="_blank" class="btn-whatsapp" id="lienWhats">💬 WhatsApp Direct <span class="ar">/ واتساب مباشر</span></a></div></div>
 <div id="modalEcole" class="modal"><div class="modal-box"><button onclick="fermerModal()" class="modal-close">✖️</button><div id="detailEcole"></div><button onclick="fermerModal();allerA('secInscription')" class="btn-publier">📝 S'inscrire dans cette école <span class="ar">/ التسجيل في هذه المدرسة</span></button></div></div>
 <div id="modalGroupe" class="modal"><div class="modal-box"><button onclick="fermerModalGroupe()" class="modal-close">✖️</button><div id="detailGroupe"></div><button onclick="fermerModalGroupe();allerA('secInscription')" class="btn-publier">👥 Rejoindre ce groupe <span class="ar">/ الانضمام إلى هذه المجموعة</span></button></div></div>
-
-<!-- ===== FOOTER BIEN PRÉSENTÉ ===== -->
 <footer class="footer"><div class="wrap">
 <div class="footer-logo">☪️An-<span>Nouroul-iman</span></div>
 <div class="footer-ar" dir="rtl">النور الإيمان</div>
 <p style="font-size:12px;color:#DDD;margin:6px 0;line-height:1.6;">Écoles coraniques - Cameroun et partout ailleurs<br>Apprendre, Grandir, Briller par la Lumière de la Foi</p>
-
 <div class="footer-sep"></div>
 <div class="footer-createur">
 Site créé par<br>
@@ -218,7 +212,6 @@ Site créé par<br>
 </div>
 <small style="opacity:.6;">© 2026 An Nourou Iman - Tous droits réservés</small>
 </div></footer>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase.js"></script>
@@ -398,12 +391,12 @@ async function chargerNewsAccueil(){
   try{
     if(typeof db==='undefined' || !db){ box.style.display="none"; return; }
     let tous=[];
-    try{ let s=await db.collection("divers").limit(20).get(); s.forEach(doc=>tous.push(doc.data())); }catch(e){}
-    try{ let s=await db.collection("annonces").limit(20).get(); s.forEach(doc=>tous.push(doc.data())); }catch(e){}
+    // ✅ CORRIGÉ : on ne lit que 2 sources, plus annonces / configDivers qui faisaient les doublons
     try{ let d=await db.collection("diversAccueil").doc("dernier").get(); if(d.exists) tous.push(d.data()); }catch(e){}
-    try{ let d=await db.collection("configDivers").doc("accueil").get(); if(d.exists) tous.push(d.data()); }catch(e){}
+    try{ let s=await db.collection("divers").limit(20).get(); s.forEach(doc=>tous.push(doc.data())); }catch(e){}
     let maintenant=new Date();
     let html="";
+    let dejaVu = new Set();
     tous.forEach(d=>{
       let expire=null;
       if(d.expireAt){ expire=d.expireAt.toDate ? d.expireAt.toDate() : new Date(d.expireAt); }
@@ -411,11 +404,14 @@ async function chargerNewsAccueil(){
       else if(d.date && d.duree){ let dt=d.date.toDate ? d.date.toDate() : new Date(d.date); expire=new Date(dt); expire.setDate(expire.getDate()+Number(d.duree)); }
       if(expire && maintenant > expire) return;
       if(d.actif===false || d.visible===false) return;
-      let titre=d.titre||d.title||"";
-      let texte=d.message||d.texte||d.text||"";
+      let titre=(d.titre||d.title||"").trim();
+      let texte=(d.message||d.texte||d.text||"").trim();
+      if(!titre && !texte) return;
+      let cle = titre.toLowerCase() + "|||" + texte.toLowerCase();
+      if(dejaVu.has(cle)) return;
+      dejaVu.add(cle);
       let dateAff=d.date ? (d.date.toDate ? d.date.toDate().toLocaleDateString('fr-FR') : d.date) : "";
       let ecoleAff=d.ecole||d.ecoleNom||"";
-      if(!titre && !texte) return;
       html+=`<p style="margin:6px 0; line-height:1.5; border-bottom:1px solid #FFE082; padding-bottom:6px;"><b>${titre}</b><br>${texte}<br><small style="color:#666">📅 ${dateAff} - ${ecoleAff} - ${d.type||""}</small></p>`;
     });
     if(!html){ box.style.display="none"; }
