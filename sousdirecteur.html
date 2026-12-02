@@ -177,6 +177,17 @@ tr:nth-child(even){background:#F9F9F9}
 <div class="card" id="carteElevesListe">
 <div class="titre-ligne"><h3>👶 Mes Élèves <span class="ar">تلاميذي</span></h3>
 <div class="menu3"><button type="button" class="btn3" onclick="toggleMenu3('menuEleves',event)">⋮</button><div class="menu3-drop" id="menuEleves"><button type="button" onclick="fermerMenus3();chargerInscriptionsSD()">🔄 Actualiser</button><button type="button" onclick="fermerMenus3();telechargerPDF('tableEleves','LISTE ELEVES')">⬇️ Télécharger en PDF</button><button type="button" onclick="fermerMenus3();telechargerExcelSD('tableEleves','Liste_Eleves')">⬇️ Télécharger en Excel</button><button type="button" onclick="fermerMenus3();cacherCarteSD('carteElevesListe')">👁️ Cacher cette carte</button></div></div></div>
+<!-- ✅ NOUVEAU : Boutons par Niveau -->
+<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0">
+  <button onclick="afficherElevesParNiveauSD('tous',this)" class="btn-filtre actif">Tous</button>
+  <button onclick="afficherElevesParNiveauSD('Niveau 1',this)" class="btn-filtre">Niveau 1</button>
+  <button onclick="afficherElevesParNiveauSD('Niveau 2',this)" class="btn-filtre">Niveau 2</button>
+  <button onclick="afficherElevesParNiveauSD('Niveau 3',this)" class="btn-filtre">Niveau 3</button>
+  <button onclick="afficherElevesParNiveauSD('Niveau 4',this)" class="btn-filtre">Niveau 4</button>
+</div>
+
+<!-- ✅ NOUVEAU : Titre du groupe affiché -->
+<div id="titreGroupeNiveauSD" style="text-align:center;background:#E8F5E9;border:1px solid #66BB6A;padding:8px;border-radius:10px;font-weight:800;color:#2E7D32;margin-bottom:8px">📚 Tous les niveaux</div>
 <label>🎯 Filtrer par mon École / Groupe - pour ne pas mélanger 2 écoles</label><select id="filtreEcoleElevesSD" onchange="filtrerEleves()"><option value="">Toutes mes écoles / groupes</option></select>
 <input id="rechercheEleve" placeholder="🔍 Tape le nom..." oninput="filtrerEleves()">
 <div class="tableWrap"><table id="tableEleves"><thead><tr><th>Enfant</th><th>Parent / WhatsApp</th><th>Niveau / École</th><th>Prix / Payé / Reste</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="tbodyEleves"></tbody></table></div>
@@ -1042,7 +1053,28 @@ try{
   db.collection("prixParEcole").onSnapshot(function(){ if(SD) chargerPrixEcolesSD(); });
 }catch(e){}
 setInterval(function(){ if(SD && typeof chargerPrixEcolesSD==="function") chargerPrixEcolesSD(); }, 30000);
+
+function afficherElevesParNiveauSD(niveau, btn){
+  // Bouton actif
+  document.querySelectorAll('#carteElevesListe .btn-filtre').forEach(b=>b.classList.remove('actif'));
+  if(btn) btn.classList.add('actif');
+
+  // Titre
+  let titre = document.getElementById('titreGroupeNiveauSD');
+  if(titre) titre.textContent = niveau==='tous' ? '📚 Tous les niveaux' : '📚 ' + niveau;
+
+  // Filtre le tableau tableEleves - la colonne Niveau est la 3ème
+  let table = document.getElementById('tableEleves');
+  if(!table) return;
+  table.querySelectorAll('tbody tr').forEach(function(ligne){
+    let celluleNiveau = ligne.cells[2]; // 0=Enfant, 1=Parent, 2=Niveau/École
+    let texte = celluleNiveau ? celluleNiveau.innerText : "";
+    if(niveau==='tous' || texte.includes(niveau)) ligne.style.display = "";
+    else ligne.style.display = "none";
+  });
+}
 </script>
+
 </body>
 </html>
 
