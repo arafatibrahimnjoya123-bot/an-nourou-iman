@@ -202,7 +202,8 @@ tr:nth-child(even){background:#F9F9F9}
 </div>
 <div id="tabEnseignants" style="display:none">
 <div class="card" id="carteEnsForm">
-<div class="titre-ligne"><h3>👨‍🏫 Ajouter un Enseignant</h3>
+  <input type="hidden" id="ensEditIndex" value="">
+<div class="titre-ligne"><h3 id="titreEnsForm">😎👩‍🏫 Ajouter un Enseignant</h3>
 <div class="menu3"><button type="button" class="btn3" onclick="toggleMenu3('menuEnsForm',event)">⋮</button><div class="menu3-drop" id="menuEnsForm"><button type="button" onclick="fermerMenus3();cacherCarteSD('carteEnsForm')">👁️ Cacher cette carte</button></div></div></div>
 <label>👨‍🏫 Nom complet *</label><input id="ensNom" placeholder="Ex : Oustaz Ibrahim">
 <label>📱 WhatsApp *</label><input id="ensTel" placeholder="697919116">
@@ -220,7 +221,8 @@ tr:nth-child(even){background:#F9F9F9}
 </div>
 <div class="card" id="carteEnsListe">
 <div class="titre-ligne"><h4>📋 Liste des Enseignants</h4>
-<div class="menu3"><button type="button" class="btn3" onclick="toggleMenu3('menuEnsListe',event)">⋮</button><div class="menu3-drop" id="menuEnsListe"><button type="button" onclick="fermerMenus3();telechargerPDF('tableEnseignants','ENSEIGNANTS')">⬇️ Télécharger en PDF</button><button type="button" onclick="fermerMenus3();telechargerExcelSD('tableEnseignants','Enseignants')">⬇️ Télécharger en Excel</button><button type="button" class="danger" onclick="fermerMenus3();if(confirm('Supprimer TOUS les enseignants affichés ?')) supprimerTousEnseignantsSD()">🗑️ Supprimer tous les enseignants</button><button type="button" onclick="fermerMenus3();cacherCarteSD('carteEnsListe')">👁️ Cacher cette carte</button></div></div></div>
+<div class="menu3"><button type="button" class="btn3" onclick="toggleMenu3('menuEnsListe',event)">⋮</button><div class="menu3-drop" id="menuEnsListe"><button type="button" onclick="fermerMenus3();telechargerPDF('tableEnseignants','ENSEIGNANTS')">⬇️ Télécharger en PDF</button><button type="button" onclick="fermerMenus3();telechargerExcelSD('tableEnseignants','Enseignants')">⬇️ Télécharger en Excel</button><button type="button" class="danger" onclick="fermerMenus3();if(confirm('Supprimer TOUS les enseignants affichés ?')) supprimerTousEnseignantsSD()">🗑️ Supprimer tous les enseignants</button><button onclick="modifierEnseignant('${doc.id}')">✏️ Modifier</button>
+</div></div></div>
 <input id="rechercheEnseignantSD" placeholder="🔍 Cherche un enseignant..." oninput="chargerEnseignantsSD()"><div class="tableWrap"><table id="tableEnseignants"><thead><tr><th>Enseignant</th><th>Matières / Niveau</th><th>École</th><th>Salaire</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="tbodyEnseignants"></tbody></table></div></div>
 </div>
 <div id="tabPresence" style="display:none">
@@ -422,7 +424,7 @@ function afficherSD(){
   try{ chargerMatieresDirecteur(); }catch(e){}
   try{ chargerInscriptionsSD(); }catch(e){}
   try{ chargerPaiementsSD(); }catch(e){}
-  try{ chargerEnseignantsSD(); }catch(e){}
+    try{ chargerEnseignantsSD(); }catch(e){}
   try{ chargerElevesPayesParNiveau(); }catch(e){}
   try{ chargerMesDepensesSD(); }catch(e){}
 }
@@ -663,20 +665,68 @@ async function chargerEnseignantsSD(){
     let liste=TOUS_ENSEIGNANTS.filter(e=>{ if(q && !normaliserSD(JSON.stringify(e)).includes(q)) return false; return true; });
     let tbody=document.getElementById('tbodyEnseignants'); if(!tbody) return;
     if(!liste.length){ tbody.innerHTML=`<tr><td colspan="6" style="text-align:center">Aucun enseignant.</td></tr>`; return; }
-    let html=""; liste.forEach(e=>{ let mats=e.matieresListe||e.matieres||e.matiere||""; if(Array.isArray(mats)) mats=mats.join(", "); html+=`<tr><td><b>${e.nom||""}</b><br><small>${e.tel||""}</small></td><td>${mats} / ${e.niveau||e.classe||""}</td><td>${e.ecole||""}</td><td>${Number(e.salaire||0).toLocaleString('fr-FR')}</td><td>${e.statut||"Actif"}</td><td><button class="btnPetit" style="background:#FFEBEE;color:#C62828" onclick="supprimerEnseignantSD('${e.id}')">🗑️</button></td></tr>`; });
+    let html=""; liste.forEach(e=>{ let mats=e.matieresListe||e.matieres||e.matiere||""; if(Array.isArray(mats)) mats=mats.join(", "); html+=`<tr><td><b>${e.nom||""}</b><br><small>${e.tel||""}</small></td><td>${mats} / ${e.niveau||e.classe||""}</td><td>${e.ecole||""}</td><td>${Number(e.salaire||0).toLocaleString('fr-FR')}</td><td>${e.statut||"Actif"}</td>
+    <td><button type="button" class="btnPetit" style="background:#E3F2FD;color:#1565C0" onclick="modifierEnseignant('${e.id}')">✏️</button> <button class="btnPetit" style="background:#FFEBEE;color:#C62828" onclick="supprimerEnseignantSD('${e.id}')">🗑️</button></td></tr>`; });
     tbody.innerHTML=html;
     let selProf=document.getElementById('emploiProf'); if(selProf){ selProf.innerHTML=`<option value="">— Choisis —</option>`; TOUS_ENSEIGNANTS.forEach(e=>{ selProf.innerHTML+=`<option value="${e.nom}">${e.nom}</option>`; }); }
   }catch(e){ console.log(e.message); }
 }
+
 async function ajouterEnseignantSD(){
-  let nom=document.getElementById('ensNom').value.trim(); let tel=nettoyerTel(document.getElementById('ensTel').value); let email=document.getElementById('ensEmail').value.trim(); let niveau=document.getElementById('ensNiveau').value; let ecoleVal=document.getElementById('ensEcole').value; let salaire=Number(document.getElementById('ensSalaire').value||0); let date=document.getElementById('ensDate').value; let note=document.getElementById('ensNote').value;
+  let nom=document.getElementById('ensNom').value.trim(); 
+  let tel=nettoyerTel(document.getElementById('ensTel').value); 
+  let email=document.getElementById('ensEmail').value.trim(); 
+  let niveau=document.getElementById('ensNiveau').value; 
+  let ecoleVal=document.getElementById('ensEcole').value; 
+  let salaire=Number(document.getElementById('ensSalaire').value||0); 
+  let date=document.getElementById('ensDate').value; 
+  let note=document.getElementById('ensNote').value;
   let msg=document.getElementById('msgEnseignantSD');
   let matieresChoisies=[...document.querySelectorAll('.matiereSD:checked')].map(c=>c.value);
   let matieresTexte=matieresChoisies.join(", ");
   if(!nom||!tel){ msg.style.color="red"; msg.textContent="❌ Mets Nom + WhatsApp"; return; }
   if(!matieresChoisies.length){ msg.style.color="red"; msg.textContent="❌ Coche au moins 1 matière"; return; }
   let parts=ecoleVal.split("||"); let ecoleId=parts[0]||""; let ecoleNom=parts[1]||"";
-  try{ await db.collection("enseignants").add({nom, tel, email, matiere:matieresTexte, matieres:matieresTexte, matieresListe:matieresChoisies, niveau, classe:niveau, ecole:ecoleNom, ecoleNom:ecoleNom, ecoleId:ecoleId, salaire, date, note, statut:"Actif", envoyePar:SD.email, createdAt:new Date()}); msg.style.color="green"; msg.textContent="✅ Enseignant ajouté ! Matières : "+matieresTexte; document.getElementById('ensNom').value=""; document.getElementById('ensTel').value=""; document.querySelectorAll('.matiereSD').forEach(c=>c.checked=false); chargerEnseignantsSD(); }catch(e){ msg.style.color="red"; msg.textContent="❌ "+e.message; }
+  let data={nom, tel, email, matiere:matieresTexte, matieres:matieresTexte, matieresListe:matieresChoisies, niveau, classe:niveau, ecole:ecoleNom, ecoleNom:ecoleNom, ecoleId:ecoleId, salaire, date, note, statut:"Actif"};
+
+  let editId = document.getElementById('ensEditIndex').value;
+
+  try{
+    if(editId){
+      // MODE MODIFIER
+      await db.collection("enseignants").doc(editId).update(data);
+      msg.style.color="green"; msg.textContent="✅ Enseignant modifié !";
+    } else {
+      // MODE AJOUTER
+      data.envoyePar=SD.email; data.createdAt=new Date();
+      await db.collection("enseignants").add(data);
+      msg.style.color="green"; msg.textContent="✅ Enseignant ajouté ! Matières : "+matieresTexte;
+    }
+    // Reset formulaire
+    document.getElementById('ensNom').value=""; document.getElementById('ensTel').value=""; document.getElementById('ensEmail').value=""; document.getElementById('ensSalaire').value=""; document.getElementById('ensDate').value=""; document.getElementById('ensNote').value="";
+    document.querySelectorAll('.matiereSD').forEach(c=>c.checked=false);
+    document.getElementById('ensEditIndex').value="";
+    document.getElementById('titreEnsForm').textContent="😎👩‍🏫 Ajouter un Enseignant";
+    chargerEnseignantsSD();
+  }catch(e){ msg.style.color="red"; msg.textContent="❌ "+e.message; }
+}
+
+async function modifierEnseignant(id){
+  let doc = await db.collection("enseignants").doc(id).get();
+  if(!doc.exists) return;
+  let ens = doc.data();
+  document.getElementById('ensNom').value = ens.nom || "";
+  document.getElementById('ensTel').value = ens.tel || "";
+  document.getElementById('ensEmail').value = ens.email || "";
+  document.getElementById('ensNiveau').value = ens.niveau || ens.classe || "";
+  document.getElementById('ensSalaire').value = ens.salaire || "";
+  document.getElementById('ensDate').value = ens.date || "";
+  document.getElementById('ensNote').value = ens.note || "";
+  // Matières
+  document.querySelectorAll('.matiereSD').forEach(c=>{ c.checked = (ens.matieresListe||[]).includes(c.value); });
+  document.getElementById('ensEditIndex').value = id;
+  document.getElementById('titreEnsForm').textContent = "✏️ Modifier un Enseignant";
+  document.getElementById('carteEnsForm').scrollIntoView({behavior:'smooth'});
 }
 async function supprimerEnseignantSD(id){ if(!confirm("Supprimer cet enseignant ?")) return; try{ await db.collection("enseignants").doc(id).delete(); chargerEnseignantsSD(); }catch(e){ alert("❌ "+e.message); } }
 async function supprimerTousEnseignantsSD(){ try{ for(let e of TOUS_ENSEIGNANTS){ await db.collection("enseignants").doc(e.id).delete(); } chargerEnseignantsSD(); }catch(e){ alert("❌ "+e.message); } }
