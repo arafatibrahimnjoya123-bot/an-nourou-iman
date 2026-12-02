@@ -22,10 +22,11 @@ textarea{min-height:70px}
 #contenuAccueil.deverrouille{display:block !important}
 .erreur{color:red;font-weight:800;display:none;margin-top:10px}
 .badge-lock{display:inline-block;background:#FFEBEE;color:#C62828;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;white-space:nowrap;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{border:1px solid #E8F5E9;background:#F1F8E9;color:#1B5E20;padding:10px 14px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;flex:0 0 auto}
+/* ===== CORRIGÉ : ONGLETS EN 2 LIGNES, TOUT VISIBLE ===== */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:4px}
+.tabs button{border:1px solid #E8F5E9;background:#F1F8E9;color:#1B5E20;padding:11px 12px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;flex:1 1 45%;text-align:center}
 .tabs button.active{background:#0F2A14;color:#fff;border-color:#0F2A14}
+.tabs button:last-child{flex:1 1 100%;background:#FF7A00;color:#fff;border-color:#FF7A00}
 .onglet{display:none}
 .onglet.active{display:block}
 .couleur-ligne{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F7FAF5;border:1px solid #E8F5E9;border-radius:12px;padding:10px 12px;margin-top:8px}
@@ -56,15 +57,15 @@ textarea{min-height:70px}
 <div class="carte centre"><h2>✅ Déverrouillé - Bienvenue Directeur</h2><p style="color:#666;font-size:13px;">Cheick Ibrahim Arafat<br><a href="index.html">← Retour à l'accueil</a> • <a href="#" onclick="verrouiller();return false;">🔒 Re-verrouiller</a></p></div>
 <div class="carte" style="padding-bottom:8px">
 <div class="tabs">
-<button onclick="changerOnglet('ongletTexte',this)" class="active">📝 Texte & Photo</button>
+<button onclick="changerOnglet('ongletTexte',this)" class="active">📝 Texte & Photo<br><small style="font-weight:400;font-size:11px">Accueil</small></button>
 <button onclick="changerOnglet('ongletCouleurs',this)">🎨 Couleurs</button>
 <button onclick="changerOnglet('ongletLegendes',this)">🏷️ Légendes</button>
 <button onclick="changerOnglet('ongletDivers',this)">📢 Divers / News</button>
-<button onclick="changerOnglet('ongletDocs',this)">📄 Documents</button>
+<button onclick="changerOnglet('ongletDocs',this)">📄 DOCUMENTS - Cliquez ici</button>
 </div>
 </div>
 <div id="ongletTexte" class="onglet active"><div class="carte">
-<h3>1. Le Grand Titre</h3>
+<h3>1. Le Grand Titre - ACCUEIL</h3>
 <label>Titre principal</label><input id="cfgTitre" placeholder="Ex : An Nourou Iman">
 <label>Sous-titre arabe</label><input id="cfgSousTitreAr" placeholder="Ex : النور الإيمان">
 <label>Texte d'accueil</label><textarea id="cfgTexte" placeholder="Ex : Assalamou Aleykoum..."></textarea>
@@ -112,7 +113,6 @@ textarea{min-height:70px}
 <div id="apercuDiversBox" style="display:none;background:#FFF9C4;border:1px solid #FFE082;border-radius:12px;padding:12px;margin-top:12px"></div>
 <button onclick="effacerDivers()" class="btn btn-rouge">🗑️ Effacer le divers actuel</button>
 </div></div>
-<!-- ===== NOUVEL ONGLET DOCUMENTS ===== -->
 <div id="ongletDocs" class="onglet"><div class="carte">
 <h3>📄 Ajouter un document à télécharger</h3>
 <p style="color:#666;font-size:13px">1. Mets ton PDF sur Google Drive → Partager → Copier le lien<br>2. Colle le lien ici → Enregistrer<br>3. Les élèves le verront dans le menu ☰ → Documents</p>
@@ -169,7 +169,6 @@ async function sauverAccueil(){
   let data = {titre:v('cfgTitre'), sousTitreAr:v('cfgSousTitreAr'), texte:v('cfgTexte'), photo:v('cfgPhoto'), whats:v('cfgWhats'), nom:v('cfgNom'), fonction:v('cfgFonction'), badge:v('cfgBadge'), signature:v('cfgSignature'), btnEcoles:v('cfgBtnEcoles'), btnInscription:v('cfgBtnInscription'), btnGroupes:v('cfgBtnGroupes'), card1Titre:v('cfgCard1Titre'), card1Texte:v('cfgCard1Texte'), card2Titre:v('cfgCard2Titre'), card2Texte:v('cfgCard2Texte'), card3Titre:v('cfgCard3Titre'), card3Texte:v('cfgCard3Texte'), valeurs:v('cfgValeurs'), date:new Date().toISOString()};
   try{ await db.collection("configAccueil").doc("accueil").set(data, {merge:true}); await db.collection("configAccueil").doc("couleurs").set({principale:getC('cPrincipale'), bouton:getC('cBouton'), or:getC('cOr'), fond:getC('cFond'), header:getC('cHeader'), texte:getC('cTexte')}, {merge:true}); let titreD=v('cfgDiversTitre'); let msgD=v('cfgDiversMessage'); if(titreD || msgD){ await db.collection("diversAccueil").doc("dernier").set({titre:titreD, message:msgD, texte:msgD, ecole:v('cfgDiversEcole'), duree:Number(document.getElementById('cfgDiversDuree')?.value||7), type:document.getElementById('cfgDiversType')?.value||"Annonce", actif:true, visible:true, date:new Date().toLocaleDateString('fr-FR'), createdAt:new Date()}, {merge:true}); } document.getElementById('msgAccueil').textContent = "✅ Enregistré !"; alert("✅ Accueil modifié !"); }catch(e){ alert("Erreur : "+e.message); }
 }
-// ===== DOCUMENTS =====
 async function ajouterDocument(){
   let msg=document.getElementById('msgDoc');
   let titre=document.getElementById('docTitre').value.trim();
