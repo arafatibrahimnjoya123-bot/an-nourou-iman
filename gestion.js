@@ -71,7 +71,7 @@ const MATIERES_ISLAMIQUES = [
   {id:"memo",fr:"Mémorisation",ar:"الحفظ",desc:"Mémorisation Coran / Hadith"},
   {id:"lecture",fr:"Lecture",ar:"القراءة",desc:"Lecture arabe / français"},
   {id:"ecriture",fr:"Écriture",ar:"الكتابة",desc:"Écriture arabe / français"},
-  {id:"maths",fr:"Mathématiques",ar:"الرياضيات",desc:"Calcul et mathématiques"},
+  {id:"tajweed",fr:"tajweed",ar:"تجويد",desc:"tajweed"},
   {id:"francais",fr:"Français",ar:"الفرنسية",desc:"Langue française"}
 ];
 function nettoyerTelGestion(t) {
