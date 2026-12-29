@@ -177,7 +177,6 @@ tr:nth-child(even){background:#F9F9F9}
 <div class="card" id="carteElevesListe">
 <div class="titre-ligne"><h3>👶 Mes Élèves <span class="ar">تلاميذي</span></h3>
 <div class="menu3"><button type="button" class="btn3" onclick="toggleMenu3('menuEleves',event)">⋮</button><div class="menu3-drop" id="menuEleves"><button type="button" onclick="fermerMenus3();chargerInscriptionsSD()">🔄 Actualiser</button><button type="button" onclick="fermerMenus3();telechargerPDF('tableEleves','LISTE ELEVES')">⬇️ Télécharger en PDF</button><button type="button" onclick="fermerMenus3();telechargerExcelSD('tableEleves','Liste_Eleves')">⬇️ Télécharger en Excel</button><button type="button" onclick="fermerMenus3();cacherCarteSD('carteElevesListe')">👁️ Cacher cette carte</button></div></div></div>
-<!-- ✅ NOUVEAU : Boutons par Niveau -->
 <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0">
   <button onclick="afficherElevesParNiveauSD('tous',this)" class="btn-filtre actif">Tous</button>
   <button onclick="afficherElevesParNiveauSD('Niveau 1',this)" class="btn-filtre">Niveau 1</button>
@@ -185,8 +184,6 @@ tr:nth-child(even){background:#F9F9F9}
   <button onclick="afficherElevesParNiveauSD('Niveau 3',this)" class="btn-filtre">Niveau 3</button>
   <button onclick="afficherElevesParNiveauSD('Niveau 4',this)" class="btn-filtre">Niveau 4</button>
 </div>
-
-<!-- ✅ NOUVEAU : Titre du groupe affiché -->
 <div id="titreGroupeNiveauSD" style="text-align:center;background:#E8F5E9;border:1px solid #66BB6A;padding:8px;border-radius:10px;font-weight:800;color:#2E7D32;margin-bottom:8px">📚 Tous les niveaux</div>
 <label>🎯 Filtrer par mon École / Groupe - pour ne pas mélanger 2 écoles</label><select id="filtreEcoleElevesSD" onchange="filtrerEleves()"><option value="">Toutes mes écoles / groupes</option></select>
 <input id="rechercheEleve" placeholder="🔍 Tape le nom..." oninput="filtrerEleves()">
@@ -221,7 +218,7 @@ tr:nth-child(even){background:#F9F9F9}
 </div>
 <div class="card" id="carteEnsListe">
 <div class="titre-ligne"><h4>📋 Liste des Enseignants</h4>
-<div class="menu3"><button type="button" class="btn3" onclick="toggleMenu3('menuEnsListe',event)">⋮</button><div class="menu3-drop" id="menuEnsListe"><button type="button" onclick="fermerMenus3();telechargerPDF('tableEnseignants','ENSEIGNANTS')">⬇️ Télécharger en PDF</button><button type="button" onclick="fermerMenus3();telechargerExcelSD('tableEnseignants','Enseignants')">⬇️ Télécharger en Excel</button><button type="button" class="danger" onclick="fermerMenus3();if(confirm('Supprimer TOUS les enseignants affichés ?')) supprimerTousEnseignantsSD()">🗑️ Supprimer tous les enseignants</button><button onclick="modifierEnseignant('${doc.id}')">✏️ Modifier</button>
+<div class="menu3"><button type="button" class="btn3" onclick="toggleMenu3('menuEnsListe',event)">⋮</button><div class="menu3-drop" id="menuEnsListe"><button type="button" onclick="fermerMenus3();telechargerPDF('tableEnseignants','ENSEIGNANTS')">⬇️ Télécharger en PDF</button><button type="button" onclick="fermerMenus3();telechargerExcelSD('tableEnseignants','Enseignants')">⬇️ Télécharger en Excel</button><button type="button" class="danger" onclick="fermerMenus3();if(confirm('Supprimer TOUS les enseignants affichés ?')) supprimerTousEnseignantsSD()">🗑️ Supprimer tous les enseignants</button>
 </div></div></div>
 <input id="rechercheEnseignantSD" placeholder="🔍 Cherche un enseignant..." oninput="chargerEnseignantsSD()"><div class="tableWrap"><table id="tableEnseignants"><thead><tr><th>Enseignant</th><th>Matières / Niveau</th><th>École</th><th>Salaire</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="tbodyEnseignants"></tbody></table></div></div>
 </div>
@@ -242,9 +239,10 @@ tr:nth-child(even){background:#F9F9F9}
 <div class="card" id="carteNotesValidation">
 <div class="titre-ligne"><h3>✅ Valider les Notes - Envoyées par les Enseignants <span class="ar">اعتماد النقاط المرسلة من المعلمين</span></h3>
 <div class="menu3"><button type="button" class="btn3" onclick="toggleMenu3('menuNotesVal',event)">⋮</button><div class="menu3-drop" id="menuNotesVal"><button type="button" onclick="fermerMenus3();chargerNotes()">🔄 Actualiser</button><button type="button" onclick="fermerMenus3();telechargerExcelSD('tableNotes','Toutes_Notes')">⬇️ Télécharger en Excel</button><button type="button" onclick="fermerMenus3();cacherCarteSD('carteNotesValidation')">👁️ Cacher cette carte</button></div></div></div>
-<div style="background:#FFF9C4;padding:10px;border-radius:10px;text-align:center"><small>⚠️ <b>Tu n'entres PLUS de note.</b> Tu contrôles seulement.<br>L'Enseignant envoie → 🟠 En attente → Toi tu valides ✅ ou tu refuses ❌ + motif.<br>Seule la note <b>🟢 Validée</b> compte dans la Moyenne et le Bulletin.<br>Une note validée <b>ne redescend plus</b> en attente.</small></div>
+<div style="background:#FFF9C4;padding:10px;border-radius:10px;text-align:center"><small>⚠️ <b>Tu n'entres PLUS de note.</b> Tu contrôles seulement.<br>L'Enseignant envoie → 🟠 En attente → Toi tu valides ✅ ou tu refuses ❌ + motif.<br>Seule la note <b>🟢 Validée</b> compte dans la Moyenne et le Bulletin.<br>Une note validée <b>ne redescend plus</b> en attente.<br><b>Validation séparée par année : valider T1 2026-2027 ne touche pas T1 2025-2026.</b></small></div>
 <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn btnGris" style="flex:1" onclick="setFiltreNotesSD('en_attente')">🟠 En attente seulement</button><button type="button" class="btn btnGris" style="flex:1" onclick="setFiltreNotesSD('tous')">👁️ Toutes les notes</button><button type="button" class="btn btnVert" style="flex:1" onclick="chargerNotes()">🔄 Actualiser</button></div>
 <label>🔍 Chercher un élève / enseignant</label><input id="rechercheNotesSD" placeholder="Tape le nom de l'élève ou de l'enseignant..." oninput="afficherNotesSD()">
+<label>📅 Filtrer par Année scolaire</label><select id="filtreAnneeNotesSD" onchange="afficherNotesSD()"><option value="">Toutes les années</option></select>
 <label>📅 Filtrer par Trimestre</label><select id="filtreTrimestreNotesSD" onchange="afficherNotesSD()"><option value="">Tous les trimestres</option><option>Trimestre 1</option><option>Trimestre 2</option><option>Trimestre 3</option></select>
 <div id="listeNotesValidationSD"></div>
 <p id="msgValidationNoteSD" style="text-align:center;font-weight:800;color:green"></p>
@@ -252,15 +250,16 @@ tr:nth-child(even){background:#F9F9F9}
 <div class="card" id="carteNotesListe">
 <div class="titre-ligne"><h4>📋 Toutes les notes - Affichage seulement / عرض فقط</h4>
 <div class="menu3"><button type="button" class="btn3" onclick="toggleMenu3('menuNotesListe',event)">⋮</button><div class="menu3-drop" id="menuNotesListe"><button type="button" onclick="fermerMenus3();telechargerPDF('tableNotes','TOUTES NOTES')">⬇️ Télécharger en PDF</button><button type="button" onclick="fermerMenus3();telechargerExcelSD('tableNotes','Toutes_Notes')">⬇️ Télécharger en Excel</button><button type="button" onclick="fermerMenus3();cacherCarteSD('carteNotesListe')">👁️ Cacher cette carte</button></div></div></div>
-<p style="text-align:center;font-size:12px;color:#666">Tu ne peux pas modifier une note. Si elle est fausse, refuse-la, l'enseignant la corrige et la renvoie.</p><div class="tableWrap"><table id="tableNotes"><thead><tr><th>Élève</th><th>Trimestre</th><th>Moyenne validée /20</th><th>Statut</th></tr></thead><tbody id="tbodyNotes"></tbody></table></div></div>
+<p style="text-align:center;font-size:12px;color:#666">Tu ne peux pas modifier une note. Si elle est fausse, refuse-la, l'enseignant la corrige et la renvoie.</p><div class="tableWrap"><table id="tableNotes"><thead><tr><th>Élève</th><th>Année</th><th>Trimestre</th><th>Moyenne validée /20</th><th>Statut</th></tr></thead><tbody id="tbodyNotes"></tbody></table></div></div>
 </div>
 <div id="tabMoyennes" style="display:none">
 <div class="card" id="carteMoyListe">
 <div class="titre-ligne"><h3>📊 Moyennes - NOTES VALIDÉES SEULEMENT <span class="ar">المعدلات - النقاط المعتمدة فقط</span></h3>
 <div class="menu3"><button type="button" class="btn3" onclick="toggleMenu3('menuMoy',event)">⋮</button><div class="menu3-drop" id="menuMoy"><button type="button" onclick="fermerMenus3();telechargerPDF('tableMoyennes','MOYENNES')">⬇️ Télécharger en PDF</button><button type="button" onclick="fermerMenus3();telechargerExcelSD('tableMoyennes','Moyennes')">⬇️ Télécharger en Excel</button><button type="button" onclick="fermerMenus3();cacherCarteSD('carteMoyListe')">👁️ Cacher cette carte</button></div></div></div>
-<div style="background:#FFF9C4;padding:10px;border-radius:10px;text-align:center"><small>Formule : <b>Moyenne = Somme des Totaux VALIDÉS / Nombre de matières fixées</b><br>Matière non composée ou en attente = <b>0</b>, elle compte quand même.</small></div>
+<div style="background:#FFF9C4;padding:10px;border-radius:10px;text-align:center"><small>Formule : <b>Moyenne = Somme des Totaux VALIDÉS / Nombre de matières fixées</b><br>Matière non composée ou en attente = <b>0</b>, elle compte quand même.<br><b>Moyenne séparée par année et par trimestre.</b></small></div>
+<label>📅 Filtrer par Année scolaire</label><select id="filtreAnneeMoy" onchange="chargerNotes()"><option value="">Toutes les années</option></select>
 <label>📅 Filtrer par Trimestre</label><select id="filtreTrimestreMoy" onchange="chargerNotes()"><option value="">Tous les trimestres</option><option>Trimestre 1</option><option>Trimestre 2</option><option>Trimestre 3</option></select>
-<div class="tableWrap"><table id="tableMoyennes"><thead><tr><th>Élève</th><th>École</th><th>Composé / Fixé</th><th>Moyenne /20</th><th>Appréciation</th></tr></thead><tbody id="tbodyMoyennes"></tbody></table></div>
+<div class="tableWrap"><table id="tableMoyennes"><thead><tr><th>Élève</th><th>École</th><th>Année</th><th>Trimestre</th><th>Composé / Fixé</th><th>Moyenne /20</th><th>Appréciation</th></tr></thead><tbody id="tbodyMoyennes"></tbody></table></div>
 </div>
 </div>
 <div id="tabEmploi" style="display:none">
@@ -354,6 +353,31 @@ function nettoyerTel(t){ if(!t) return ""; return String(t).replace(/[\s\-\+]/g,
 function nettoyerEmail(e){ return String(e||"").toLowerCase().trim(); }
 function normaliserSD(t){ return (t||"").toString().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
 function clePrixSD(nom){ return String(nom||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_"); }
+// ===== ANNÉE SCOLAIRE - VALIDATION DES NOTES =====
+function anneeNoteSD(n){
+  if(!n) return "";
+  let a=String(n.annee||n.anneeScolaire||n.annee_scolaire||n.session||n.year||"").trim();
+  let m=a.match(/(\d{4})\s*[-/]\s*(\d{4})/); if(m) return m[1]+"-"+m[2];
+  m=a.match(/(\d{4})/); if(m){ let y=Number(m[1]); return y+"-"+(y+1); }
+  let d="";
+  if(n.createdAt && n.createdAt.seconds) d=new Date(n.createdAt.seconds*1000).toISOString();
+  else d=String(n.date||n.dateEnvoi||n.creeLe||"");
+  m=d.match(/(\d{4})/); if(m){ let y=Number(m[1]); return y+"-"+(y+1); }
+  return "2026-2027";
+}
+function remplirFiltresAnneeSD(){
+  let annees=[];
+  TOUTES_NOTES.forEach(function(n){ let a=anneeNoteSD(n); if(a && annees.indexOf(a)===-1) annees.push(a); });
+  if(annees.indexOf("2026-2027")===-1) annees.push("2026-2027");
+  annees.sort().reverse();
+  ["filtreAnneeNotesSD","filtreAnneeMoy"].forEach(function(id){
+    let s=document.getElementById(id); if(!s) return;
+    let cur=s.value;
+    s.innerHTML='<option value="">Toutes les années</option>'+annees.map(function(a){ return '<option value="'+a+'">'+a+'</option>'; }).join('');
+    s.value=cur||"";
+  });
+}
+// ===== FIN ANNÉE SCOLAIRE =====
 const NOM_MATIERE_SD = {coran:"Coran", hadith:"Hadith", aqida:"Aquida", fiqh:"Fiqh", adhab:"Adhab", arabe:"Langue Arabe", sira:"Sirah", sirah:"Sirah", tawhid:"Tawhid", memo:"Mémorisation"};
 function joliNomMatiere(idOuNom){ if(!idOuNom) return ""; let s=String(idOuNom).trim(); let cle=normaliserSD(s); if(NOM_MATIERE_SD[cle]) return NOM_MATIERE_SD[cle]; return s.charAt(0).toUpperCase()+s.slice(1); }
 function toggleMenu3(id,ev){ if(ev) ev.stopPropagation(); document.querySelectorAll('.menu3-drop').forEach(m=>{ if(m.id!==id) m.classList.remove('show'); }); let el=document.getElementById(id); if(el) el.classList.toggle('show'); }
@@ -427,6 +451,7 @@ function afficherSD(){
     try{ chargerEnseignantsSD(); }catch(e){}
   try{ chargerElevesPayesParNiveau(); }catch(e){}
   try{ chargerMesDepensesSD(); }catch(e){}
+  try{ chargerNotes(); }catch(e){}
 }
 function nomEcoleDocSD(d){ return String(d.ecole||d.ecoleNom||d.groupe||d.groupeNom||"").trim(); }
 function idEcoleDocSD(d){ return String(d.ecoleId||d.groupeId||d.idEcole||d.idGroupe||""); }
@@ -450,7 +475,6 @@ function estAMoi(d){
 }
 function estAMoiEcole(d, ecole){ if(idEcoleDocSD(d) && String(idEcoleDocSD(d))===String(ecole.id)) return true; if(idEcoleDocSD(d)) return false; return normaliserSD(nomEcoleDocSD(d))===normaliserSD(ecole.nom||""); }
 function estAMoiGroupe(d, groupe){ if(idEcoleDocSD(d) && String(idEcoleDocSD(d))===String(groupe.id)) return true; if(idEcoleDocSD(d)) return false; return normaliserSD(nomEcoleDocSD(d))===normaliserSD(groupe.nom||""); }
-// ===== ✅ PRIX CORRIGÉ : respect des prix supprimés dans Gestion =====
 function getPrixSupprimesSD(){ try{ return JSON.parse(localStorage.getItem("prixSupprimesDefinitif")||"[]"); }catch(e){ return []; } }
 function estPrixSupprimeSD(nomEcole, ecoleId){
   let supprimes=getPrixSupprimesSD(); if(!supprimes.length) return false;
@@ -458,7 +482,6 @@ function estPrixSupprimeSD(nomEcole, ecoleId){
   if(nomEcole && noms.indexOf(normaliserSD(nomEcole))!==-1) return true;
   return false;
 }
-
 function getPrixEcoleSD(nomEcole, ecoleId){
   if(estPrixSupprimeSD(nomEcole, ecoleId)){
     if(PRIX_SECOURS_SD>0) return Number(PRIX_SECOURS_SD);
@@ -472,15 +495,12 @@ function getPrixEcoleSD(nomEcole, ecoleId){
   return 0;
 }
 function getPrixPourEleveSD(eleveObj){ if(!eleveObj) return PRIX_SECOURS_SD||0; return getPrixEcoleSD(eleveObj.ecole||eleveObj.ecoleNom||eleveObj.groupe||eleveObj.groupeNom||"", eleveObj.ecoleId||eleveObj.groupeId||""); }
-// ===== ✅ CORRIGÉ : LIT LE PRIX FIXÉ PAR LA GESTION EN PRIORITÉ =====
 async function chargerPrixEcolesSD(){
   PRIX_PAR_ECOLE_SD={};
   function setPrix(id, nom, prix){ if(!prix || prix<=0) return; if(estPrixSupprimeSD(nom, id)) return; if(id){ PRIX_PAR_ECOLE_SD["ecoleId:"+id]=prix; PRIX_PAR_ECOLE_SD["id:"+id]=prix; } if(nom){ PRIX_PAR_ECOLE_SD[normaliserSD(nom)]=prix; PRIX_PAR_ECOLE_SD[clePrixSD(nom)]=prix; } }
-  // --- 0. ANCIEN SYSTÈME (gardé en secours, sera écrasé par Gestion si Gestion a un prix) ---
   try{ let s=await db.collection("configMatieres").get(); s.forEach(d=>{ let v=d.data(); let prix=Number(v.fraisTotal||v.fraisTotalInscription||0); if(prix>0){ if(d.id==="global"){ if(SD){ SD.ecoles.forEach(e=> setPrix(e.id, e.nom, prix)); SD.groupes.forEach(g=> setPrix(g.id, g.nom, prix)); } } else setPrix(d.id, v.ecoleNom||v.nom||"", prix); } }); }catch(e){}
   try{ let d3=await db.collection("configFrais").doc("global").get(); if(d3.exists && d3.data().montant) PRIX_SECOURS_SD=Number(d3.data().montant); if(SD){ for(let e of SD.ecoles){ try{ let dd=await db.collection("configFrais").doc(e.id).get(); if(dd.exists && dd.data().montant) setPrix(e.id, e.nom, Number(dd.data().montant)); }catch(e){} } } }catch(e){}
   try{ let docsALire=["global"]; if(SD){ SD.ecoles.forEach(e=>{ if(e.id) docsALire.push(e.id); }); SD.groupes.forEach(g=>{ if(g.id) docsALire.push(g.id); }); } docsALire.push("TOUTES"); for(let docId of docsALire){ try{ let doc=await db.collection("configPrixEcoles").doc(docId).get(); if(doc.exists && doc.data().prix){ let mapPrix=doc.data().prix||{}; Object.keys(mapPrix).forEach(k=>{ if(k.endsWith("_nom")) return; let prix=Number(mapPrix[k]); if(prix>0){ PRIX_PAR_ECOLE_SD[k]=prix; let nomStocke=mapPrix[k+"_nom"]||""; if(nomStocke) setPrix("", nomStocke, prix); if(SD){ SD.ecoles.forEach(e=>{ if(clePrixSD(e.nom)===k) setPrix(e.id, e.nom, prix); }); SD.groupes.forEach(g=>{ if(clePrixSD(g.nom)===k) setPrix(g.id, g.nom, prix); }); } } }); } }catch(e){} } }catch(e){}
-  // --- 1. ✅ NOUVEAU : PRIX DE LA GESTION - parametres / prixParEcole (PRIORITAIRE, écrase tout) ---
   try{
     let docsGestion=[["parametres","prixParEcole"],["parametres","prix"],["parametres","config"],["config","prixParEcole"],["prixParEcole","prixParEcole"],["prixParEcole","config"]];
     for(let [col, docId] of docsGestion){
@@ -491,7 +511,6 @@ async function chargerPrixEcolesSD(){
         if(data.prixSecours) PRIX_SECOURS_SD=Number(data.prixSecours);
         if(data.prixSecoursGlobal) PRIX_SECOURS_SD=Number(data.prixSecoursGlobal);
         if(data.fraisTotal) PRIX_SECOURS_SD=Number(data.fraisTotal);
-        // Cas A : { "Ecole A": 15000, "Ecole B": 12000 }
         Object.keys(data).forEach(function(k){
           if(["prix","prixParEcole","prixEcoles","ecoles","prixSecours","prixSecoursGlobal","fraisTotal"].indexOf(k)!==-1) return;
           let prix=Number(data[k]);
@@ -500,7 +519,6 @@ async function chargerPrixEcolesSD(){
             if(SD){ SD.ecoles.forEach(function(e){ if(normaliserSD(e.nom)===normaliserSD(k)) setPrix(e.id, e.nom, prix); }); SD.groupes.forEach(function(g){ if(normaliserSD(g.nom)===normaliserSD(k)) setPrix(g.id, g.nom, prix); }); }
           }
         });
-        // Cas B : { prix: { "Ecole A": 15000 } } ou { prixParEcole: {...} }
         Object.keys(data).forEach(function(k){
   let prix=Number(data[k]);
   if(prix>0 && typeof data[k]!=="object") setPrix("", k, prix);
@@ -519,7 +537,6 @@ async function chargerPrixEcolesSD(){
       }catch(e){}
     }
   }catch(e){}
-  // --- 2. ✅ Collection prixParEcole : 1 doc par école { ecole: "Ecole A", prix: 15000 } ---
   try{
     let snap=await db.collection("prixParEcole").get();
     snap.forEach(function(doc){
@@ -533,14 +550,12 @@ async function chargerPrixEcolesSD(){
       if(d.ecoleId && prix>0) setPrix(d.ecoleId, nom, prix);
     });
   }catch(e){}
-  // --- 3. ✅ LocalStorage Gestion (si Gestion a sauvé en local) ---
   try{
     ["prixParEcole","prixEcoles","prix_par_ecole","PRIX_PAR_ECOLE"].forEach(function(k){
       let v=localStorage.getItem(k); if(!v) return;
       try{ let obj=JSON.parse(v); Object.keys(obj).forEach(function(n){ let prix=Number(obj[n]); if(prix>0 && !estPrixSupprimeSD(n,"")) setPrix("", n, prix); }); }catch(e){}
     });
   }catch(e){}
-  // --- 4. ✅ On enlève les prix supprimés définitivement ---
   try{
     let supprimes=getPrixSupprimesSD();
     supprimes.forEach(function(nomSup){
@@ -671,7 +686,6 @@ async function chargerEnseignantsSD(){
     let selProf=document.getElementById('emploiProf'); if(selProf){ selProf.innerHTML=`<option value="">— Choisis —</option>`; TOUS_ENSEIGNANTS.forEach(e=>{ selProf.innerHTML+=`<option value="${e.nom}">${e.nom}</option>`; }); }
   }catch(e){ console.log(e.message); }
 }
-
 async function ajouterEnseignantSD(){
   let nom=document.getElementById('ensNom').value.trim(); 
   let tel=nettoyerTel(document.getElementById('ensTel').value); 
@@ -688,21 +702,16 @@ async function ajouterEnseignantSD(){
   if(!matieresChoisies.length){ msg.style.color="red"; msg.textContent="❌ Coche au moins 1 matière"; return; }
   let parts=ecoleVal.split("||"); let ecoleId=parts[0]||""; let ecoleNom=parts[1]||"";
   let data={nom, tel, email, matiere:matieresTexte, matieres:matieresTexte, matieresListe:matieresChoisies, niveau, classe:niveau, ecole:ecoleNom, ecoleNom:ecoleNom, ecoleId:ecoleId, salaire, date, note, statut:"Actif"};
-
   let editId = document.getElementById('ensEditIndex').value;
-
   try{
     if(editId){
-      // MODE MODIFIER
       await db.collection("enseignants").doc(editId).update(data);
       msg.style.color="green"; msg.textContent="✅ Enseignant modifié !";
     } else {
-      // MODE AJOUTER
       data.envoyePar=SD.email; data.createdAt=new Date();
       await db.collection("enseignants").add(data);
       msg.style.color="green"; msg.textContent="✅ Enseignant ajouté ! Matières : "+matieresTexte;
     }
-    // Reset formulaire
     document.getElementById('ensNom').value=""; document.getElementById('ensTel').value=""; document.getElementById('ensEmail').value=""; document.getElementById('ensSalaire').value=""; document.getElementById('ensDate').value=""; document.getElementById('ensNote').value="";
     document.querySelectorAll('.matiereSD').forEach(c=>c.checked=false);
     document.getElementById('ensEditIndex').value="";
@@ -710,7 +719,6 @@ async function ajouterEnseignantSD(){
     chargerEnseignantsSD();
   }catch(e){ msg.style.color="red"; msg.textContent="❌ "+e.message; }
 }
-
 async function modifierEnseignant(id){
   let doc = await db.collection("enseignants").doc(id).get();
   if(!doc.exists) return;
@@ -722,7 +730,6 @@ async function modifierEnseignant(id){
   document.getElementById('ensSalaire').value = ens.salaire || "";
   document.getElementById('ensDate').value = ens.date || "";
   document.getElementById('ensNote').value = ens.note || "";
-  // Matières
   document.querySelectorAll('.matiereSD').forEach(c=>{ c.checked = (ens.matieresListe||[]).includes(c.value); });
   document.getElementById('ensEditIndex').value = id;
   document.getElementById('titreEnsForm').textContent = "✏️ Modifier un Enseignant";
@@ -809,8 +816,9 @@ async function refuserPresenceEnsSD(idsStr){
 async function chargerNotes(){
   try{
     TOUTES_NOTES=[];
-    try{ let snapB=await db.collection("bulletins").limit(500).get(); snapB.forEach(doc=>{ let d={id:doc.id, source:"bulletins", ...doc.data()}; if(estAMoi(d)) TOUTES_NOTES.push(d); }); }catch(e){}
-    try{ let snapN=await db.collection("notes").limit(500).get(); snapN.forEach(doc=>{ let d={id:doc.id, source:"notes", ...doc.data()}; if(estAMoi(d) && !TOUTES_NOTES.find(x=> x.source==="bulletins" && x.id===doc.id)) TOUTES_NOTES.push(d); }); }catch(e){}
+    try{ let snapB=await db.collection("bulletins").limit(1000).get(); snapB.forEach(doc=>{ let d={id:doc.id, source:"bulletins", ...doc.data()}; if(estAMoi(d)) TOUTES_NOTES.push(d); }); }catch(e){}
+    try{ let snapN=await db.collection("notes").limit(1000).get(); snapN.forEach(doc=>{ let d={id:doc.id, source:"notes", ...doc.data()}; if(estAMoi(d) && !TOUTES_NOTES.find(x=> x.source==="bulletins" && x.id===doc.id)) TOUTES_NOTES.push(d); }); }catch(e){}
+    remplirFiltresAnneeSD();
     afficherNotesSD(); afficherMoyennesSD(); calculerDashboardEcolesSD();
   }catch(e){ console.log(e.message); }
 }
@@ -857,55 +865,66 @@ function detailNoteSD(n){
   return `Note ${totalVraiNoteSD(n)}`;
 }
 function afficherNotesSD(){
+  remplirFiltresAnneeSD();
   let box=document.getElementById('listeNotesValidationSD');
   let tbody=document.getElementById('tbodyNotes');
   let q=normaliserSD(document.getElementById('rechercheNotesSD')?.value||"");
   let filtreTri=document.getElementById('filtreTrimestreNotesSD')?.value||"";
+  let filtreAnnee=document.getElementById('filtreAnneeNotesSD')?.value||"";
   let matieres=MATIERES_DIRECTEUR.map(m=>m.fr||m.nom||m.id);
   let parEleve={};
   TOUTES_NOTES.forEach(n=>{
     let eleve=n.eleve||n.enfant||"";
     if(!eleve) return;
+    let annee=anneeNoteSD(n);
+    if(filtreAnnee && annee!==filtreAnnee) return;
     if(filtreTri && n.trimestre!==filtreTri) return;
     if(q && !normaliserSD(JSON.stringify(n)).includes(q)) return;
-    let cle=eleve+"||"+(n.trimestre||"");
-    if(!parEleve[cle]) parEleve[cle]={eleve:eleve, trimestre:n.trimestre||"", enseignant:n.enseignant||n.enseignantNom||"", notes:{}};
-    let cleMat=normaliserSD(n.matiere||"");
+    let cle=eleve+"||"+(n.trimestre||"")+"||"+annee;
+    if(!parEleve[cle]) parEleve[cle]={eleve:eleve, trimestre:n.trimestre||"", annee:annee, enseignant:n.enseignant||n.enseignantNom||"", notes:{}};
+    let cleMat=normaliserSD(n.matiere||"")+"||"+normaliserSD(n.enseignant||n.enseignantNom||"");
     let ancien=parEleve[cle].notes[cleMat];
     let dateN=n.createdAt?.seconds||n.dateValidation?.seconds||0;
     let dateA=ancien?.createdAt?.seconds||ancien?.dateValidation?.seconds||0;
     if(!ancien || dateN>=dateA) parEleve[cle].notes[cleMat]=n;
     if(n.enseignant||n.enseignantNom) parEleve[cle].enseignant=n.enseignant||n.enseignantNom;
   });
-  let lignes=Object.values(parEleve).sort((a,b)=>a.eleve.localeCompare(b.eleve));
+  let lignes=Object.values(parEleve).sort((a,b)=> String(b.annee).localeCompare(String(a.annee)) || a.eleve.localeCompare(b.eleve));
+  function noteMatiere(g,m){
+    let cle=normaliserSD(m);
+    let trouvees=Object.keys(g.notes).filter(k=> k.split("||")[0]===cle).map(k=>g.notes[k]);
+    if(!trouvees.length) return null;
+    trouvees.sort((a,b)=> (b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    return trouvees[0];
+  }
   if(tbody){
-    if(!lignes.length){ tbody.innerHTML=`<tr><td colspan="4" style="text-align:center">Aucune note validée.</td></tr>`; }
+    if(!lignes.length){ tbody.innerHTML=`<tr><td colspan="5" style="text-align:center">Aucune note.</td></tr>`; }
     else{
       let html="";
       lignes.forEach(g=>{
         let total=0; let nbValide=0;
-        matieres.forEach(m=>{ let n=g.notes[normaliserSD(m)]; if(n && statutNoteSD(n)==="valide"){ total+=totalVraiNoteSD(n); nbValide++; } });
+        matieres.forEach(m=>{ let n=noteMatiere(g,m); if(n && statutNoteSD(n)==="valide"){ total+=totalVraiNoteSD(n); nbValide++; } });
         let moy=nbValide>0 ? (total/nbValide).toFixed(2) : "0.00";
         let label=nbValide>=matieres.length ? "✅ Finale" : `⏳ En cours ${nbValide}/${matieres.length}`;
         let st = nbValide>0 ? `<span class="badge badgeVert">🟢 Validée</span>` : `<span class="badge badgeJaune">🟠 En attente</span>`;
-        html+=`<tr><td><b>${g.eleve}</b></td><td>${g.trimestre}</td><td><b>${moy} / 20</b><br><small>${label} - Mode : ${TYPE_COMPOSITION_SD}</small></td><td>${st}</td></tr>`;
+        html+=`<tr><td><b>${g.eleve}</b></td><td><b>${g.annee}</b></td><td>${g.trimestre}</td><td><b>${moy} / 20</b><br><small>${label} - Mode : ${TYPE_COMPOSITION_SD}</small></td><td>${st}</td></tr>`;
       });
       tbody.innerHTML=html;
     }
   }
   if(!box) return;
-  if(!lignes.length){ box.innerHTML=`<p style="text-align:center">Aucune note.</p>`; return; }
-  let html=`<div style="text-align:center;margin-bottom:8px"><b>Mode du Directeur : ${TYPE_COMPOSITION_SD}</b></div><div class="tableWrap"><table><thead><tr><th style="min-width:130px">Élève</th><th>Trimestre</th><th>Enseignant</th>`;
+  if(!lignes.length){ box.innerHTML=`<p style="text-align:center">Aucune note${filtreAnnee ? " pour "+filtreAnnee : ""}.</p>`; return; }
+  let html=`<div style="text-align:center;margin-bottom:8px"><b>Mode du Directeur : ${TYPE_COMPOSITION_SD}${filtreAnnee ? " - Année : "+filtreAnnee : " - Toutes les années, séparées"}</b></div><div class="tableWrap"><table><thead><tr><th style="min-width:130px">Élève</th><th>Année</th><th>Trimestre</th><th>Enseignant</th>`;
   matieres.forEach(m=>{ html+=`<th style="min-width:80px;text-align:center">${joliNomMatiere(m)}</th>`; });
   html+=`<th>Moyenne /20</th><th>Action</th></tr></thead><tbody>`;
   lignes.forEach(g=>{
     let total=0; let nbValide=0; let nbAtt=0;
-    matieres.forEach(m=>{ let n=g.notes[normaliserSD(m)]; if(n && statutNoteSD(n)==="valide"){ total+=totalVraiNoteSD(n); nbValide++; } if(n && statutNoteSD(n)==="en_attente") nbAtt++; });
+    matieres.forEach(m=>{ let n=noteMatiere(g,m); if(n && statutNoteSD(n)==="valide"){ total+=totalVraiNoteSD(n); nbValide++; } if(n && statutNoteSD(n)==="en_attente") nbAtt++; });
     let moy=nbValide>0 ? (total/nbValide).toFixed(2) : "0.00";
     let label=nbValide>=matieres.length ? "✅ Finale" : `⏳ ${nbValide}/${matieres.length}`;
-    html+=`<tr><td><b>${g.eleve}</b></td><td>${g.trimestre}</td><td><small>${g.enseignant||"—"}</small></td>`;
+    html+=`<tr><td><b>${g.eleve}</b></td><td><b>${g.annee}</b></td><td>${g.trimestre}</td><td><small>${g.enseignant||"—"}</small></td>`;
     matieres.forEach(m=>{
-      let n=g.notes[normaliserSD(m)];
+      let n=noteMatiere(g,m);
       if(!n){ html+=`<td style="text-align:center;background:#F5F5F5;color:#999">-</td>`; return; }
       let st=statutNoteSD(n);
       let val=totalVraiNoteSD(n);
@@ -914,7 +933,7 @@ function afficherNotesSD(){
       else if(st==="refuse"){ html+=`<td style="text-align:center;background:#FFEBEE;color:#C62828;font-weight:800">${val} ❌<br><small>${det}</small><br><button class="btnPetit" style="background:#fff;color:#C62828;border:1px solid #C62828" onclick="validerCelluleSD('${n.id}','${n.source||"bulletins"}')">Re-valider</button></td>`; }
       else{ html+=`<td style="text-align:center;background:#FFF9C4;font-weight:800">${val} 🟠<br><small>${det}</small><br><button class="btnPetit" style="background:#0F3D2E;color:white" onclick="validerCelluleSD('${n.id}','${n.source||"bulletins"}')">✅</button><button class="btnPetit" style="background:#C62828;color:white" onclick="refuserUneNoteSD('${n.id}','${n.source||"bulletins"}')">❌</button></td>`; }
     });
-    html+=`<td style="text-align:center"><b>${moy}</b><br><small>${label}</small></td><td><button class="btnPetit" style="background:#0F3D2E;color:white" onclick="validerToutEleveSD('${g.eleve.replace(/'/g,"\\'")}','${g.trimestre}')">✅ Valider tout</button><br><button class="btnPetit" style="background:#C62828;color:white" onclick="refuserToutEleveSD('${g.eleve.replace(/'/g,"\\'")}','${g.trimestre}')">❌ Refuser tout</button></td></tr>`;
+    html+=`<td style="text-align:center"><b>${moy}</b><br><small>${label}</small></td><td><button class="btnPetit" style="background:#0F3D2E;color:white" onclick="validerToutEleveSD('${g.eleve.replace(/'/g,"\\'")}','${g.trimestre}','${g.annee}')">✅ Valider tout ${g.annee}</button><br><button class="btnPetit" style="background:#C62828;color:white" onclick="refuserToutEleveSD('${g.eleve.replace(/'/g,"\\'")}','${g.trimestre}','${g.annee}')">❌ Refuser tout ${g.annee}</button></td></tr>`;
   });
   html+=`</tbody></table></div>`;
   box.innerHTML=html;
@@ -922,62 +941,81 @@ function afficherNotesSD(){
 async function validerCelluleSD(id, source){
   try{
     let col = source==="notes" ? "notes" : "bulletins";
-    await db.collection(col).doc(id).update({statut:"valide", statutNote:"valide", motifRefus:"", validePar:SD.email||SD.nom||"Sous-Directeur", dateValidation:new Date(), updatedAt:new Date()});
-    document.getElementById('msgValidationNoteSD').textContent="✅ Matière validée.";
+    let doc = TOUTES_NOTES.find(n=> n.id===id);
+    let maj = {statut:"valide", statutNote:"valide", motifRefus:"", validePar:SD.email||SD.nom||"Sous-Directeur", dateValidation:new Date(), updatedAt:new Date()};
+    if(doc) { maj.annee = anneeNoteSD(doc); maj.anneeScolaire = anneeNoteSD(doc); }
+    await db.collection(col).doc(id).update(maj);
+    document.getElementById('msgValidationNoteSD').textContent="✅ Matière validée"+(doc ? " - "+anneeNoteSD(doc) : "")+".";
     await chargerNotes();
   }catch(e){ alert("❌ "+e.message); }
 }
-async function validerUneNoteSD(id, source){
-  try{
-    let col = source==="notes" ? "notes" : "bulletins";
-    await db.collection(col).doc(id).update({statut:"valide", statutNote:"valide", motifRefus:"", validePar:SD.email||SD.nom||"Sous-Directeur", dateValidation:new Date(), updatedAt:new Date()});
-    document.getElementById('msgValidationNoteSD').textContent="✅ Note validée. Elle compte maintenant dans la moyenne. Elle reste validée.";
-    FILTRE_NOTES_SD='tous';
-    await chargerNotes();
-  }catch(e){ alert("❌ "+e.message); }
-}
+async function validerUneNoteSD(id, source){ return validerCelluleSD(id, source); }
 async function refuserUneNoteSD(id, source){
   let motif = prompt("Motif du refus ? Ex : Note trop haute, corrige et renvoie.\nMotif / السبب :");
   if(motif===null) return;
   if(!motif.trim()) motif="À corriger / للتصحيح";
   try{
     let col = source==="notes" ? "notes" : "bulletins";
-    await db.collection(col).doc(id).update({statut:"refuse", statutNote:"refuse", motifRefus:motif, validePar:SD.email||SD.nom||"Sous-Directeur", dateValidation:new Date(), updatedAt:new Date()});
-    document.getElementById('msgValidationNoteSD').textContent="❌ Note refusée. L'enseignant va la corriger.";
+    let doc = TOUTES_NOTES.find(n=> n.id===id);
+    let maj = {statut:"refuse", statutNote:"refuse", motifRefus:motif, validePar:SD.email||SD.nom||"Sous-Directeur", dateValidation:new Date(), updatedAt:new Date()};
+    if(doc) { maj.annee = anneeNoteSD(doc); maj.anneeScolaire = anneeNoteSD(doc); }
+    await db.collection(col).doc(id).update(maj);
+    document.getElementById('msgValidationNoteSD').textContent="❌ Note refusée"+(doc ? " - "+anneeNoteSD(doc) : "")+". L'enseignant va la corriger.";
     FILTRE_NOTES_SD='tous';
     await chargerNotes();
   }catch(e){ alert("❌ "+e.message); }
 }
-async function validerToutEleveSD(eleve, trimestre){
-  if(!confirm("Valider TOUTES les notes en attente de "+eleve+" - "+trimestre+" ?")) return;
+async function validerToutEleveSD(eleve, trimestre, annee){
+  if(!confirm("Valider TOUTES les notes en attente de "+eleve+" - "+trimestre+" - "+annee+" ?\nLes autres années ne seront pas touchées.")) return;
   try{
-    let cibles=TOUTES_NOTES.filter(n=> (n.eleve||n.enfant||"")===eleve && n.trimestre===trimestre && statutNoteSD(n)==="en_attente");
-    for(let n of cibles){ let col = n.source==="notes" ? "notes" : "bulletins"; await db.collection(col).doc(n.id).update({statut:"valide", statutNote:"valide", motifRefus:"", validePar:SD.email||SD.nom||"Sous-Directeur", dateValidation:new Date(), updatedAt:new Date()}); }
-    document.getElementById('msgValidationNoteSD').textContent="✅ Toutes les notes de "+eleve+" validées.";
+    let cibles=TOUTES_NOTES.filter(n=> (n.eleve||n.enfant||"")===eleve && n.trimestre===trimestre && anneeNoteSD(n)===annee && statutNoteSD(n)==="en_attente");
+    for(let n of cibles){ let col = n.source==="notes" ? "notes" : "bulletins"; await db.collection(col).doc(n.id).update({statut:"valide", statutNote:"valide", motifRefus:"", annee:annee, anneeScolaire:annee, validePar:SD.email||SD.nom||"Sous-Directeur", dateValidation:new Date(), updatedAt:new Date()}); }
+    document.getElementById('msgValidationNoteSD').textContent="✅ "+cibles.length+" note(s) de "+eleve+" validée(s) pour "+annee+".";
     FILTRE_NOTES_SD='tous';
     await chargerNotes();
   }catch(e){ alert("❌ "+e.message); }
 }
-async function refuserToutEleveSD(eleve, trimestre){
-  let motif = prompt("Motif du refus pour tout "+eleve+" - "+trimestre+" ?");
+async function refuserToutEleveSD(eleve, trimestre, annee){
+  let motif = prompt("Motif du refus pour tout "+eleve+" - "+trimestre+" - "+annee+" ?");
   if(motif===null) return;
   if(!motif.trim()) motif="À corriger / للتصحيح";
   try{
-    let cibles=TOUTES_NOTES.filter(n=> (n.eleve||n.enfant||"")===eleve && n.trimestre===trimestre && statutNoteSD(n)==="en_attente");
-    for(let n of cibles){ let col = n.source==="notes" ? "notes" : "bulletins"; await db.collection(col).doc(n.id).update({statut:"refuse", statutNote:"refuse", motifRefus:motif, validePar:SD.email||SD.nom||"Sous-Directeur", dateValidation:new Date(), updatedAt:new Date()}); }
-    document.getElementById('msgValidationNoteSD').textContent="❌ Toutes les notes de "+eleve+" refusées.";
+    let cibles=TOUTES_NOTES.filter(n=> (n.eleve||n.enfant||"")===eleve && n.trimestre===trimestre && anneeNoteSD(n)===annee && statutNoteSD(n)==="en_attente");
+    for(let n of cibles){ let col = n.source==="notes" ? "notes" : "bulletins"; await db.collection(col).doc(n.id).update({statut:"refuse", statutNote:"refuse", motifRefus:motif, annee:annee, anneeScolaire:annee, validePar:SD.email||SD.nom||"Sous-Directeur", dateValidation:new Date(), updatedAt:new Date()}); }
+    document.getElementById('msgValidationNoteSD').textContent="❌ "+cibles.length+" note(s) de "+eleve+" refusée(s) pour "+annee+".";
     FILTRE_NOTES_SD='tous';
     await chargerNotes();
   }catch(e){ alert("❌ "+e.message); }
 }
 function afficherMoyennesSD(){
+  remplirFiltresAnneeSD();
   let tbody=document.getElementById('tbodyMoyennes'); if(!tbody) return;
   let filtre=document.getElementById('filtreTrimestreMoy')?.value||"";
+  let filtreAnnee=document.getElementById('filtreAnneeMoy')?.value||"";
   let parEleve={};
-  TOUTES_NOTES.filter(n=> statutNoteSD(n)==="valide").forEach(n=>{ if(filtre && n.trimestre!==filtre) return; let k=n.eleve||n.enfant||""; if(!parEleve[k]) parEleve[k]={eleve:k, ecole:n.ecole||n.ecoleNom||"", total:0, nb:0}; parEleve[k].total+=totalVraiNoteSD(n); parEleve[k].nb++; });
-  if(!Object.keys(parEleve).length){ tbody.innerHTML=`<tr><td colspan="5" style="text-align:center">Aucune moyenne validée. Valide d'abord les notes.</td></tr>`; return; }
+  TOUTES_NOTES.filter(n=> statutNoteSD(n)==="valide").forEach(n=>{
+    let annee=anneeNoteSD(n);
+    if(filtreAnnee && annee!==filtreAnnee) return;
+    if(filtre && n.trimestre!==filtre) return;
+    let eleve=n.eleve||n.enfant||"";
+    let k=eleve+"||"+(n.trimestre||"")+"||"+annee;
+    if(!parEleve[k]) parEleve[k]={eleve:eleve, ecole:n.ecole||n.ecoleNom||"", trimestre:n.trimestre||"", annee:annee, notes:{}};
+    let cleMat=normaliserSD(n.matiere||"");
+    let ancien=parEleve[k].notes[cleMat];
+    if(!ancien || (n.createdAt?.seconds||0)>=(ancien.createdAt?.seconds||0)) parEleve[k].notes[cleMat]=n;
+  });
+  let groupes=Object.values(parEleve);
+  if(!groupes.length){ tbody.innerHTML=`<tr><td colspan="7" style="text-align:center">Aucune moyenne validée${filtreAnnee ? " pour "+filtreAnnee : ""}. Valide d'abord les notes.</td></tr>`; return; }
   let nbFixe=MATIERES_DIRECTEUR.length||1;
-  let html=""; Object.values(parEleve).forEach(g=>{ let moy=(g.total/g.nb).toFixed(2); let app = moy>=16?"🌟 Excellent":moy>=14?"👏 Très bien":moy>=12?"👍 Bien":moy>=10?"✅ Passable":"❌ Insuffisant"; let label=g.nb>=nbFixe?"✅ Finale":`⏳ En cours ${g.nb}/${nbFixe}`; html+=`<tr><td><b>${g.eleve}</b></td><td>${g.ecole}</td><td>${g.nb} / ${nbFixe} - ${label}</td><td><b>${moy} / 20</b></td><td>${app}</td></tr>`; });
+  let html=""; groupes.sort((a,b)=> String(b.annee).localeCompare(String(a.annee)) || a.eleve.localeCompare(b.eleve)).forEach(g=>{
+    let vals=Object.values(g.notes);
+    let total=vals.reduce((s,n)=>s+totalVraiNoteSD(n),0);
+    let nb=vals.length;
+    let moy=nb ? (total/nb).toFixed(2) : "0.00";
+    let app = moy>=16?"🌟 Excellent":moy>=14?"👏 Très bien":moy>=12?"👍 Bien":moy>=10?"✅ Passable":"❌ Insuffisant";
+    let label=nb>=nbFixe?"✅ Finale":`⏳ En cours ${nb}/${nbFixe}`;
+    html+=`<tr><td><b>${g.eleve}</b></td><td>${g.ecole}</td><td><b>${g.annee}</b></td><td>${g.trimestre}</td><td>${nb} / ${nbFixe} - ${label}</td><td><b>${moy} / 20</b></td><td>${app}</td></tr>`;
+  });
   tbody.innerHTML=html;
 }
 async function chargerEmploi(){
@@ -1095,7 +1133,6 @@ window.addEventListener('load', ()=>{
     if(s){ SD=JSON.parse(s); if(!SD||!Array.isArray(SD.ecoles)||!Array.isArray(SD.groupes)||!SD.email){ effacerSessionSD(); return; } if(typeof db==="undefined"||!db){ return; } afficherSD(); }
   }catch(e){ effacerSessionSD(); }
 });
-// ===== ✅ ÉCOUTE EN TEMPS RÉEL : Gestion change un prix -> SD le voit sans recharger =====
 try{
   db.collection("parametres").doc("prixParEcole").onSnapshot(function(){ if(SD) chargerPrixEcolesSD(); });
 }catch(e){}
@@ -1103,21 +1140,15 @@ try{
   db.collection("prixParEcole").onSnapshot(function(){ if(SD) chargerPrixEcolesSD(); });
 }catch(e){}
 setInterval(function(){ if(SD && typeof chargerPrixEcolesSD==="function") chargerPrixEcolesSD(); }, 30000);
-
 function afficherElevesParNiveauSD(niveau, btn){
-  // Bouton actif
   document.querySelectorAll('#carteElevesListe .btn-filtre').forEach(b=>b.classList.remove('actif'));
   if(btn) btn.classList.add('actif');
-
-  // Titre
   let titre = document.getElementById('titreGroupeNiveauSD');
   if(titre) titre.textContent = niveau==='tous' ? '📚 Tous les niveaux' : '📚 ' + niveau;
-
-  // Filtre le tableau tableEleves - la colonne Niveau est la 3ème
   let table = document.getElementById('tableEleves');
   if(!table) return;
   table.querySelectorAll('tbody tr').forEach(function(ligne){
-    let celluleNiveau = ligne.cells[2]; // 0=Enfant, 1=Parent, 2=Niveau/École
+    let celluleNiveau = ligne.cells[2];
     let texte = celluleNiveau ? celluleNiveau.innerText : "";
     if(niveau==='tous' || texte.includes(niveau)) ligne.style.display = "";
     else ligne.style.display = "none";
@@ -1128,4 +1159,4 @@ function afficherElevesParNiveauSD(niveau, btn){
 </body>
 </html>
 
-  
+

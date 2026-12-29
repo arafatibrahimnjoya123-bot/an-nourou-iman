@@ -189,12 +189,10 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #C8E6C9;border-ra
 <div class="carte" id="carteSoldeNetEnseignants"><div class="titre-ligne"><h3>💰 4. Solde Net - Enseignants</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3Ens4',event)">⋮</button><div class="menu3-drop" id="menu3Ens4"><button onclick="calculerSoldeNetEnseignants()">🔄 Calculer</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><button onclick="calculerSoldeNetEnseignants()" class="btn-noir" style="margin-top:10px">🔄 Calculer le solde net</button><div id="soldeNetEnseignants" style="margin-top:10px"></div></div>
 <div class="carte" id="carteEnsCom"><div class="titre-ligne"><h3>5. Communication Enseignants</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3Ens5',event)">⋮</button><div class="menu3-drop" id="menu3Ens5"><button onclick="location.reload()">🔄 Actualiser</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><label>Choisir l'enseignant</label><select id="selectEnseignantCom"></select><label>Ton message</label><input id="msgEnseignantCom" placeholder="Ex : Réunion demain à 8h..."><button onclick="envoyerMessageUnEnseignant()" class="btn-noir" style="margin-top:10px">Envoyer sur WhatsApp</button></div>
 </div>
-
-<!-- ===== PARTIE BULLETIN CORRIGÉE ===== -->
 <div id="tabBulletins" style="display:none">
 <button class="btn-voir-tout no-print" onclick="voirToutOnglet('tabBulletins')">↩ Voir tout l'onglet Bulletins</button>
-<div class="carte" id="carteBul1"><div class="titre-ligne"><h3>Bulletins - Matières FIXES</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3Bul1',event)">⋮</button><div class="menu3-drop" id="menu3Bul1"><div class="menu3-titre">Actions</div><button onclick="chargerBulletinsTous()">🔄 Actualiser</button><button onclick="nettoyerBulletinsCasses()">🧹 Nettoyer les noms cassés</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><p class="centre muted">Matières : <b id="affichageMatieresBulletin"></b> - Composition : <b id="affichageTypeCompositionBulletin"></b></p><p class="centre muted" style="background:#FFF9C4;padding:6px;border-radius:8px">Formule : Moyenne = Somme des notes / <b>Nombre de matières FIXÉES</b> - Matière manquante = 0</p><button onclick="chargerBulletinsTous()" class="btn-noir" style="margin-bottom:8px">🔄 Actualiser - Voir notes enseignants</button><button onclick="nettoyerBulletinsCasses()" class="btn-noir" style="margin-bottom:8px;background:#EF5350">🧹 Nettoyer les noms cassés</button><label>Filtrer par école *</label><select id="filtreEcoleBulletin" onchange="filtrerElevesBulletinParEcole()"><option value="">— Toutes les écoles —</option></select><p id="infoFiltreBulletin" class="centre muted" style="font-size:12px"></p><label>Langue du bulletin *</label><select id="langueBulletin" onchange="if(typeof chargerNotesExistantes==='function') chargerNotesExistantes()"><option value="fr-ar">Français - Arabe</option><option value="en-ar">Anglais - Arabe</option></select><label>Choisir l'élève *</label><select id="bulEleve" onchange="chargerNotesExistantes()"></select><label>Trimestre *</label><select id="bulTrimestre" onchange="chargerNotesExistantes()"><option value="Trimestre 1">Trimestre 1</option><option value="Trimestre 2">Trimestre 2</option><option value="Trimestre 3">Trimestre 3</option></select><label>Année</label><input id="bulAnnee" value="2026-2027"><div id="formNotes" style="margin-top:12px"></div><label>Appréciation générale (optionnel - sinon auto)</label><input id="bulAppreciationGenerale" placeholder="Laisse vide = auto selon la moyenne"><button onclick="enregistrerBulletinComplet()" class="btn-noir" style="margin-top:12px">Enregistrer le bulletin</button><p id="msgBulletin" class="centre" style="color:green;font-weight:700"></p><div class="btn-row no-print"><button onclick="voirBulletinEleveGestion(document.getElementById('bulEleve').value, document.getElementById('bulTrimestre').value)" style="background:#0F3D2E;color:white;padding:10px;border:none;border-radius:8px;cursor:pointer;flex:1">👁️ Voir Bulletin</button><button onclick="deblocquerBulletinEleve()" style="background:#FF9800;color:white;padding:10px;border:none;border-radius:8px;cursor:pointer">🔓 Débloquer / Corriger</button><button onclick="supprimerBulletinEleve()" style="background:#EF5350;color:white;padding:10px;border:none;border-radius:8px;cursor:pointer">🗑️ Supprimer</button><button onclick="telechargerBulletinTrimestrePDF()" class="btn-noir">⬇️ PDF</button><button onclick="envoyerBulletinTrimestreWhatsApp()" class="btn-noir" style="background:#25D366">💬 WhatsApp</button><button onclick="envoyerBulletinTrimestreMail()" class="btn-noir" style="background:#1976D2">✉️ Mail</button></div><div id="zoneBulletinTrimestre" style="margin-top:10px"></div></div>
-<div class="carte" id="carteBul2"><div class="titre-ligne"><h3>Tableau des Notes - Comme Sous-Directeur <span class="ar">/ جدول النقاط</span></h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3Notes',event)">⋮</button><div class="menu3-drop" id="menu3Notes"><div class="menu3-titre">Actions tableau</div><button onclick="chargerBulletinsTous()">🔄 Actualiser</button><button onclick="telechargerToutesNotesPDF()">⬇️ Télécharger tout en PDF</button><button onclick="partagerToutesNotesWhatsApp()">💬 Envoyer tout sur WhatsApp</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><label>🔍 Chercher un élève</label><input id="rechercheEleveBulletin" placeholder="Tape le nom de l'élève..." list="listeElevesBulletin" oninput="afficherNotesGestion()"><datalist id="listeElevesBulletin"></datalist><label>Filtrer la liste - Trimestre</label><select id="filtreTrimestreBulletin" onchange="afficherNotesGestion()"><option value="">— Tous les trimestres —</option><option>Trimestre 1</option><option>Trimestre 2</option><option>Trimestre 3</option></select><div id="listeBulletins"></div><div id="tableauNotesGestion" style="margin-top:10px;overflow-x:auto"></div></div>
+<div class="carte" id="carteBul1"><div class="titre-ligne"><h3>Bulletins - Matières FIXES</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3Bul1',event)">⋮</button><div class="menu3-drop" id="menu3Bul1"><div class="menu3-titre">Actions</div><button onclick="chargerBulletinsTous()">🔄 Actualiser</button><button onclick="nettoyerBulletinsCasses()">🧹 Nettoyer les noms cassés</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><p class="centre muted">Matières : <b id="affichageMatieresBulletin"></b> - Composition : <b id="affichageTypeCompositionBulletin"></b></p><p class="centre muted" style="background:#FFF9C4;padding:6px;border-radius:8px">Formule : Moyenne = Somme des notes de <b>1 seule année</b> / <b>Nombre de matières FIXÉES</b> - Matière manquante = 0</p><button onclick="chargerBulletinsTous()" class="btn-noir" style="margin-bottom:8px">🔄 Actualiser - Voir notes enseignants</button><button onclick="nettoyerBulletinsCasses()" class="btn-noir" style="margin-bottom:8px;background:#EF5350">🧹 Nettoyer les noms cassés</button><label>Filtrer par école *</label><select id="filtreEcoleBulletin" onchange="filtrerElevesBulletinParEcole()"><option value="">— Toutes les écoles —</option></select><p id="infoFiltreBulletin" class="centre muted" style="font-size:12px"></p><label>Langue du bulletin *</label><select id="langueBulletin" onchange="if(typeof chargerNotesExistantes==='function') chargerNotesExistantes()"><option value="fr-ar">Français - Arabe</option><option value="en-ar">Anglais - Arabe</option></select><label>Choisir l'élève *</label><select id="bulEleve" onchange="chargerNotesExistantes()"></select><label>Trimestre *</label><select id="bulTrimestre" onchange="chargerNotesExistantes()"><option value="Trimestre 1">Trimestre 1</option><option value="Trimestre 2">Trimestre 2</option><option value="Trimestre 3">Trimestre 3</option></select><label>Année scolaire *</label><input id="bulAnnee" value="2026-2027" onchange="chargerNotesExistantes()"><div id="formNotes" style="margin-top:12px"></div><label>Appréciation générale (optionnel - sinon auto)</label><input id="bulAppreciationGenerale" placeholder="Laisse vide = auto selon la moyenne"><button onclick="enregistrerBulletinComplet()" class="btn-noir" style="margin-top:12px">Enregistrer le bulletin</button><p id="msgBulletin" class="centre" style="color:green;font-weight:700"></p><div class="btn-row no-print"><button onclick="voirBulletinEleveGestion(document.getElementById('bulEleve').value, document.getElementById('bulTrimestre').value, document.getElementById('bulAnnee').value)" style="background:#0F3D2E;color:white;padding:10px;border:none;border-radius:8px;cursor:pointer;flex:1">👁️ Voir Bulletin</button><button onclick="deblocquerBulletinEleve()" style="background:#FF9800;color:white;padding:10px;border:none;border-radius:8px;cursor:pointer">🔓 Débloquer / Corriger</button><button onclick="supprimerBulletinEleve()" style="background:#EF5350;color:white;padding:10px;border:none;border-radius:8px;cursor:pointer">🗑️ Supprimer</button><button onclick="telechargerBulletinTrimestrePDF()" class="btn-noir">⬇️ PDF</button><button onclick="envoyerBulletinTrimestreWhatsApp()" class="btn-noir" style="background:#25D366">💬 WhatsApp</button><button onclick="envoyerBulletinTrimestreMail()" class="btn-noir" style="background:#1976D2">✉️ Mail</button></div><div id="zoneBulletinTrimestre" style="margin-top:10px"></div></div>
+<div class="carte" id="carteBul2"><div class="titre-ligne"><h3>Tableau des Notes - Comme Sous-Directeur <span class="ar">/ جدول النقاط</span></h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3Notes',event)">⋮</button><div class="menu3-drop" id="menu3Notes"><div class="menu3-titre">Actions tableau</div><button onclick="chargerBulletinsTous()">🔄 Actualiser</button><button onclick="telechargerToutesNotesPDF()">⬇️ Télécharger tout en PDF</button><button onclick="partagerToutesNotesWhatsApp()">💬 Envoyer tout sur WhatsApp</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><label>🔍 Chercher un élève</label><input id="rechercheEleveBulletin" placeholder="Tape le nom de l'élève..." list="listeElevesBulletin" oninput="afficherNotesGestion();afficherBulletins()"><datalist id="listeElevesBulletin"></datalist><label>Filtrer la liste - Année scolaire</label><select id="filtreAnneeBulletin" onchange="afficherNotesGestion();afficherBulletins()"><option value="">— Toutes les années, séparées —</option></select><label>Filtrer la liste - Trimestre</label><select id="filtreTrimestreBulletin" onchange="afficherNotesGestion();afficherBulletins()"><option value="">— Tous les trimestres —</option><option>Trimestre 1</option><option>Trimestre 2</option><option>Trimestre 3</option></select><div id="listeBulletins"></div><div id="tableauNotesGestion" style="margin-top:10px;overflow-x:auto"></div></div>
 </div>
 <div id="tabPresence" style="display:none">
 <button class="btn-voir-tout no-print" onclick="voirToutOnglet('tabPresence')">↩ Voir tout l'onglet Présence</button>
@@ -203,9 +201,9 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #C8E6C9;border-ra
 </div>
 <div id="tabAnnuel" style="display:none">
 <button class="btn-voir-tout no-print" onclick="voirToutOnglet('tabAnnuel')">↩ Voir tout l'onglet Bilan Annuel</button>
-<div class="carte" id="carteAnn1"><div class="titre-ligne"><h3>Bilan Annuel - 2026-2027</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3Ann1',event)">⋮</button><div class="menu3-drop" id="menu3Ann1"><button onclick="calculerBilanAnnuel()">🔄 Calculer</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><p class="centre muted">Matières : <b id="affichageMatieresAnnuel"></b></p><label>🔍 Chercher par école</label><input id="rechercheEcoleAnnuel" placeholder="Tape le nom de l'école..." list="listeEcolesAnnuel" oninput="calculerBilanAnnuel()"><datalist id="listeEcolesAnnuel"></datalist><label>🔍 Chercher par élève</label><input id="rechercheEleveAnnuel" placeholder="Tape le nom de l'élève..." list="listeElevesAnnuel" oninput="calculerBilanAnnuel()"><datalist id="listeElevesAnnuel"></datalist><div id="zoneBilanEcole"></div><div id="bilanPayesActivites" style="margin-top:12px"></div><button onclick="calculerBilanAnnuel()" class="btn-noir" style="margin-top:10px">Voir / Calculer le bilan</button></div>
-<div class="carte" id="carteAnnBulletin"><div class="titre-ligne"><h3>Bulletin Annuel + Rang</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3AnnBul',event)">⋮</button><div class="menu3-drop" id="menu3AnnBul"><button onclick="telechargerBulletinAnnuelPDF()">⬇️ PDF</button><button onclick="partagerBulletinAnnuelWhatsApp()">💬 WhatsApp</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><p class="centre muted">Règle : (T1+T2+T3)/3. Si un trimestre manque, on met 0.</p><p class="centre muted" style="background:#FFF9C4;padding:6px;border-radius:8px">Chaque trimestre = Somme / <b>Nb matières FIXÉES</b> - Puis Annuel = (T1+T2+T3)/3</p><label>1. Filtrer par école *</label><select id="filtreEcoleBulletinAnnuel" onchange="filtrerElevesAnnuelParEcole()"><option value="">— Toutes les écoles —</option></select><p id="msgFiltreAnnuel" class="centre muted" style="font-size:11px">Si la liste est vide, attends 3 sec puis rouvre l'onglet.</p><label>2. Choisir l'élève *</label><select id="bilanAnnuelEleve"><option value="">— Choisis d'abord l'école —</option></select><label>Année</label><input id="bilanAnnuelAnnee" value="2026-2027"><button onclick="calculerBulletinAnnuelEleve()" class="btn-noir" style="margin-top:10px">📋 Voir Bulletin Annuel + Rang</button><p id="msgBulletinAnnuel" class="centre" style="color:green;font-weight:700"></p><div id="bulletinAnnuelEleve" style="margin-top:10px"></div><div class="btn-row no-print" id="btnsBulletinAnnuel" style="display:none"><button onclick="telechargerBulletinAnnuelPDF()" class="btn-noir">⬇️ PDF</button><button onclick="partagerBulletinAnnuelWhatsApp()" class="btn-noir" style="background:#25D366">💬 WhatsApp</button><button onclick="envoyerBulletinAnnuelMail()" class="btn-noir" style="background:#1976D2">✉️ Mail</button><button onclick="cacherBulletinAnnuel()" style="background:#EF5350;color:white;border:none;padding:10px;border-radius:10px;font-weight:800;cursor:pointer;flex:1">🙈 Cacher</button></div></div>
-<div class="carte" id="carteAnnReleve"><div class="titre-ligne"><h3>Relevé par Trimestre</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3AnnRel',event)">⋮</button><div class="menu3-drop" id="menu3AnnRel"><button onclick="telechargerReleveTrimestrePDF()">⬇️ PDF</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><label>1. Filtrer par école *</label><select id="filtreEcoleReleve" onchange="filtrerElevesReleveParEcole()"><option value="">— Toutes les écoles —</option></select><label>2. Choisir l'élève *</label><select id="releveEleve"><option value="">— Choisis d'abord l'école —</option></select><label>Trimestre *</label><select id="releveTrimestre"><option value="Trimestre 1">Trimestre 1</option><option value="Trimestre 2">Trimestre 2</option><option value="Trimestre 3">Trimestre 3</option></select><label>Année</label><input id="releveAnnee" value="2026-2027"><button onclick="calculerReleveTrimestre()" class="btn-noir" style="margin-top:10px">📄 Voir le relevé</button><p id="msgReleve" class="centre" style="color:green;font-weight:700"></p><div id="releveTrimestreEleve" style="margin-top:10px"></div><div class="btn-row no-print" id="btnsReleve" style="display:none"><button onclick="telechargerReleveTrimestrePDF()" class="btn-noir">⬇️ PDF</button><button onclick="partagerReleveTrimestreWhatsApp()" class="btn-noir" style="background:#25D366">💬 WhatsApp</button><button onclick="envoyerReleveTrimestreMail()" class="btn-noir" style="background:#1976D2">✉️ Mail</button><button onclick="cacherReleve()" style="background:#EF5350;color:white;border:none;padding:10px;border-radius:10px;font-weight:800;cursor:pointer;flex:1">🙈 Cacher</button></div></div>
+<div class="carte" id="carteAnn1"><div class="titre-ligne"><h3>Bilan Annuel</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3Ann1',event)">⋮</button><div class="menu3-drop" id="menu3Ann1"><button onclick="calculerBilanAnnuel()">🔄 Calculer</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><p class="centre muted">Matières : <b id="affichageMatieresAnnuel"></b></p><label>Année scolaire</label><input id="filtreAnneeAnnuelTexte" value="2026-2027"><label>🔍 Chercher par école</label><input id="rechercheEcoleAnnuel" placeholder="Tape le nom de l'école..." list="listeEcolesAnnuel" oninput="calculerBilanAnnuel()"><datalist id="listeEcolesAnnuel"></datalist><label>🔍 Chercher par élève</label><input id="rechercheEleveAnnuel" placeholder="Tape le nom de l'élève..." list="listeElevesAnnuel" oninput="calculerBilanAnnuel()"><datalist id="listeElevesAnnuel"></datalist><div id="zoneBilanEcole"></div><div id="bilanPayesActivites" style="margin-top:12px"></div><button onclick="calculerBilanAnnuel()" class="btn-noir" style="margin-top:10px">Voir / Calculer le bilan</button></div>
+<div class="carte" id="carteAnnBulletin"><div class="titre-ligne"><h3>Bulletin Annuel + Rang</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3AnnBul',event)">⋮</button><div class="menu3-drop" id="menu3AnnBul"><button onclick="telechargerBulletinAnnuelPDF()">⬇️ PDF</button><button onclick="partagerBulletinAnnuelWhatsApp()">💬 WhatsApp</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><p class="centre muted">Règle : (T1+T2+T3)/3, même année seulement. Si un trimestre manque, on met 0.</p><label>1. Filtrer par école *</label><select id="filtreEcoleBulletinAnnuel" onchange="filtrerElevesAnnuelParEcole()"><option value="">— Toutes les écoles —</option></select><p id="msgFiltreAnnuel" class="centre muted" style="font-size:11px">Si la liste est vide, attends 3 sec puis rouvre l'onglet.</p><label>2. Choisir l'élève *</label><select id="bilanAnnuelEleve"><option value="">— Choisis d'abord l'école —</option></select><label>Année scolaire</label><input id="bilanAnnuelAnnee" value="2026-2027"><button onclick="calculerBulletinAnnuelEleve()" class="btn-noir" style="margin-top:10px">📋 Voir Bulletin Annuel + Rang</button><p id="msgBulletinAnnuel" class="centre" style="color:green;font-weight:700"></p><div id="bulletinAnnuelEleve" style="margin-top:10px"></div><div class="btn-row no-print" id="btnsBulletinAnnuel" style="display:none"><button onclick="telechargerBulletinAnnuelPDF()" class="btn-noir">⬇️ PDF</button><button onclick="partagerBulletinAnnuelWhatsApp()" class="btn-noir" style="background:#25D366">💬 WhatsApp</button><button onclick="envoyerBulletinAnnuelMail()" class="btn-noir" style="background:#1976D2">✉️ Mail</button><button onclick="cacherBulletinAnnuel()" style="background:#EF5350;color:white;border:none;padding:10px;border-radius:10px;font-weight:800;cursor:pointer;flex:1">🙈 Cacher</button></div></div>
+<div class="carte" id="carteAnnReleve"><div class="titre-ligne"><h3>Relevé par Trimestre</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3AnnRel',event)">⋮</button><div class="menu3-drop" id="menu3AnnRel"><button onclick="telechargerReleveTrimestrePDF()">⬇️ PDF</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><label>1. Filtrer par école *</label><select id="filtreEcoleReleve" onchange="filtrerElevesReleveParEcole()"><option value="">— Toutes les écoles —</option></select><label>2. Choisir l'élève *</label><select id="releveEleve"><option value="">— Choisis d'abord l'école —</option></select><label>Trimestre *</label><select id="releveTrimestre"><option value="Trimestre 1">Trimestre 1</option><option value="Trimestre 2">Trimestre 2</option><option value="Trimestre 3">Trimestre 3</option></select><label>Année scolaire</label><input id="releveAnnee" value="2026-2027"><button onclick="calculerReleveTrimestre()" class="btn-noir" style="margin-top:10px">📄 Voir le relevé</button><p id="msgReleve" class="centre" style="color:green;font-weight:700"></p><div id="releveTrimestreEleve" style="margin-top:10px"></div><div class="btn-row no-print" id="btnsReleve" style="display:none"><button onclick="telechargerReleveTrimestrePDF()" class="btn-noir">⬇️ PDF</button><button onclick="partagerReleveTrimestreWhatsApp()" class="btn-noir" style="background:#25D366">💬 WhatsApp</button><button onclick="envoyerReleveTrimestreMail()" class="btn-noir" style="background:#1976D2">✉️ Mail</button><button onclick="cacherReleve()" style="background:#EF5350;color:white;border:none;padding:10px;border-radius:10px;font-weight:800;cursor:pointer;flex:1">🙈 Cacher</button></div></div>
 <div class="carte" id="carteAnn2"><div class="titre-ligne"><h3>Liste Annuelle - Rang / Décision</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3Ann2',event)">⋮</button><div class="menu3-drop" id="menu3Ann2"><button onclick="location.reload()">🔄 Actualiser</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><div id="listeBulletinsAnnuels"></div></div>
 </div>
 <div id="tabActivites" style="display:none">
@@ -220,7 +218,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #C8E6C9;border-ra
 <button class="btn-voir-tout no-print" onclick="voirToutOnglet('tabParametres')">↩ Voir tout l'onglet Paramètres</button>
 <div class="carte" id="carteParMode" style="border:2px solid #FFE082;background:#FFF9C4"><div class="titre-ligne"><h3>📝 Mode de composition</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3ParMode',event)">⋮</button><div class="menu3-drop" id="menu3ParMode"><button onclick="sauvegarderTypeComposition()">💾 Enregistrer</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><label>Mode *</label><select id="selectTypeComposition"><option value="oral-ecrit">Oral + Écrit (Oral /10 + Écrit /10 = Total /20)</option><option value="oral">Oral seul (Oral /20)</option><option value="ecrit">Écrit seul (Écrit /20)</option><option value="note-unique">Note unique (Note /20)</option></select><button onclick="sauvegarderTypeComposition()" class="btn-noir" style="margin-top:10px">💾 Enregistrer le mode</button><p id="msgTypeComposition" class="centre" style="color:green;font-weight:700"></p><p class="centre muted">Actuel : <b id="affichageTypeCompositionChoisi">Oral + Écrit</b></p></div>
 <div class="carte" id="carteParMatieres"><div class="titre-ligne"><h3>⚙️ Matières + Composition</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3ParMat',event)">⋮</button><div class="menu3-drop" id="menu3ParMat"><button onclick="sauvegarderMatieresActives()">💾 Enregistrer</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><p class="centre muted">Matières : <b id="affichageMatieresParametres"></b> - Composition : <b id="affichageTypeCompositionParam"></b></p><div id="listeChoixMatieres"></div><div class="centre" style="margin-top:10px"><button onclick="toutCocherMatieres()" class="btn-or">✅ Tout cocher</button> <button onclick="toutDecocherMatieres()" class="btn-or">❌ Tout décocher</button></div><button onclick="sauvegarderMatieresActives()" class="btn-noir" style="margin-top:12px">💾 Enregistrer - FIXER les matières</button><p id="msgMatieres" class="centre" style="color:green;font-weight:700"></p></div>
-<div class="carte" id="carteParPrix" style="border:2px solid #66BB6A"><div class="titre-ligne"><h3>💰 Prix par École</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3ParPrix',event)">⋮</button><div class="menu3-drop" id="menu3ParPrix"><button onclick="enregistrerPrixParEcole()">💾 Enregistrer</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><label>1. Choisis l'école *</label><select id="selectNomEcolePrix"><option value="">— Choisis l'école —</option></select><p id="msgListeEcoles" class="centre muted" style="font-size:11px">Chargement...</p><label>2. Ou nouvelle école (optionnel)</label><input id="inputNomEcolePrix" placeholder="Ex : Nouvelle école"><label>3. Prix (FCFA) *</label><input type="number" id="inputPrixEcole" placeholder="Ex : 15000"><button onclick="enregistrerPrixParEcole()" class="btn-noir" style="margin-top:10px">💾 Enregistrer ce prix</button><p id="msgPrixEcole" class="centre" style="color:green;font-weight:700"></p><div style="background:#FFEBEE;border:1px solid #EF9A9A;border-radius:12px;padding:10px;margin-top:14px"><h4 style="margin:0 0 8px 0;color:#C62828;text-align:center;font-size:14px">🗑️ Supprimer un prix fixé</h4><label>Choisis l'école à supprimer *</label><select id="selectEcolePrixASupprimer"><option value="">— Choisis l'école à supprimer —</option></select><button onclick="supprimerPrixDepuisPage()" class="btn-noir" style="margin-top:10px;background:#EF5350">🗑️ Supprimer ce prix</button><p id="msgSupprimerPrix" class="centre" style="color:#C62828;font-weight:700;font-size:12px"></p><p class="centre muted" style="font-size:11px">L'école repassera au prix secours après suppression. Ton bouton ✏️ Modifier n'est pas touché.</p></div><div id="listePrixParEcole" style="margin-top:10px"></div><label style="margin-top:12px">💰 Prix Secours (global)</label><input type="number" id="inputPrixSecours" placeholder="Ex : 10000"><button onclick="enregistrerPrixSecours()" class="btn-noir" style="margin-top:8px;background:#FF9800">💾 Enregistrer le prix secours</button></div>
+<div class="carte" id="carteParPrix" style="border:2px solid #66BB6A"><div class="titre-ligne"><h3>💰 Prix par École</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3ParPrix',event)">⋮</button><div class="menu3-drop" id="menu3ParPrix"><button onclick="enregistrerPrixParEcole()">💾 Enregistrer</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><label>1. Choisis l'école *</label><select id="selectNomEcolePrix"><option value="">— Choisis l'école —</option></select><p id="msgListeEcoles" class="centre muted" style="font-size:11px">Chargement...</p><label>2. Ou nouvelle école (optionnel)</label><input id="inputNomEcolePrix" placeholder="Ex : Nouvelle école"><label>3. Prix (FCFA) *</label><input type="number" id="inputPrixEcole" placeholder="Ex : 15000"><button onclick="enregistrerPrixParEcole()" class="btn-noir" style="margin-top:10px">💾 Enregistrer ce prix</button><p id="msgPrixEcole" class="centre" style="color:green;font-weight:700"></p><div style="background:#FFEBEE;border:1px solid #EF9A9A;border-radius:12px;padding:10px;margin-top:14px"><h4 style="margin:0 0 8px 0;color:#C62828;text-align:center;font-size:14px">🗑️ Supprimer un prix fixé</h4><label>Choisis l'école à supprimer *</label><select id="selectEcolePrixASupprimer"><option value="">— Choisis l'école à supprimer —</option></select><button onclick="supprimerPrixDepuisPage()" class="btn-noir" style="margin-top:10px;background:#EF5350">🗑️ Supprimer ce prix</button><p id="msgSupprimerPrix" class="centre" style="color:#C62828;font-weight:700;font-size:12px"></p></div><div id="listePrixParEcole" style="margin-top:10px"></div><label style="margin-top:12px">💰 Prix Secours (global)</label><input type="number" id="inputPrixSecours" placeholder="Ex : 10000"><button onclick="enregistrerPrixSecours()" class="btn-noir" style="margin-top:8px;background:#FF9800">💾 Enregistrer le prix secours</button></div>
 <div class="carte"><div class="titre-ligne"><h3>💰 Frais Total - Ancien prix</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3ParFrais',event)">⋮</button><div class="menu3-drop" id="menu3ParFrais"><button onclick="definirFraisTotal()">💾 Enregistrer</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><p class="centre muted">Actuel : <b id="affichageFraisTotal">Non défini</b></p><label>Frais total par élève *</label><input type="number" id="inputFraisTotal" placeholder="Ex : 10000"><button onclick="definirFraisTotal()" class="btn-noir" style="margin-top:10px">💾 Enregistrer</button></div>
 <div class="carte" id="carteParDivers"><div class="titre-ligne"><h3>📢 Divers - Annonce</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3ParDiv',event)">⋮</button><div class="menu3-drop" id="menu3ParDiv"><button onclick="publierDivers()">📢 Publier</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><label>Titre</label><input id="diversTitre" placeholder="Ex : Réunion parents"><label>Message</label><input id="diversTexte" placeholder="Ex : Réunion samedi à 8h..."><label>Durée (jours)</label><input type="number" id="diversDuree" value="7"><button onclick="publierDivers()" class="btn-noir" style="margin-top:10px">📢 Publier</button><div id="listeDivers" style="margin-top:10px"></div></div>
 <div class="carte"><div class="titre-ligne"><h3>ℹ️ Infos École</h3><div class="menu3"><button class="btn3" onclick="toggleMenu3('menu3ParInfo',event)">⋮</button><div class="menu3-drop" id="menu3ParInfo"><button onclick="location.reload()">🔄 Actualiser</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></div><p class="centre">École : <b id="monEcoleNom2">...</b></p></div>
@@ -242,7 +240,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #C8E6C9;border-ra
 <script src="firebase.js"></script>
 <script src="gestion.js"></script>
 <script>
-// ===== PARTIE 2 - MENU + BASE - CORRIGÉE =====
+// ===== MENU + BASE =====
 function toggleDrawerGestion(){ var d=document.getElementById("drawerGestion"); var o=document.getElementById("drawerOverlay"); if(d) d.classList.toggle("show"); if(o) o.classList.toggle("show"); }
 function fermerDrawerGestion(){ var d=document.getElementById("drawerGestion"); var o=document.getElementById("drawerOverlay"); if(d) d.classList.remove("show"); if(o) o.classList.remove("show"); }
 function ouvrirOngletDrawer(id,btn){ document.querySelectorAll("#gestionPanel > div[id^='tab']").forEach(function(t){ t.style.display="none"; }); var c=document.getElementById(id); if(c) c.style.display="block"; document.querySelectorAll(".drawer-main").forEach(function(b){ b.classList.remove("actif"); }); if(btn) btn.classList.add("actif"); fermerDrawerGestion(); if(typeof showTabGestion==="function"){ try{ showTabGestion(id,btn); }catch(e){} } }
@@ -251,13 +249,10 @@ function voirToutOnglet(tabId){ document.querySelectorAll("#"+tabId+" .carte").f
 function toggleMenu3(id,ev){ if(ev) ev.stopPropagation(); document.querySelectorAll('.menu3-drop').forEach(function(m){ if(m.id!==id) m.classList.remove('show'); }); var m=document.getElementById(id); if(m) m.classList.toggle('show'); }
 function fermerMenus3(){ document.querySelectorAll('.menu3-drop').forEach(function(m){ m.classList.remove('show'); }); }
 function cacherAfficher(id){ var el=document.getElementById(id); if(el) el.style.display=(el.style.display==="none"?"block":"none"); }
-function filtrerElevesBulletinParEcole(){ if(typeof chargerBulletins==="function") chargerBulletins(); }
 function fermerBulletin(){ var p=document.getElementById('popupBulletin'); if(p) p.classList.remove('show'); }
 function toggleMenuFlottant(){ var m=document.getElementById('menuFlottant'); if(m) m.style.display=(m.style.display==="block"?"none":"block"); }
 document.addEventListener('click', function(e){ if(!e.target.closest || !e.target.closest('.menu3')) fermerMenus3(); });
 window.addEventListener('load', function(){ setTimeout(function(){ if(typeof db === "undefined"){ var m=document.getElementById('msg'); if(m) m.textContent="❌ firebase.js ne charge pas db."; } }, 800); });
-
-// ✅ CORRIGÉ : imprimer seulement si le bulletin existe vraiment
 function imprimerSeulBulletin(){ let zone=document.getElementById('zoneImpression'); if(!zone) return; if(!zone.innerHTML.trim()){ let ann=document.getElementById('bulletinAnnuelEleve'); let rel=document.getElementById('releveTrimestreEleve'); let tri=document.getElementById('zoneBulletinTrimestre'); if(ann && ann.innerHTML.trim()) zone.innerHTML=ann.innerHTML; else if(rel && rel.innerHTML.trim()) zone.innerHTML=rel.innerHTML; else if(tri && tri.innerHTML.trim()) zone.innerHTML=tri.innerHTML; else { alert("Choisis d'abord un bulletin à voir : clique sur 👁️ Voir Bulletin."); return; } zone.style.display="block"; } window.print(); }
 function telechargerBulletinTrimestrePDF(){ imprimerSeulBulletin(); }
 function telechargerBulletinAnnuelPDF(){ imprimerSeulBulletin(); }
@@ -267,308 +262,364 @@ function partagerToutesNotesWhatsApp(){ let t=document.getElementById('tableauNo
 function cacherBulletinBas(){ let zone=document.getElementById('zoneImpression'); if(zone){ zone.innerHTML=""; zone.style.display="none"; } let zt=document.getElementById('zoneBulletinTrimestre'); if(zt) zt.innerHTML=""; }
 function cacherBulletinAnnuel(){ let b=document.getElementById('bulletinAnnuelEleve'); if(b) b.innerHTML=""; let btns=document.getElementById('btnsBulletinAnnuel'); if(btns) btns.style.display="none"; cacherBulletinBas(); }
 function cacherReleve(){ let b=document.getElementById('releveTrimestreEleve'); if(b) b.innerHTML=""; let btns=document.getElementById('btnsReleve'); if(btns) btns.style.display="none"; cacherBulletinBas(); }
-
-// ✅ 1 SEULE VERSION de totalVraiNoteGestion - Oral+Ecrit, pas b.moyenne
 function totalVraiNoteGestion(n){ let mode=String(window.TYPE_COMPOSITION||localStorage.getItem('typeComposition')||"oral-ecrit").toLowerCase(); let oral=Number(n.oral||n.noteOral||0), ecrit=Number(n.ecrit||n.noteEcrit||0); let devoir=Number(n.devoir||n.noteDevoir||0), compo=Number(n.composition||n.noteComposition||n.examen||0); let unique=Number(n.moyenne||n.note||n.total||n.noteUnique||0); if(mode.includes("devoir")){ if(devoir>0||compo>0) return Math.min(20,devoir+compo); if(unique>0) return Math.min(20,unique); } if(mode.includes("composition") && !mode.includes("devoir")){ if(compo>0) return Math.min(20,compo); if(unique>0) return Math.min(20,unique); if(oral>0||ecrit>0) return Math.min(20,oral+ecrit); } if(mode.includes("oral") && mode.includes("seul")){ if(oral>0) return Math.min(20,oral); if(unique>0) return Math.min(20,unique); } if(oral>0||ecrit>0) return Math.min(20,oral+ecrit); return Math.min(20,unique); }
 function detailNoteGestion(n){ let mode=String(window.TYPE_COMPOSITION||localStorage.getItem('typeComposition')||"oral-ecrit").toLowerCase(); let oral=Number(n.oral||0), ecrit=Number(n.ecrit||0), devoir=Number(n.devoir||0), compo=Number(n.composition||0); if(mode.includes("devoir") && (devoir>0||compo>0)) return devoir + " + " + compo; if(mode.includes("composition") && !mode.includes("devoir") && compo>0) return "" + compo; if(oral>0||ecrit>0) return oral + " + " + ecrit; return "" + totalVraiNoteGestion(n); }
 function telechargerPDFActuel(){ window.print(); }
 function telechargerCSV(nomFichier, entetes, lignes){ let csv = entetes.join(";") + "\n"; lignes.forEach(function(l){ csv += l.map(function(v){ let s=String(v==null?"":v).replace(/"/g,'""'); return '"'+s+'"'; }).join(";") + "\n"; }); let blob = new Blob(["\uFEFF"+csv], {type:"text/csv;charset=utf-8;"}); let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=nomFichier+".csv"; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
-function cacherCarteDepuisMenu(btn){ let carte = btn ? btn.closest('.carte') : null; if(!carte){ alert("Carte introuvable"); return; } carte.style.display="none"; if(typeof fermerMenus3==="function") fermerMenus3(); }
-function supprimerCarteDepuisMenu(btn){ let carte = btn ? btn.closest('.carte') : null; if(!carte) return; let titre = carte.querySelector('h2, h3')?.innerText || "cette carte"; if(!confirm("🗑️ Supprimer l'affichage de :\n\n"+titre+"\n\nÇa ne supprime PAS tes données, juste l'affichage. Tu peux la revoir avec 'Voir tout l'onglet'.")) return; carte.style.display="none"; if(typeof fermerMenus3==="function") fermerMenus3(); }
+function cacherCarteDepuisMenu(btn){ let carte = btn ? btn.closest('.carte') : null; if(!carte){ alert("Carte introuvable"); return; } carte.style.display="none"; fermerMenus3(); }
+function supprimerCarteDepuisMenu(btn){ let carte = btn ? btn.closest('.carte') : null; if(!carte) return; let titre = carte.querySelector('h2, h3')?.innerText || "cette carte"; if(!confirm("🗑️ Supprimer l'affichage de :\n\n"+titre+"\n\nÇa ne supprime PAS tes données, juste l'affichage.")) return; carte.style.display="none"; fermerMenus3(); }
 function ajouterBoutonsMenusDynamiques(){ document.querySelectorAll('.menu3-drop').forEach(function(menu){ if(menu.querySelector('[data-auto-menu="1"]')) return; if(menu.innerHTML.indexOf("⬇️ PDF")>-1) return; let sep=document.createElement('div'); sep.className='menu3-titre'; sep.setAttribute('data-auto-menu','1'); sep.textContent='Télécharger'; menu.appendChild(sep); let b1=document.createElement('button'); b1.setAttribute('data-auto-menu','1'); b1.textContent='⬇️ PDF'; b1.onclick=function(){ telechargerPDFActuel(); }; menu.appendChild(b1); let b2=document.createElement('button'); b2.setAttribute('data-auto-menu','1'); b2.textContent='📊 Excel'; b2.onclick=function(){ telechargerExcelSelonOnglet(b2); }; menu.appendChild(b2); let b3=document.createElement('button'); b3.setAttribute('data-auto-menu','1'); b3.textContent='🙈 Cacher'; b3.onclick=function(){ cacherCarteDepuisMenu(b3); }; menu.appendChild(b3); let b4=document.createElement('button'); b4.setAttribute('data-auto-menu','1'); b4.textContent='🗑️ Supprimer'; b4.style.color='#EF5350'; b4.onclick=function(){ supprimerCarteDepuisMenu(b4); }; menu.appendChild(b4); }); }
 setTimeout(ajouterBoutonsMenusDynamiques, 1500);
 setTimeout(ajouterBoutonsMenusDynamiques, 4000);
 </script>
 <script>
-// ===== PARTIE 3 - BULLETIN + ANNUEL + RANG - CORRIGÉE - 1 SEULE VERSION =====
+// ===== BULLETIN + ANNUEL + RANG - PAR ANNÉE, 1 NOTE PAR MATIÈRE =====
 function _normBul(t){ return String(t||"").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," "); }
-function voirBulletinEleveGestion(eleve,tri){ let sel=document.getElementById('bulEleve'); if(sel) sel.value=eleve; let t=document.getElementById('bulTrimestre'); if(t) t.value=tri; if(typeof chargerNotesExistantes==="function"){ try{ chargerNotesExistantes(); }catch(e){} } let tab=document.getElementById('tabBulletins'); if(tab) tab.style.display="block"; let carte=document.getElementById('carteBul1'); if(carte) carte.style.display="block"; setTimeout(function(){ if(typeof voirBulletinDetail==="function"){ voirBulletinDetail(eleve, tri); } else { alert("voirBulletinDetail n'existe pas."); } let zone=document.getElementById('zoneImpression'); if(zone) zone.scrollIntoView({behavior:'smooth'}); }, 300); }
-function telechargerBulletinEleveGestion(eleve,tri){ voirBulletinEleveGestion(eleve,tri); setTimeout(function(){ let zone=document.getElementById('zoneImpression'); if(zone && zone.innerHTML.trim()){ window.print(); } else if(typeof telechargerBulletinTrimestrePDF==="function") telechargerBulletinTrimestrePDF(); else window.print(); }, 800); }
-function envoyerBulletinEleveWhatsAppGestion(eleve,tri){ voirBulletinEleveGestion(eleve,tri); setTimeout(()=>{ if(typeof envoyerBulletinTrimestreWhatsApp==="function") envoyerBulletinTrimestreWhatsApp(); },600); }
-function deblocquerBulletinEleve(){ let eleve=document.getElementById('bulEleve')?.value||""; let tri=document.getElementById('bulTrimestre')?.value||"Trimestre 1"; if(!eleve){ alert("Choisis d'abord l'élève."); return; } if(typeof chargerNotesExistantes==="function"){ try{ chargerNotesExistantes(); }catch(e){} } let msg=document.getElementById('msgBulletin'); if(msg){ msg.style.color="#FF9800"; msg.textContent="🔓 Bulletin débloqué pour "+eleve+" - "+tri+" : corrige les notes puis clique sur Enregistrer le bulletin."; } alert("🔓 Bulletin débloqué pour "+eleve+" - "+tri+"\n\nCorrige les notes puis clique sur Enregistrer le bulletin."); }
-async function supprimerBulletinEleve(){ let eleve=document.getElementById('bulEleve')?.value||""; let tri=document.getElementById('bulTrimestre')?.value||"Trimestre 1"; if(!eleve){ alert("Choisis d'abord l'élève."); return; } if(!confirm("🗑️ SUPPRIMER le bulletin de\n\n"+eleve+"\n"+tri+" ?\n\nCette action est définitive.")) return; try{ let supprime=0; for(let col of ["bulletins","notes"]){ try{ let snap=await db.collection(col).where("eleve","==",eleve).where("trimestre","==",tri).get(); for(let doc of snap.docs){ await db.collection(col).doc(doc.id).delete(); supprime++; } }catch(e){} } if(typeof TOUS_BULLETINS!=="undefined"){ TOUS_BULLETINS=TOUS_BULLETINS.filter(function(b){ return !(b.eleve===eleve && b.trimestre===tri); }); } if(typeof chargerNotesExistantes==="function"){ try{ chargerNotesExistantes(); }catch(e){} } if(typeof afficherBulletins==="function"){ try{ afficherBulletins(); }catch(e){} } if(typeof afficherNotesGestion==="function"){ try{ afficherNotesGestion(); }catch(e){} } let msg=document.getElementById('msgBulletin'); if(msg){ msg.style.color="#EF5350"; msg.textContent="🗑️ Bulletin supprimé : "+eleve+" - "+tri+" ("+supprime+" note(s))"; } alert("🗑️ Bulletin supprimé : "+eleve+" - "+tri); let zone=document.getElementById('zoneImpression'); if(zone){ zone.innerHTML=""; zone.style.display="none"; } }catch(e){ alert("❌ Erreur suppression : "+e.message); } }
+function _cleMatBul(t){ let s=_normBul(t); let map={"sira":"sirah","aqida":"aquida","arabe":"langue arabe","memo":"memorisation","tajwid":"tajweed"}; return map[s]||s; }
+function _anneeDepuisDateBul(d){
+  if(!d) return "";
+  let s=String(d).trim();
+  let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if(m){ let mois=Number(m[2]), y=Number(m[3]); return mois>=9 ? y+"-"+(y+1) : (y-1)+"-"+y; }
+  m=s.match(/^(\d{4})-(\d{1,2})-/);
+  if(m){ let y=Number(m[1]), mois=Number(m[2]); return mois>=9 ? y+"-"+(y+1) : (y-1)+"-"+y; }
+  m=s.match(/(\d{4})/);
+  if(m){ let y=Number(m[1]); return y+"-"+(y+1); }
+  return "";
+}
+function anneeNoteBul(b){
+  if(!b) return "";
+  let a=String(b.annee||b.anneeScolaire||b.annee_scolaire||b.session||b.year||"").trim();
+  let m=a.match(/(\d{4})\s*[-/]\s*(\d{4})/);
+  if(m) return m[1]+"-"+m[2];
+  m=a.match(/(\d{4})/);
+  if(m){ let y=Number(m[1]); return y+"-"+(y+1); }
+  if(b.createdAt && b.createdAt.seconds) return _anneeDepuisDateBul(new Date(b.createdAt.seconds*1000).toISOString());
+  return _anneeDepuisDateBul(b.date||b.dateEnvoi||b.creeLe||b.createdAt||"");
+}
+function anneeBulletinChoisie(annee){
+  if(annee) return String(annee).trim();
+  return (document.getElementById('bulAnnee')?.value||"2026-2027").trim();
+}
+function lignesEleveTriAnnee(eleve, tri, annee){
+  annee=anneeBulletinChoisie(annee);
+  let parMat={};
+  (typeof TOUS_BULLETINS!=="undefined" ? TOUS_BULLETINS : []).forEach(function(b){
+    let nom=b.eleve||b.enfant||b.nom||"";
+    if(_normBul(nom)!==_normBul(eleve) || b.trimestre!==tri) return;
+    if(anneeNoteBul(b)!==annee) return;
+    let st=_normBul(b.statut||b.statutNote||"");
+    if(st.includes("refus") || st.includes("attente")) return;
+    let lignes=[];
+    if(b.matiere && typeof b.matiere==="string") lignes=[b];
+    else {
+      let l=b.notes||b.lignes||b.matieres||[];
+      if(Array.isArray(l)) lignes=l.map(function(x){ return Object.assign({eleve:nom,trimestre:tri,annee:annee,ecole:b.ecole||b.ecoleNom||"",date:b.date||""},x); });
+    }
+    lignes.forEach(function(l){
+      let mat=_cleMatBul(l.matiere||l.nom||l.fr||"");
+      if(!mat || totalVraiNoteGestion(l)<=0) return;
+      let dateL=String(l.date||b.date||"");
+      if(!parMat[mat] || dateL>=String(parMat[mat].date||"")) parMat[mat]=Object.assign({},l,{matiere:l.matiere||l.nom||l.fr,eleve:nom,trimestre:tri,annee:annee,ecole:l.ecole||b.ecole||b.ecoleNom||"",date:dateL});
+    });
+  });
+  return Object.keys(parMat).map(function(k){ return parMat[k]; });
+}
+function remplirFiltreAnneeBulletin(){
+  let s=document.getElementById('filtreAnneeBulletin'); if(!s) return;
+  let annees=[];
+  (typeof TOUS_BULLETINS!=="undefined" ? TOUS_BULLETINS : []).forEach(function(b){ let a=anneeNoteBul(b); if(a && annees.indexOf(a)===-1) annees.push(a); });
+  if(annees.indexOf("2026-2027")===-1) annees.push("2026-2027");
+  annees.sort().reverse();
+  let cur=s.value;
+  s.innerHTML='<option value="">— Toutes les années, séparées —</option>'+annees.map(function(a){ return '<option value="'+a+'">'+a+'</option>'; }).join("");
+  s.value=cur||"";
+}
+setInterval(remplirFiltreAnneeBulletin, 3000);
+function voirBulletinEleveGestion(eleve,tri,annee){ annee=anneeBulletinChoisie(annee); let sel=document.getElementById('bulEleve'); if(sel) sel.value=eleve; let t=document.getElementById('bulTrimestre'); if(t) t.value=tri; let a=document.getElementById('bulAnnee'); if(a) a.value=annee; if(typeof chargerNotesExistantes==="function"){ try{ chargerNotesExistantes(); }catch(e){} } let tab=document.getElementById('tabBulletins'); if(tab) tab.style.display="block"; let carte=document.getElementById('carteBul1'); if(carte) carte.style.display="block"; setTimeout(function(){ voirBulletinDetail(eleve, tri, annee); let zone=document.getElementById('zoneImpression'); if(zone) zone.scrollIntoView({behavior:'smooth'}); }, 300); }
+function telechargerBulletinEleveGestion(eleve,tri,annee){ voirBulletinEleveGestion(eleve,tri,annee); setTimeout(function(){ let zone=document.getElementById('zoneImpression'); if(zone && zone.innerHTML.trim()) window.print(); }, 800); }
+function envoyerBulletinEleveWhatsAppGestion(eleve,tri,annee){ voirBulletinEleveGestion(eleve,tri,annee); setTimeout(()=>{ if(typeof envoyerBulletinTrimestreWhatsApp==="function") envoyerBulletinTrimestreWhatsApp(); },600); }
+function deblocquerBulletinEleve(){ let eleve=document.getElementById('bulEleve')?.value||""; let tri=document.getElementById('bulTrimestre')?.value||"Trimestre 1"; let annee=anneeBulletinChoisie(); if(!eleve){ alert("Choisis d'abord l'élève."); return; } if(typeof chargerNotesExistantes==="function"){ try{ chargerNotesExistantes(); }catch(e){} } let msg=document.getElementById('msgBulletin'); if(msg){ msg.style.color="#FF9800"; msg.textContent="🔓 Bulletin débloqué pour "+eleve+" - "+tri+" - Année "+annee; } alert("🔓 Bulletin débloqué pour "+eleve+" - "+tri+" - Année "+annee); }
+async function supprimerBulletinEleve(){ let eleve=document.getElementById('bulEleve')?.value||""; let tri=document.getElementById('bulTrimestre')?.value||"Trimestre 1"; let annee=anneeBulletinChoisie(); if(!eleve){ alert("Choisis d'abord l'élève."); return; } if(!confirm("🗑️ SUPPRIMER le bulletin de\n\n"+eleve+"\n"+tri+" - Année "+annee+" ?\n\nLes autres années ne seront pas touchées.")) return; await supprimerBulletinSilencieux(eleve, tri, annee); alert("🗑️ Bulletin supprimé : "+eleve+" - "+tri+" - Année "+annee); }
 function appreciationAuto(moy){ moy=Number(moy); if(moy>=18) return "Excellent, continue comme ça. / ممتاز، واصل هكذا"; if(moy>=16) return "Très bien, bravo. / جيد جدا، أحسنت"; if(moy>=14) return "Bien, bon travail. / جيد، عمل جيد"; if(moy>=12) return "Assez bien, peut mieux faire. / حسن، يمكنك أن تفعل أفضل"; if(moy>=10) return "Passable, il faut travailler plus. / مقبول، يجب أن تعمل أكثر"; if(moy>=8) return "Insuffisant, redouble d'efforts. / غير كاف، ضاعف جهودك"; return "Faible, il faut beaucoup travailler. / ضعيف، يجب أن تعمل كثيرا"; }
-function getEcoleDunEleve(nomEleve, objEleve){ if(objEleve){ let c=objEleve.ecole||objEleve.ecoleNom||objEleve.nomEcole||objEleve.groupe||objEleve.school||objEleve.classeEcole||objEleve.ecoleGroupe||""; if(c && String(c).trim()) return String(c).trim(); } try{ if(typeof ecoleDeEleveBulletin==="function"){ let ec=ecoleDeEleveBulletin(nomEleve||""); if(ec && String(ec).trim()) return String(ec).trim(); } }catch(e){} if(typeof TOUS_BULLETINS!=="undefined"){ let b=TOUS_BULLETINS.find(function(x){ return _normBul(x.eleve||"")===_normBul(nomEleve||"") && x.ecole; }); if(b && b.ecole) return String(b.ecole).trim(); } return ""; }
+function getEcoleDunEleve(nomEleve, objEleve){ if(objEleve){ let c=objEleve.ecole||objEleve.ecoleNom||objEleve.nomEcole||objEleve.groupe||objEleve.school||""; if(c && String(c).trim()) return String(c).trim(); } try{ if(typeof ecoleDeEleveBulletin==="function"){ let ec=ecoleDeEleveBulletin(nomEleve||""); if(ec && String(ec).trim()) return String(ec).trim(); } }catch(e){} if(typeof TOUS_BULLETINS!=="undefined"){ let b=TOUS_BULLETINS.find(function(x){ return _normBul(x.eleve||x.enfant||"")===_normBul(nomEleve||"") && (x.ecole||x.ecoleNom); }); if(b) return String(b.ecole||b.ecoleNom).trim(); } return ""; }
 function getToutesLesEcolesAnnuel(){ let set=new Set(); if(typeof TOUS_ELEVES_GESTION!=="undefined"){ TOUS_ELEVES_GESTION.forEach(function(e){ let nom=e.enfant||e.nomEnfant||""; let ec=getEcoleDunEleve(nom,e); if(ec) set.add(ec); }); } if(typeof TOUS_BULLETINS!=="undefined"){ TOUS_BULLETINS.forEach(function(b){ if(b.ecole) set.add(String(b.ecole).trim()); }); } ["filtreEcoleBulletin","filtreEcoleEleves","filtreEcolePresence","selectNomEcolePrix"].forEach(function(id){ let s=document.getElementById(id); if(s){ Array.from(s.options||[]).forEach(function(o){ let v=(o.value||o.text||"").trim(); if(v && v.indexOf("Toutes")<0 && v.indexOf("Choisis")<0) set.add(v); }); } }); return [...set].sort(); }
 function remplirFiltresEcoleAnnuel(){ let ecoles=getToutesLesEcolesAnnuel(); if(!ecoles.length) return false; ["filtreEcoleBulletinAnnuel","filtreEcoleReleve"].forEach(function(id){ let s=document.getElementById(id); if(!s) return; let actuel=s.value; s.innerHTML='<option value="">— Toutes les écoles —</option>'+ecoles.map(function(ec){ return '<option value="'+ec+'">'+ec+'</option>'; }).join(""); if(actuel) s.value=actuel; }); return true; }
-function filtrerElevesAnnuelParEcole(){ remplirFiltresEcoleAnnuel(); let ecole=document.getElementById('filtreEcoleBulletinAnnuel')?.value||""; let sel=document.getElementById('bilanAnnuelEleve'); if(!sel) return; let liste=[]; if(typeof TOUS_ELEVES_GESTION!=="undefined"){ liste=TOUS_ELEVES_GESTION.filter(function(e){ if(!ecole) return true; let nom=e.enfant||e.nomEnfant||""; let ec=getEcoleDunEleve(nom,e); return _normBul(ec)===_normBul(ecole); }); } sel.innerHTML='<option value="">— Choisis l\'élève ('+liste.length+') —</option>'+liste.map(function(e){ let nom=e.enfant||e.nomEnfant||""; return '<option value="'+nom+'">'+nom+' - '+(e.niveau||"")+'</option>'; }).join(""); }
-function filtrerElevesReleveParEcole(){ remplirFiltresEcoleAnnuel(); let ecole=document.getElementById('filtreEcoleReleve')?.value||""; let sel=document.getElementById('releveEleve'); if(!sel) return; let liste=[]; if(typeof TOUS_ELEVES_GESTION!=="undefined"){ liste=TOUS_ELEVES_GESTION.filter(function(e){ if(!ecole) return true; let nom=e.enfant||e.nomEnfant||""; let ec=getEcoleDunEleve(nom,e); return _normBul(ec)===_normBul(ecole); }); } sel.innerHTML='<option value="">— Choisis l\'élève ('+liste.length+') —</option>'+liste.map(function(e){ let nom=e.enfant||e.nomEnfant||""; return '<option value="'+nom+'">'+nom+' - '+(e.niveau||"")+'</option>'; }).join(""); }
+function filtrerElevesAnnuelParEcole(){ remplirFiltresEcoleAnnuel(); let ecole=document.getElementById('filtreEcoleBulletinAnnuel')?.value||""; let sel=document.getElementById('bilanAnnuelEleve'); if(!sel) return; let liste=[]; if(typeof TOUS_ELEVES_GESTION!=="undefined"){ liste=TOUS_ELEVES_GESTION.filter(function(e){ if(!ecole) return true; let nom=e.enfant||e.nomEnfant||""; return _normBul(getEcoleDunEleve(nom,e))===_normBul(ecole); }); } sel.innerHTML='<option value="">— Choisis l\'élève ('+liste.length+') —</option>'+liste.map(function(e){ let nom=e.enfant||e.nomEnfant||""; return '<option value="'+nom+'">'+nom+' - '+(e.niveau||"")+'</option>'; }).join(""); }
+function filtrerElevesReleveParEcole(){ remplirFiltresEcoleAnnuel(); let ecole=document.getElementById('filtreEcoleReleve')?.value||""; let sel=document.getElementById('releveEleve'); if(!sel) return; let liste=[]; if(typeof TOUS_ELEVES_GESTION!=="undefined"){ liste=TOUS_ELEVES_GESTION.filter(function(e){ if(!ecole) return true; let nom=e.enfant||e.nomEnfant||""; return _normBul(getEcoleDunEleve(nom,e))===_normBul(ecole); }); } sel.innerHTML='<option value="">— Choisis l\'élève ('+liste.length+') —</option>'+liste.map(function(e){ let nom=e.enfant||e.nomEnfant||""; return '<option value="'+nom+'">'+nom+' - '+(e.niveau||"")+'</option>'; }).join(""); }
 let _tentativesFiltreAnnuel=0; let _timerFiltreAnnuel=setInterval(function(){ _tentativesFiltreAnnuel++; let ok=remplirFiltresEcoleAnnuel(); if(ok || _tentativesFiltreAnnuel>20) clearInterval(_timerFiltreAnnuel); }, 1000);
-
-// ✅ CORRIGÉ - NB MATIÈRES FIXÉES - 1 SEULE FONCTION, AVEC SECOURS
 function getNbMatieresFixees(){
   try{ if(typeof getMatieresActives==="function"){ let m=getMatieresActives(); if(m && m.length) return m.length; } }catch(e){}
   if(window.MATIERES_ACTIVES && window.MATIERES_ACTIVES.length) return window.MATIERES_ACTIVES.length;
-  if(window.MATIERES && window.MATIERES.length) return window.MATIERES.length;
-  try{ if(typeof TOUS_BULLETINS!=="undefined" && TOUS_BULLETINS.length){ let s=new Set(); TOUS_BULLETINS.forEach(function(b){ if(b.matiere) s.add(_normBul(b.matiere)); }); if(s.size) return s.size; } }catch(e){}
-  return 1;
+  let s=new Set();
+  (typeof TOUS_BULLETINS!=="undefined" ? TOUS_BULLETINS : []).forEach(function(b){ if(b.matiere && typeof b.matiere==="string") s.add(_cleMatBul(b.matiere)); });
+  return s.size || 1;
 }
 function getListeMatieresFixees(){
   try{ if(typeof getMatieresActives==="function"){ let m=getMatieresActives(); if(m && m.length) return m.map(function(x){ return typeof x==="string"?x:(x.fr||x.nom||x.id); }); } }catch(e){}
-  if(window.MATIERES_ACTIVES && window.MATIERES_ACTIVES.length) return window.MATIERES_ACTIVES.map(function(x){ return typeof x==="string"?x:(x.fr||x.nom); });
-  try{ if(typeof TOUS_BULLETINS!=="undefined"){ let s=new Map(); TOUS_BULLETINS.forEach(function(b){ if(b.matiere) s.set(_normBul(b.matiere), b.matiere); }); if(s.size) return [...s.values()]; } }catch(e){}
-  return [];
+  let s=new Map();
+  (typeof TOUS_BULLETINS!=="undefined" ? TOUS_BULLETINS : []).forEach(function(b){ if(b.matiere && typeof b.matiere==="string") s.set(_cleMatBul(b.matiere), b.matiere); });
+  return [...s.values()];
 }
-
-// ✅ CORRIGÉ - RANG TRIMESTRE : utilise oral+ecrit, pas b.moyenne
-function calculerRangBulletin(eleve, tri, moyEleve){
-  let listeEleves=(typeof TOUS_ELEVES_GESTION!=="undefined" ? TOUS_ELEVES_GESTION : []);
-  let eleveCible=(listeEleves.find(function(e){ return _normBul(e.enfant||e.nomEnfant||"")===_normBul(eleve); }) || {});
-  let ecoleCible=_normBul((typeof ecoleDeEleveBulletin==="function" ? ecoleDeEleveBulletin(eleve) : "") || eleveCible.ecole || eleveCible.ecoleNom || eleveCible.groupe || "");
-  let niveauCible=String(eleveCible.niveau||"").trim();
-  let nbFixe=getNbMatieresFixees() || 1;
-  let parEleve={};
-  (typeof TOUS_BULLETINS!=="undefined" ? TOUS_BULLETINS : []).forEach(function(b){
-    if(b.trimestre!==tri) return;
-    let eObj=(listeEleves.find(function(e){ return _normBul(e.enfant||e.nomEnfant||"")===_normBul(b.eleve); }) || {});
-    let ecoleB=_normBul(b.ecole || (typeof ecoleDeEleveBulletin==="function" ? ecoleDeEleveBulletin(b.eleve) : "") || eObj.ecole || eObj.ecoleNom || eObj.groupe || "");
-    let niveauB=String(eObj.niveau||"").trim();
-    if(ecoleCible && ecoleB && ecoleB!==ecoleCible) return;
-    if(niveauCible && niveauB && niveauB!==niveauCible) return;
-    let k=_normBul(b.eleve);
-    if(!parEleve[k]) parEleve[k]={nom:b.eleve,total:0};
-    parEleve[k].total+=totalVraiNoteGestion(b);
-  });
-  let liste=Object.values(parEleve).map(function(g){ return {nom:g.nom,moy:g.total/nbFixe}; }).sort(function(a,b){ return b.moy-a.moy; });
-  let rang=liste.findIndex(function(g){ return _normBul(g.nom)===_normBul(eleve); })+1;
-  return {rang:rang||1,total:liste.length||1};
+function calculerMoyenneTrimestreCorrige(lignes){
+  if(!lignes || !lignes.length) return 0;
+  let parMat={};
+  lignes.forEach(function(l){ let k=_cleMatBul(l.matiere||l.nom||l.fr||""); if(k) parMat[k]=totalVraiNoteGestion(l); });
+  let nbFixe=getNbMatieresFixees() || Object.keys(parMat).length || 1;
+  let total=Object.keys(parMat).reduce(function(s,k){ return s+parMat[k]; },0);
+  return total/nbFixe;
 }
-
-// ✅ NOUVEAU - RANG ANNUEL : utilise moyenne annuelle, pas Trimestre 1
-function calculerRangAnnuelFinal(eleve){
+function _elevesMemeGroupe(eleve){
   let listeEleves=(typeof TOUS_ELEVES_GESTION!=="undefined" ? TOUS_ELEVES_GESTION : []);
   let cible=(listeEleves.find(function(e){ return _normBul(e.enfant||e.nomEnfant||"")===_normBul(eleve); }) || {});
-  let ecoleCible=_normBul((typeof ecoleDeEleveBulletin==="function" ? ecoleDeEleveBulletin(eleve) : "") || cible.ecole || cible.ecoleNom || cible.groupe || "");
+  let ecoleCible=_normBul(getEcoleDunEleve(eleve,cible));
   let niveauCible=String(cible.niveau||"").trim();
-  let parEleve={};
-  ["Trimestre 1","Trimestre 2","Trimestre 3"].forEach(function(tri){
-    let parTri={};
-    (typeof TOUS_BULLETINS!=="undefined" ? TOUS_BULLETINS : []).forEach(function(b){
-      if(b.trimestre!==tri) return;
-      let eObj=(listeEleves.find(function(e){ return _normBul(e.enfant||e.nomEnfant||"")===_normBul(b.eleve); }) || {});
-      let ecoleB=_normBul(b.ecole || (typeof ecoleDeEleveBulletin==="function" ? ecoleDeEleveBulletin(b.eleve) : "") || eObj.ecole || eObj.ecoleNom || eObj.groupe || "");
-      let niveauB=String(eObj.niveau||"").trim();
-      if(ecoleCible && ecoleB && ecoleB!==ecoleCible) return;
-      if(niveauCible && niveauB && niveauB!==niveauCible) return;
-      let k=_normBul(b.eleve);
-      if(!parTri[k]) parTri[k]={nom:b.eleve,lignes:[]};
-      parTri[k].lignes.push(b);
-    });
-    Object.values(parTri).forEach(function(g){
-      let k=_normBul(g.nom);
-      if(!parEleve[k]) parEleve[k]={nom:g.nom,totalAnnuel:0};
-      parEleve[k].totalAnnuel+=calculerMoyenneTrimestreCorrige(g.lignes);
-    });
+  let noms=new Map();
+  listeEleves.forEach(function(e){
+    let nom=e.enfant||e.nomEnfant||"";
+    if(ecoleCible && _normBul(getEcoleDunEleve(nom,e))!==ecoleCible) return;
+    if(niveauCible && String(e.niveau||"").trim()!==niveauCible) return;
+    noms.set(_normBul(nom), nom);
   });
-  let liste=Object.values(parEleve).map(function(g){ return {nom:g.nom,moy:g.totalAnnuel/3}; }).sort(function(a,b){ return b.moy-a.moy; });
+  if(!noms.size) noms.set(_normBul(eleve), eleve);
+  return [...noms.values()];
+}
+function calculerRangBulletin(eleve, tri, moyEleve, annee){
+  annee=anneeBulletinChoisie(annee);
+  let liste=_elevesMemeGroupe(eleve).map(function(nom){
+    return {nom:nom, moy:calculerMoyenneTrimestreCorrige(lignesEleveTriAnnee(nom,tri,annee))};
+  }).filter(function(g){ return g.moy>0 || _normBul(g.nom)===_normBul(eleve); }).sort(function(a,b){ return b.moy-a.moy; });
   let rang=liste.findIndex(function(g){ return _normBul(g.nom)===_normBul(eleve); })+1;
   return {rang:rang||1,total:liste.length||1};
 }
-
-// ✅ CORRIGÉ - MOYENNE = SOMME / NB MATIÈRES FIXÉES
-function calculerMoyenneTrimestreCorrige(lignes){ if(!lignes || !lignes.length) return 0; let nbFixe=getNbMatieresFixees() || lignes.length; let total=0; lignes.forEach(function(l){ total+=totalVraiNoteGestion(l); }); return total/nbFixe; }
-
-// ✅ CORRIGÉ - VOIR BULLETIN TRIMESTRE - utilise normaliser, pas ===
-function voirBulletinDetail(eleve, tri){
-  let lignes=(typeof TOUS_BULLETINS!=="undefined" ? TOUS_BULLETINS : []).filter(function(b){ return _normBul(b.eleve)===_normBul(eleve) && b.trimestre===tri; });
-  if(!lignes.length){ let z=document.getElementById('zoneImpression'); if(z){ z.innerHTML='<p class="centre" style="background:white;padding:16px">Aucune note pour '+eleve+' - '+tri+'. Vérifie que la secrétaire a cliqué sur "Enregistrer le bulletin".</p>'; z.style.display="block"; } return; }
+function calculerRangAnnuelFinal(eleve, annee){
+  annee=anneeBulletinChoisie(annee);
+  let liste=_elevesMemeGroupe(eleve).map(function(nom){
+    let total=0;
+    ["Trimestre 1","Trimestre 2","Trimestre 3"].forEach(function(tri){ total+=calculerMoyenneTrimestreCorrige(lignesEleveTriAnnee(nom,tri,annee)); });
+    return {nom:nom, moy:total/3};
+  }).filter(function(g){ return g.moy>0 || _normBul(g.nom)===_normBul(eleve); }).sort(function(a,b){ return b.moy-a.moy; });
+  let rang=liste.findIndex(function(g){ return _normBul(g.nom)===_normBul(eleve); })+1;
+  return {rang:rang||1,total:liste.length||1};
+}
+function _nomMatiereArabe(nom){
+  let m={"coran":"القرآن الكريم","langue arabe":"اللغة العربية","arabe":"اللغة العربية","hadith":"الحديث","fiqh":"الفقه","aquida":"العقيدة","sirah":"السيرة النبوية","sira":"السيرة النبوية","ecriture":"الكتابة","lecture":"القراءة","memorisation":"الحفظ","tajweed":"التجويد","tajwid":"التجويد","adhab":"الآداب","tawhid":"التوحيد","francais":"الفرنسية","anglais":"الإنجليزية","mathematiques":"الرياضيات","maths":"الرياضيات","sciences":"العلوم","histoire":"التاريخ","geographie":"الجغرافيا"};
+  return m[_normBul(nom)] || "";
+}
+function _nomMatiereBil(nom){ let ar=_nomMatiereArabe(nom); return ar ? nom+" <br><span style='color:#C9A227;font-weight:700;font-size:12px' dir='rtl'>"+ar+"</span>" : nom; }
+function _trimestreArabe(tri){ if(tri==="Trimestre 1") return "الفصل الأول"; if(tri==="Trimestre 2") return "الفصل الثاني"; if(tri==="Trimestre 3") return "الفصل الثالث"; return ""; }
+function voirBulletinDetail(eleve, tri, annee){
+  annee=anneeBulletinChoisie(annee);
+  let lignes=lignesEleveTriAnnee(eleve, tri, annee);
+  if(!lignes.length){ let z=document.getElementById('zoneImpression'); if(z){ z.innerHTML='<p class="centre" style="background:white;padding:16px">Aucune note pour '+eleve+' - '+tri+' - Année '+annee+'.</p>'; z.style.display="block"; } return; }
   let moy=calculerMoyenneTrimestreCorrige(lignes).toFixed(2);
-  let infoRang=calculerRangBulletin(eleve, tri, Number(moy));
-  let ecoleSpecifique=(lignes[0] && lignes[0].ecole) || (typeof ecoleDeEleveBulletin==="function" ? ecoleDeEleveBulletin(eleve) : "") || (typeof monEcoleNom!=="undefined" ? monEcoleNom : "INSTITUT NOUROUL IYMANE");
+  let infoRang=calculerRangBulletin(eleve, tri, Number(moy), annee);
   let eleveObj=(typeof TOUS_ELEVES_GESTION!=="undefined" ? TOUS_ELEVES_GESTION.find(function(e){ return _normBul(e.enfant||e.nomEnfant||"")===_normBul(eleve); }) : null) || {};
-  let parentNom=eleveObj.parent||""; let telParent=eleveObj.tel||""; let niveauEleve=eleveObj.niveau||"";
-  let appManuel=((document.getElementById('bulAppreciationGenerale')?.value||"").trim() || (lignes[0] && lignes[0].appreciation) || "");
+  let ecoleSpecifique=getEcoleDunEleve(eleve,eleveObj) || lignes[0].ecole || "";
+  let appManuel=((document.getElementById('bulAppreciationGenerale')?.value||"").trim() || lignes[0].appreciation || "");
   let app=appManuel ? appManuel : appreciationAuto(moy);
   let medal=infoRang.rang===1 ? "🥇" : infoRang.rang===2 ? "🥈" : infoRang.rang===3 ? "🥉" : "🏅";
   let modeAff=String(window.TYPE_COMPOSITION||localStorage.getItem('typeComposition')||"oral-ecrit").toLowerCase();
-  let col1=modeAff.includes("devoir") ? "Devoir /10" : modeAff.includes("composition") ? "Composition /20" : "Oral /10";
-  let col2=modeAff.includes("devoir") ? "Composition /10" : modeAff.includes("composition") ? "—" : "Écrit /10";
+  let col1=modeAff.includes("devoir") ? "Devoir /10<br><span dir='rtl'>الواجب</span>" : modeAff.includes("composition") ? "Composition /20<br><span dir='rtl'>الاختبار</span>" : "Oral /10<br><span dir='rtl'>الشفوي</span>";
+  let col2=modeAff.includes("devoir") ? "Composition /10<br><span dir='rtl'>الاختبار</span>" : modeAff.includes("composition") ? "—" : "Écrit /10<br><span dir='rtl'>الكتابي</span>";
   let html='<div class="bulletin-page">';
-  html+='<div class="b-head"><h2>☪️ INSTITUT NOUROUL IYMANE</h2><h3>🏫 '+ecoleSpecifique+'</h3><p>Bulletin de Notes - '+tri+' - '+(window.TYPE_COMPOSITION||"Oral + Écrit")+'</p></div>';
-  html+='<div class="b-infos"><div><b>Élève :</b> '+eleve+'<br><small>Parent : '+parentNom+' - '+telParent+'</small><br><small>Niveau : '+niveauEleve+'</small></div><div style="text-align:center"><b>École</b><br>'+ecoleSpecifique+'</div><div style="text-align:center"><b>Moyenne</b><br><b style="font-size:16px">'+moy+' / 20</b><br><b style="font-size:13px;color:#0F3D2E">'+medal+' Rang : '+infoRang.rang+'e / '+infoRang.total+'</b><br><small>'+ecoleSpecifique+' - '+niveauEleve+'</small></div></div>';
-  html+='<table><thead><tr><th>Matière</th><th>'+col1+'</th><th>'+col2+'</th><th>Total /20</th><th>Détail</th></tr></thead><tbody>';
-  lignes.forEach(function(l){ let oral=Number(l.oral||0), ecrit=Number(l.ecrit||0), devoir=Number(l.devoir||0), compo=Number(l.composition||0); let c1=modeAff.includes("devoir") ? devoir : modeAff.includes("composition") ? compo : oral; let c2=modeAff.includes("devoir") ? compo : modeAff.includes("composition") ? "-" : ecrit; let tot=totalVraiNoteGestion(l); let nomMat=(typeof nomMatiereBulletinSelonLangue==="function" ? nomMatiereBulletinSelonLangue(l.matiere) : l.matiere); html+='<tr><td>'+nomMat+'</td><td>'+c1+'</td><td>'+c2+'</td><td><b>'+tot+'</b></td><td style="white-space:nowrap"><small>'+detailNoteGestion(l)+'</small></td></tr>'; });
-  try{ getListeMatieresFixees().forEach(function(m){ if(!lignes.find(function(l){ return _normBul(l.matiere)===_normBul(m); })){ let nm=(typeof nomMatiereBulletinSelonLangue==="function" ? nomMatiereBulletinSelonLangue(m) : m); html+='<tr><td>'+nm+' <small style="color:red">(Absent)</small></td><td>0</td><td>-</td><td><b style="color:red">0</b></td><td style="white-space:nowrap"><small>0 + 0</small></td></tr>'; } }); }catch(e){}
+  html+='<div class="b-head"><h2>☪️ INSTITUT NOUROUL IYMANE</h2><h2 dir="rtl" style="color:#C9A227;margin:4px 0">معهد نور الإيمان</h2>'+(ecoleSpecifique && _normBul(ecoleSpecifique)!=="institut nouroul iymane" ? '<h3>🏫 '+ecoleSpecifique+'</h3>' : '')+'<p><b>Bulletin de Notes - '+tri+' - Année scolaire : '+annee+'</b><br><span dir="rtl">كشف النقاط - '+_trimestreArabe(tri)+' - السنة الدراسية : '+annee+'</span></p><p>'+(window.TYPE_COMPOSITION||"Oral + Écrit")+'</p></div>';
+  html+='<div class="b-infos"><div><b>Élève : '+eleve+'</b><br><small>Parent : '+(eleveObj.parent||"")+' - '+(eleveObj.tel||"")+'</small><br><small>Niveau : '+(eleveObj.niveau||"")+'</small></div><div style="text-align:center"><b>Année scolaire</b><br><b>'+annee+'</b><br><small>'+tri+'</small></div><div style="text-align:center"><b>Moyenne</b><br><b style="font-size:16px">'+moy+' / 20</b><br><b style="font-size:13px;color:#0F3D2E">'+medal+' Rang : '+infoRang.rang+'e / '+infoRang.total+'</b></div></div>';
+  html+='<table><thead><tr><th>Matière<br><span dir="rtl">المادة</span></th><th>'+col1+'</th><th>'+col2+'</th><th>Total /20<br><span dir="rtl">المجموع</span></th><th>Détail</th></tr></thead><tbody>';
+  lignes.forEach(function(l){ let oral=Number(l.oral||0), ecrit=Number(l.ecrit||0), devoir=Number(l.devoir||0), compo=Number(l.composition||0); let c1=modeAff.includes("devoir") ? devoir : modeAff.includes("composition") ? compo : oral; let c2=modeAff.includes("devoir") ? compo : modeAff.includes("composition") ? "-" : ecrit; html+='<tr><td>'+_nomMatiereBil(l.matiere)+'</td><td>'+c1+'</td><td>'+c2+'</td><td><b>'+totalVraiNoteGestion(l)+'</b></td><td style="white-space:nowrap"><small>'+detailNoteGestion(l)+'</small></td></tr>'; });
+  getListeMatieresFixees().forEach(function(m){ if(!lignes.find(function(l){ return _cleMatBul(l.matiere)===_cleMatBul(m); })){ html+='<tr><td>'+_nomMatiereBil(m)+' <small style="color:red">(Absent) - غائب</small></td><td>0</td><td>-</td><td><b style="color:red">0</b></td><td><small>0 + 0</small></td></tr>'; } });
   html+='</tbody></table>';
-  html+='<div class="b-total"><span>MOYENNE GÉNÉRALE - Rang : '+infoRang.rang+'e / '+infoRang.total+' - '+ecoleSpecifique+' - '+niveauEleve+'</span><span>'+moy+' / 20</span></div>';
+  html+='<div class="b-total"><span>MOYENNE GÉNÉRALE - '+tri+' - Année '+annee+' - Rang : '+infoRang.rang+'e / '+infoRang.total+'</span><span>'+moy+' / 20</span></div>';
   html+='<div class="b-app"><b>💬 Appréciation : <span style="font-weight:400">'+app+'</span></b></div>';
-  html+='<div class="b-sign"><div style="border-top:1px solid #333;padding-top:4px"><b>Le Directeur</b><br><br><span style="font-size:11px;color:#666">Signature + Cachet</span></div><div style="border-top:1px solid #333;padding-top:4px"><b>Le Parent</b><br><br><span style="font-size:11px;color:#666">Vu et signé</span></div></div>';
-  html+='<p style="text-align:center;font-size:11px;color:#666;margin:4px 0 0">INSTITUT NOUROUL IYMANE - '+ecoleSpecifique+' - '+new Date().toLocaleDateString('fr-FR')+'</p></div>';
-  let escEleve=String(eleve).replace(/'/g,"\\'");
+  html+='<div class="b-sign"><div style="border-top:1px solid #333;padding-top:4px"><b>Le Directeur</b><br><span dir="rtl">المدير</span><br><br><span style="font-size:11px;color:#666">Signature + Cachet</span></div><div style="border-top:1px solid #333;padding-top:4px"><b>Le Parent</b><br><span dir="rtl">ولي الأمر</span><br><br><span style="font-size:11px;color:#666">Vu et signé</span></div></div>';
+  html+='<p style="text-align:center;font-size:11px;color:#666;margin:4px 0 0">Année scolaire : '+annee+' - '+new Date().toLocaleDateString('fr-FR')+'</p></div>';
   html='<div class="no-print" style="text-align:center;margin-bottom:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button onclick="imprimerSeulBulletin()" class="btn-noir" style="width:auto;padding:10px 16px">⬇️ PDF</button><button onclick="cacherBulletinBas()" style="background:#FF9800;color:white;border:none;padding:10px 16px;border-radius:10px;font-weight:800;cursor:pointer">🙈 Cacher</button></div>'+html;
   let z2=document.getElementById('zoneImpression'); if(z2){ z2.innerHTML=html; z2.style.display="block"; z2.scrollIntoView({behavior:'smooth'}); }
   let zt=document.getElementById('zoneBulletinTrimestre'); if(zt) zt.innerHTML=html;
 }
-
-// ✅ CORRIGÉ - BULLETIN ANNUEL = (T1+T2+T3)/3 - Trimestre manquant = 0
 function calculerBulletinAnnuelEleve(){
   let nom=document.getElementById('bilanAnnuelEleve')?.value||"";
+  let annee=(document.getElementById('bilanAnnuelAnnee')?.value||"2026-2027").trim();
   let box=document.getElementById('bulletinAnnuelEleve');
   if(!box) return;
   if(!nom){ box.innerHTML='<p class="centre muted">Choisis l\'élève.</p>'; return; }
   let tris=["Trimestre 1","Trimestre 2","Trimestre 3"];
   let total=0, details=[];
   tris.forEach(function(t){
-    let lignes=(typeof TOUS_BULLETINS!=="undefined" ? TOUS_BULLETINS : []).filter(function(b){ return _normBul(b.eleve)===_normBul(nom) && b.trimestre===t; });
+    let lignes=lignesEleveTriAnnee(nom,t,annee);
     let moy=lignes.length ? calculerMoyenneTrimestreCorrige(lignes) : 0;
     total+=moy; details.push({tri:t, moy:moy, nb:lignes.length});
   });
   let moyAnn=(total/3).toFixed(2);
-  let infoRangAnn=calculerRangAnnuelFinal(nom);
+  let infoRangAnn=calculerRangAnnuelFinal(nom, annee);
   let eleveObj=(typeof TOUS_ELEVES_GESTION!=="undefined" ? TOUS_ELEVES_GESTION.find(function(e){ return _normBul(e.enfant||e.nomEnfant||"")===_normBul(nom); }) : null) || {};
-  let ecoleSpecifique=(typeof ecoleDeEleveBulletin==="function" ? ecoleDeEleveBulletin(nom) : "") || (typeof monEcoleNom!=="undefined" ? monEcoleNom : "");
-  let html='<div class="bulletin-page"><div class="b-head"><h2>☪️ INSTITUT NOUROUL IYMANE</h2><h3>Bulletin Annuel - '+ecoleSpecifique+'</h3><p>Matières fixées : '+getNbMatieresFixees()+' - Règle : (T1+T2+T3)/3 - Trimestre manquant = 0</p></div>';
-  html+='<div class="b-infos"><div><b>Élève :</b> '+nom+'<br><small>Parent : '+(eleveObj.parent||"")+'</small><br><small>Niveau : '+(eleveObj.niveau||"")+'</small></div><div><b>École</b><br>'+ecoleSpecifique+'</div></div>';
-  html+='<table><thead><tr><th>Trimestre</th><th>Moyenne /20</th><th>Notes trouvées</th></tr></thead><tbody>';
-  details.forEach(function(d){ html+='<tr><td><b>'+d.tri+'</b></td><td><b>'+d.moy.toFixed(2)+' / 20</b></td><td>'+d.nb+' matière(s)</td></tr>'; });
-  html+='</tbody></table><div class="b-total"><span>Moyenne Annuelle - Rang : '+infoRangAnn.rang+'e / '+infoRangAnn.total+'</span><span>'+moyAnn+' / 20 - '+(moyAnn>=10?"✅ ADMIS":"❌ NON ADMIS")+'</span></div>';
+  let ecoleSpecifique=getEcoleDunEleve(nom,eleveObj);
+  let html='<div class="bulletin-page"><div class="b-head"><h2>☪️ INSTITUT NOUROUL IYMANE</h2><h2 dir="rtl" style="color:#C9A227;margin:4px 0">معهد نور الإيمان</h2>'+(ecoleSpecifique && _normBul(ecoleSpecifique)!=="institut nouroul iymane" ? '<h3>🏫 '+ecoleSpecifique+'</h3>' : '')+'<p><b>Bulletin Annuel - Année scolaire : '+annee+'</b><br><span dir="rtl">كشف النقاط السنوي - السنة الدراسية : '+annee+'</span></p><p>Matières fixées : '+getNbMatieresFixees()+' - Règle : (T1+T2+T3)/3, même année</p></div>';
+  html+='<div class="b-infos"><div><b>Élève :</b> '+nom+'<br><small>Parent : '+(eleveObj.parent||"")+'</small><br><small>Niveau : '+(eleveObj.niveau||"")+'</small></div><div style="text-align:center"><b>Année scolaire</b><br><b>'+annee+'</b></div></div>';
+  html+='<table><thead><tr><th>Trimestre</th><th>Année</th><th>Moyenne /20</th><th>Notes trouvées</th></tr></thead><tbody>';
+  details.forEach(function(d){ html+='<tr><td><b>'+d.tri+'</b></td><td>'+annee+'</td><td><b>'+d.moy.toFixed(2)+' / 20</b></td><td>'+d.nb+' matière(s)</td></tr>'; });
+  html+='</tbody></table><div class="b-total"><span>Moyenne Annuelle - Année '+annee+' - Rang : '+infoRangAnn.rang+'e / '+infoRangAnn.total+'</span><span>'+moyAnn+' / 20 - '+(moyAnn>=10?"✅ ADMIS":"❌ NON ADMIS")+'</span></div>';
   html+='<div class="b-app"><b>💬 Appréciation : <span style="font-weight:400">'+appreciationAuto(moyAnn)+'</span></b></div>';
   html+='<div class="b-sign"><div style="border-top:1px solid #333;padding-top:4px"><b>Le Directeur</b><br><br><span style="font-size:11px;color:#666">Signature + Cachet</span></div><div style="border-top:1px solid #333;padding-top:4px"><b>Le Parent</b><br><br><span style="font-size:11px;color:#666">Vu et signé</span></div></div></div>';
   let htmlAvecBtns='<div class="no-print" style="text-align:center;margin-bottom:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button onclick="imprimerSeulBulletin()" class="btn-noir" style="width:auto;padding:10px 16px">⬇️ PDF</button><button onclick="cacherBulletinAnnuel()" style="background:#FF9800;color:white;border:none;padding:10px 16px;border-radius:10px;font-weight:800;cursor:pointer">🙈 Cacher</button></div>'+html;
   box.innerHTML=htmlAvecBtns;
   let z=document.getElementById('zoneImpression'); if(z){ z.innerHTML=htmlAvecBtns; z.style.display="block"; }
   let btns=document.getElementById('btnsBulletinAnnuel'); if(btns) btns.style.display="block";
-  let msg=document.getElementById('msgBulletinAnnuel'); if(msg) msg.textContent="✅ Bulletin annuel : "+nom+" - Moyenne "+moyAnn+" / 20 - Rang "+infoRangAnn.rang+"e / "+infoRangAnn.total;
+  let msg=document.getElementById('msgBulletinAnnuel'); if(msg) msg.textContent="✅ Bulletin annuel : "+nom+" - Année "+annee+" - Moyenne "+moyAnn+" / 20 - Rang "+infoRangAnn.rang+"e / "+infoRangAnn.total;
 }
-
-// ✅ CORRIGÉ - RELEVÉ TRIMESTRE - ENTIER, PAS COUPÉ
 function calculerReleveTrimestre(){
   let nom=document.getElementById('releveEleve')?.value||"";
   let tri=document.getElementById('releveTrimestre')?.value||"Trimestre 1";
+  let annee=(document.getElementById('releveAnnee')?.value||"2026-2027").trim();
   let box=document.getElementById('releveTrimestreEleve');
   if(!box) return;
   if(!nom){ box.innerHTML='<p class="centre muted">Choisis l\'élève.</p>'; return; }
-  let lignes=(typeof TOUS_BULLETINS!=="undefined" ? TOUS_BULLETINS : []).filter(function(b){ return _normBul(b.eleve)===_normBul(nom) && b.trimestre===tri; });
-  if(!lignes.length){ box.innerHTML='<p class="centre muted">Aucune note pour '+nom+' - '+tri+'</p>'; return; }
+  let lignes=lignesEleveTriAnnee(nom,tri,annee);
+  if(!lignes.length){ box.innerHTML='<p class="centre muted">Aucune note pour '+nom+' - '+tri+' - Année '+annee+'</p>'; return; }
   let moy=calculerMoyenneTrimestreCorrige(lignes).toFixed(2);
-  let ecoleSpecifique=(typeof ecoleDeEleveBulletin==="function" ? ecoleDeEleveBulletin(nom) : "") || (typeof monEcoleNom!=="undefined" ? monEcoleNom : "");
-  let infoRangRel=calculerRangBulletin(nom, tri, Number(moy));
-  let html='<div class="bulletin-page"><div class="b-head"><h2>☪️ INSTITUT NOUROUL IYMANE</h2><h3>Relevé - '+tri+' - '+ecoleSpecifique+'</h3></div>';
-  html+='<div class="b-infos"><div><b>Élève :</b> '+nom+'</div><div><b>Moyenne :</b> '+moy+' / 20</div><div><b>Rang :</b> '+infoRangRel.rang+'e / '+infoRangRel.total+'</div></div>';
+  let eleveObj=(typeof TOUS_ELEVES_GESTION!=="undefined" ? TOUS_ELEVES_GESTION.find(function(e){ return _normBul(e.enfant||e.nomEnfant||"")===_normBul(nom); }) : null) || {};
+  let ecoleSpecifique=getEcoleDunEleve(nom,eleveObj);
+  let infoRangRel=calculerRangBulletin(nom, tri, Number(moy), annee);
+  let html='<div class="bulletin-page"><div class="b-head"><h2>☪️ INSTITUT NOUROUL IYMANE</h2><h2 dir="rtl" style="color:#C9A227;margin:4px 0">معهد نور الإيمان</h2>'+(ecoleSpecifique && _normBul(ecoleSpecifique)!=="institut nouroul iymane" ? '<h3>🏫 '+ecoleSpecifique+'</h3>' : '')+'<p><b>Relevé - '+tri+' - Année scolaire : '+annee+'</b></p></div>';
+  html+='<div class="b-infos"><div><b>Élève :</b> '+nom+'</div><div><b>Année :</b> '+annee+'</div><div><b>Moyenne :</b> '+moy+' / 20</div><div><b>Rang :</b> '+infoRangRel.rang+'e / '+infoRangRel.total+'</div></div>';
   html+='<table><thead><tr><th>Matière</th><th>Oral</th><th>Écrit</th><th>Total</th><th>Détail</th></tr></thead><tbody>';
-  lignes.forEach(function(l){ html+='<tr><td>'+l.matiere+'</td><td>'+(l.oral||0)+'</td><td>'+(l.ecrit||0)+'</td><td><b>'+totalVraiNoteGestion(l)+'</b></td><td style="white-space:nowrap"><small>'+detailNoteGestion(l)+'</small></td></tr>'; });
-  html+='</tbody></table><div class="b-total"><span>Moyenne - Rang : '+infoRangRel.rang+'e / '+infoRangRel.total+'</span><span>'+moy+' / 20</span></div>';
+  lignes.forEach(function(l){ html+='<tr><td>'+_nomMatiereBil(l.matiere)+'</td><td>'+(l.oral||0)+'</td><td>'+(l.ecrit||0)+'</td><td><b>'+totalVraiNoteGestion(l)+'</b></td><td style="white-space:nowrap"><small>'+detailNoteGestion(l)+'</small></td></tr>'; });
+  html+='</tbody></table><div class="b-total"><span>Moyenne - '+tri+' - Année '+annee+' - Rang : '+infoRangRel.rang+'e / '+infoRangRel.total+'</span><span>'+moy+' / 20</span></div>';
   html+='<div class="b-app"><b>💬 Appréciation : <span style="font-weight:400">'+appreciationAuto(moy)+'</span></b></div></div>';
   let htmlAvecBtns='<div class="no-print" style="text-align:center;margin-bottom:8px"><button onclick="imprimerSeulBulletin()" class="btn-noir" style="width:auto;padding:10px 16px">⬇️ PDF</button></div>'+html;
   box.innerHTML=htmlAvecBtns;
   let z=document.getElementById('zoneImpression'); if(z){ z.innerHTML=htmlAvecBtns; z.style.display="block"; }
   let btns=document.getElementById('btnsReleve'); if(btns) btns.style.display="block";
 }
-
-// ✅ CORRIGÉ - AFFICHER BULLETINS + TABLEAU DES NOTES
 function afficherBulletins(){
-  if(typeof afficherNotesGestion==="function"){ afficherNotesGestion(); }
+  remplirFiltreAnneeBulletin();
   let box=document.getElementById('listeBulletins'); if(!box) return;
   let recherche=(document.getElementById('rechercheEleveBulletin')?.value||"").trim().toLowerCase();
   let filtreTri=document.getElementById('filtreTrimestreBulletin')?.value||"";
+  let filtreAnnee=document.getElementById('filtreAnneeBulletin')?.value||"";
   let dl=document.getElementById('listeElevesBulletin');
-  if(dl){ let noms=[...new Set((typeof TOUS_BULLETINS!=="undefined" ? TOUS_BULLETINS : []).map(function(b){ return b.eleve; }))].sort(); dl.innerHTML=noms.map(function(n){ return '<option value="'+n+'">'; }).join(""); }
+  if(dl){ let noms=[...new Set((typeof TOUS_BULLETINS!=="undefined" ? TOUS_BULLETINS : []).map(function(b){ return b.eleve||b.enfant||b.nom; }))].sort(); dl.innerHTML=noms.map(function(n){ return '<option value="'+n+'">'; }).join(""); }
   let groupes={};
   (typeof TOUS_BULLETINS!=="undefined" ? TOUS_BULLETINS : []).forEach(function(b){
+    let nom=b.eleve||b.enfant||b.nom||"";
+    if(!nom || !b.trimestre) return;
+    let annee=anneeNoteBul(b);
+    if(!annee) return;
     if(filtreTri && b.trimestre!==filtreTri) return;
-    if(recherche && !String(b.eleve||"").toLowerCase().includes(recherche)) return;
-    let k=b.eleve+"||"+b.trimestre;
-    if(!groupes[k]) groupes[k]={eleve:b.eleve,trimestre:b.trimestre,lignes:[]};
-    groupes[k].lignes.push(b);
+    if(filtreAnnee && annee!==filtreAnnee) return;
+    if(recherche && !nom.toLowerCase().includes(recherche)) return;
+    let k=_normBul(nom)+"||"+b.trimestre+"||"+annee;
+    if(!groupes[k]) groupes[k]={eleve:nom,trimestre:b.trimestre,annee:annee};
   });
-  let cles=Object.keys(groupes).sort();
-  if(!cles.length){ box.innerHTML='<p class="centre muted">Aucune note. Enregistre d\'abord un bulletin.</p>'; return; }
+  let list=Object.values(groupes).sort(function(a,b){ return String(b.annee).localeCompare(String(a.annee)) || a.eleve.localeCompare(b.eleve); });
+  if(!list.length){ box.innerHTML='<p class="centre muted">Aucune note'+(filtreAnnee?' pour '+filtreAnnee:'')+'.</p>'; return; }
   let html="";
-  cles.forEach(function(k, idx){
-    let g=groupes[k];
-    let moy=calculerMoyenneTrimestreCorrige(g.lignes).toFixed(2);
-    let rang=calculerRangBulletin(g.eleve, g.trimestre, Number(moy));
-    let ecole=(g.lignes[0] && g.lignes[0].ecole) || (typeof ecoleDeEleveBulletin==="function" ? ecoleDeEleveBulletin(g.eleve) : "") || "";
+  list.forEach(function(g, idx){
+    let lignes=lignesEleveTriAnnee(g.eleve,g.trimestre,g.annee);
+    if(!lignes.length) return;
+    let moy=calculerMoyenneTrimestreCorrige(lignes).toFixed(2);
+    let rang=calculerRangBulletin(g.eleve, g.trimestre, Number(moy), g.annee);
     let eleveObj=(typeof TOUS_ELEVES_GESTION!=="undefined" ? TOUS_ELEVES_GESTION.find(function(e){ return _normBul(e.enfant||e.nomEnfant||"")===_normBul(g.eleve); }) : null) || {};
     let escG=String(g.eleve).replace(/'/g,"\\'");
     html+='<div style="background:#F1F8E9;border:1px solid #C8E6C9;border-radius:12px;padding:10px;margin-bottom:10px">';
-    html+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b style="font-size:14px">'+g.eleve+'</b><br><small>'+ecole+' - '+(eleveObj.niveau||"")+' - '+g.trimestre+'</small></div><div style="text-align:right"><b style="color:#2E7D32;font-size:14px">Moy : '+moy+' / 20</b><br><small>🏅 Rang : '+rang.rang+'e / '+rang.total+'</small><br><small>'+appreciationAuto(moy)+'</small></div><div class="menu3"><button class="btn3" onclick="toggleMenu3(\'m3tab_'+idx+'\',event)">⋮</button><div class="menu3-drop" id="m3tab_'+idx+'"><button onclick="voirBulletinDetail(\''+escG+'\',\''+g.trimestre+'\')">👁️ Voir Bulletin</button><button onclick="telechargerBulletinEleveGestion(\''+escG+'\',\''+g.trimestre+'\')">⬇️ Télécharger PDF</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelBulletinUnEleve(\''+escG+'\',\''+g.trimestre+'\')">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherBulletinDepuisMenuPartie2(this)">🙈 Cacher</button><button onclick="supprimerBulletinDepuisMenu(\''+escG+'\',\''+g.trimestre+'\')" style="color:#EF5350">🗑️ Supprimer</button></div></div></div>';
-    html+='<table class="table-blanc" style="min-width:0"><thead><tr><th>Matière</th><th>Oral /10</th><th>Écrit /10</th><th>Total /20</th><th>Détail</th><th>Voir</th><th>⬇️</th><th>⋮</th></tr></thead><tbody>';
-    g.lignes.forEach(function(l, j){
-      let nomMat2=(typeof nomMatiereBulletinSelonLangue==="function" ? nomMatiereBulletinSelonLangue(l.matiere) : l.matiere);
-      html+='<tr><td>'+nomMat2+'</td><td>'+(l.oral||0)+'</td><td>'+(l.ecrit||0)+'</td><td><b>'+totalVraiNoteGestion(l)+'</b></td><td style="white-space:nowrap"><small>'+detailNoteGestion(l)+'</small></td><td><button class="btn-or" onclick="voirBulletinDetail(\''+escG+'\',\''+g.trimestre+'\')">👁️ Voir</button></td><td><button class="btn-or" onclick="telechargerBulletinEleveGestion(\''+escG+'\',\''+g.trimestre+'\')">⬇️</button></td><td><div class="menu3"><button class="btn3" onclick="toggleMenu3(\'m3l_'+idx+'_'+j+'\',event)">⋮</button><div class="menu3-drop" id="m3l_'+idx+'_'+j+'"><button onclick="voirBulletinDetail(\''+escG+'\',\''+g.trimestre+'\')">👁️ Voir Bulletin</button><button onclick="telechargerBulletinEleveGestion(\''+escG+'\',\''+g.trimestre+'\')">⬇️ Télécharger PDF</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelBulletinUnEleve(\''+escG+'\',\''+g.trimestre+'\')">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherBulletinDepuisMenuPartie2(this)">🙈 Cacher</button><button onclick="supprimerBulletinDepuisMenu(\''+escG+'\',\''+g.trimestre+'\')" style="color:#EF5350">🗑️ Supprimer</button></div></div></td></tr>';
-    });
+    html+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b style="font-size:14px">'+g.eleve+'</b><br><small>'+(eleveObj.niveau||"")+' - '+g.trimestre+' - <b>Année '+g.annee+'</b></small></div><div style="text-align:right"><b style="color:#2E7D32;font-size:14px">Moy : '+moy+' / 20</b><br><small>🏅 Rang : '+rang.rang+'e / '+rang.total+'</small></div></div>';
+    html+='<table class="table-blanc" style="min-width:0"><thead><tr><th>Matière</th><th>Année</th><th>Oral /10</th><th>Écrit /10</th><th>Total /20</th></tr></thead><tbody>';
+    lignes.forEach(function(l){ html+='<tr><td>'+_nomMatiereBil(l.matiere)+'</td><td>'+g.annee+'</td><td>'+(l.oral||0)+'</td><td>'+(l.ecrit||0)+'</td><td><b>'+totalVraiNoteGestion(l)+'</b></td></tr>'; });
     html+='</tbody></table>';
-    html+='<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button onclick="voirBulletinDetail(\''+escG+'\',\''+g.trimestre+'\')" class="btn-noir" style="padding:8px">👁️ Voir Bulletin Plein A4</button><button onclick="telechargerBulletinEleveGestion(\''+escG+'\',\''+g.trimestre+'\')" class="btn-noir" style="padding:8px;background:#C9A227;color:#0F3D2E">⬇️ Télécharger PDF</button><button onclick="telechargerExcelBulletinUnEleve(\''+escG+'\',\''+g.trimestre+'\')" class="btn-noir" style="padding:8px;background:#2E7D32">📊 Excel</button><button onclick="cacherListeBulletins()" style="background:#FF9800;color:white;border:none;padding:8px;border-radius:10px;font-weight:800;cursor:pointer;flex:1">🙈 Cacher</button><button onclick="supprimerBulletinDepuisMenu(\''+escG+'\',\''+g.trimestre+'\')" class="btn-noir" style="padding:8px;background:#EF5350">🗑️ Supprimer</button></div>';
+    html+='<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button onclick="voirBulletinDetail(\''+escG+'\',\''+g.trimestre+'\',\''+g.annee+'\')" class="btn-noir" style="padding:8px">👁️ Voir Bulletin '+g.annee+'</button><button onclick="telechargerBulletinEleveGestion(\''+escG+'\',\''+g.trimestre+'\',\''+g.annee+'\')" class="btn-noir" style="padding:8px;background:#C9A227;color:#0F3D2E">⬇️ PDF</button><button onclick="supprimerBulletinDepuisMenu(\''+escG+'\',\''+g.trimestre+'\',\''+g.annee+'\')" class="btn-noir" style="padding:8px;background:#EF5350">🗑️ Supprimer '+g.annee+'</button></div>';
     html+='</div>';
   });
-  box.innerHTML=html;
+  box.innerHTML=html || '<p class="centre muted">Aucune note validée.</p>';
 }
-setTimeout(function(){ if(typeof afficherBulletins==="function") afficherBulletins(); }, 2000);
-
-// ✅ CORRIGÉ - TABLEAU DES NOTES : Moyenne = Somme / Nb Fixées
+setTimeout(function(){ afficherBulletins(); }, 2000);
+</script>
+<script>
+// ===== TABLEAU DES NOTES - PAR ANNÉE, 1 LIGNE PAR ÉLÈVE + TRIMESTRE + ANNÉE =====
 function afficherNotesGestion(){
+  remplirFiltreAnneeBulletin();
   let box=document.getElementById('tableauNotesGestion'); if(!box) return;
   let q=(document.getElementById('rechercheEleveBulletin')?.value||"").toLowerCase().trim();
   let tri=document.getElementById('filtreTrimestreBulletin')?.value||"";
+  let filtreAnnee=document.getElementById('filtreAnneeBulletin')?.value||"";
   let matieres=getListeMatieresFixees();
-  let parEleve={};
+  let groupes={};
   (typeof TOUS_BULLETINS!=="undefined" ? TOUS_BULLETINS : []).forEach(function(b){
+    let nom=b.eleve||b.enfant||b.nom||"";
+    if(!nom || !b.trimestre) return;
+    let annee=anneeNoteBul(b);
+    if(!annee) return;
     if(tri && b.trimestre!==tri) return;
-    if(q && !(b.eleve||"").toLowerCase().includes(q)) return;
-    let k=(b.eleve||"")+"||"+(b.trimestre||"");
-    if(!parEleve[k]) parEleve[k]={eleve:b.eleve, trimestre:b.trimestre, ecole:b.ecole||"", notes:{}};
-    parEleve[k].notes[_normBul(b.matiere)]=b;
+    if(filtreAnnee && annee!==filtreAnnee) return;
+    if(q && !nom.toLowerCase().includes(q)) return;
+    let k=_normBul(nom)+"||"+b.trimestre+"||"+annee;
+    if(!groupes[k]) groupes[k]={eleve:nom, trimestre:b.trimestre, annee:annee};
   });
-  let lignes=Object.values(parEleve).sort(function(a,b){ return a.eleve.localeCompare(b.eleve); });
-  if(!lignes.length){ box.innerHTML='<p class="centre">Aucune note.</p>'; return; }
+  let lignes=Object.values(groupes).sort(function(a,b){ return String(b.annee).localeCompare(String(a.annee)) || a.eleve.localeCompare(b.eleve); });
+  if(!lignes.length){ box.innerHTML='<p class="centre">Aucune note'+(filtreAnnee?' pour '+filtreAnnee:'')+'.</p>'; return; }
   let nbFixe=getNbMatieresFixees();
-  let html='<div class="centre" style="margin-bottom:8px"><b>Mode : '+(window.TYPE_COMPOSITION||"Oral + Écrit")+' - Matières fixées : '+nbFixe+' - Moyenne = Somme / '+nbFixe+'</b></div><div style="overflow-x:auto"><table class="table-blanc"><thead><tr><th>Élève</th><th>Trimestre</th>';
+  let html='<div class="centre" style="margin-bottom:8px"><b>Mode : '+(window.TYPE_COMPOSITION||"Oral + Écrit")+' - Matières fixées : '+nbFixe+(filtreAnnee?' - Année : '+filtreAnnee:' - Toutes les années, séparées')+'</b></div><div style="overflow-x:auto"><table class="table-blanc"><thead><tr><th>Élève</th><th>Année</th><th>Trimestre</th>';
   matieres.forEach(function(m){ html+='<th style="text-align:center">'+m+'</th>'; });
-  html+='<th>Moyenne /20</th><th>Voir Bulletin</th><th>Télécharger</th><th>⋮</th></tr></thead><tbody>';
-  lignes.forEach(function(g,idx){
-    let total=0, nb=0;
-    matieres.forEach(function(m){ let n=g.notes[_normBul(m)]; if(n){ total+=totalVraiNoteGestion(n); nb++; } });
-    let moy=(total/nbFixe).toFixed(2);
-    let label=nb>=nbFixe?"✅ Finale":"⏳ "+nb+"/"+nbFixe;
-    html+='<tr><td><b>'+g.eleve+'</b></td><td>'+g.trimestre+'</td>';
-    matieres.forEach(function(m){ let n=g.notes[_normBul(m)]; if(!n){ html+='<td style="text-align:center;background:#F5F5F5;color:#999">-</td>'; return; } html+='<td style="text-align:center;background:#E8F5E9;font-weight:800;white-space:nowrap">'+totalVraiNoteGestion(n)+'<br><small style="white-space:nowrap">'+detailNoteGestion(n)+'</small></td>'; });
+  html+='<th>Moyenne /20</th><th>Voir Bulletin</th><th>Télécharger</th></tr></thead><tbody>';
+  lignes.forEach(function(g){
+    let notes=lignesEleveTriAnnee(g.eleve,g.trimestre,g.annee);
+    if(!notes.length) return;
+    let parMat={};
+    notes.forEach(function(n){ parMat[_cleMatBul(n.matiere)]=n; });
+    let moy=calculerMoyenneTrimestreCorrige(notes).toFixed(2);
+    let label=notes.length>=nbFixe?"✅ Finale":"⏳ "+notes.length+"/"+nbFixe;
+    let escG=String(g.eleve).replace(/'/g,"\\'");
+    html+='<tr><td><b>'+g.eleve+'</b></td><td><b>'+g.annee+'</b></td><td>'+g.trimestre+'</td>';
+    matieres.forEach(function(m){ let n=parMat[_cleMatBul(m)]; if(!n){ html+='<td style="text-align:center;background:#F5F5F5;color:#999">-</td>'; return; } html+='<td style="text-align:center;background:#E8F5E9;font-weight:800;white-space:nowrap">'+totalVraiNoteGestion(n)+'<br><small style="white-space:nowrap">'+detailNoteGestion(n)+'</small></td>'; });
     html+='<td style="text-align:center"><b>'+moy+'</b><br><small>'+label+'</small></td>';
-    html+='<td style="text-align:center"><button class="btn-or" onclick="voirBulletinEleveGestion(\''+String(g.eleve).replace(/\'/g,"\\'")+'\',\''+g.trimestre+'\')">👁️ Voir</button></td>';
-    html+='<td style="text-align:center"><button class="btn-or" onclick="telechargerBulletinEleveGestion(\''+String(g.eleve).replace(/\'/g,"\\'")+'\',\''+g.trimestre+'\')">⬇️ PDF</button></td>';
-    html+='<td><div class="menu3"><button class="btn3" onclick="toggleMenu3(\'m3_'+idx+'\',event)">⋮</button><div class="menu3-drop" id="m3_'+idx+'"><button onclick="voirBulletinEleveGestion(\''+String(g.eleve).replace(/\'/g,"\\'")+'\',\''+g.trimestre+'\')">👁️ Voir Bulletin</button><button onclick="telechargerBulletinEleveGestion(\''+String(g.eleve).replace(/\'/g,"\\'")+'\',\''+g.trimestre+'\')">⬇️ Télécharger PDF</button><button onclick="envoyerBulletinEleveWhatsAppGestion(\''+String(g.eleve).replace(/\'/g,"\\'")+'\',\''+g.trimestre+'\')">💬 WhatsApp</button><div class="menu3-titre">Télécharger</div><button onclick="telechargerPDFActuel()">⬇️ PDF</button><button onclick="telechargerExcelSelonOnglet(this)">📊 Excel</button><div class="menu3-titre">Affichage</div><button onclick="cacherCarteDepuisMenu(this)">🙈 Cacher</button><button onclick="supprimerCarteDepuisMenu(this)" style="color:#EF5350">🗑️ Supprimer</button></div></div></td></tr>';
+    html+='<td style="text-align:center"><button class="btn-or" onclick="voirBulletinEleveGestion(\''+escG+'\',\''+g.trimestre+'\',\''+g.annee+'\')">👁️ Voir '+g.annee+'</button></td>';
+    html+='<td style="text-align:center"><button class="btn-or" onclick="telechargerBulletinEleveGestion(\''+escG+'\',\''+g.trimestre+'\',\''+g.annee+'\')">⬇️ PDF</button></td></tr>';
   });
   html+='</tbody></table></div>';
   box.innerHTML=html;
 }
 function cacherBulletinDepuisMenuPartie2(btn){
-  if(typeof fermerMenus3==="function") fermerMenus3();
+  fermerMenus3();
   let zone=document.getElementById('zoneImpression');
   if(zone && zone.innerHTML.trim()){ zone.innerHTML=""; zone.style.display="none"; return; }
   let carte=btn ? btn.closest('.carte') : null;
   if(carte){ carte.style.display="none"; return; }
-  let ligne=btn ? btn.closest('tr') : null;
-  if(ligne){ ligne.style.display="none"; return; }
-  alert("🙈 Caché. Pour revoir, clique sur Actualiser.");
 }
-async function supprimerBulletinDepuisMenu(eleve, tri){
+async function supprimerBulletinDepuisMenu(eleve, tri, annee){
+  annee=anneeBulletinChoisie(annee);
   if(!eleve){ alert("Choisis d'abord l'élève."); return; }
   if(tri==="Annuel"){
-    if(!confirm("🗑️ SUPPRIMER TOUT le bulletin annuel de\n\n"+eleve+" ?\n\nÇa supprime Trimestre 1 + 2 + 3. Action définitive.")) return;
-    for(let t of ["Trimestre 1","Trimestre 2","Trimestre 3"]){ await supprimerBulletinSilencieux(eleve, t); }
-    alert("🗑️ Bulletin annuel supprimé : "+eleve);
+    if(!confirm("🗑️ SUPPRIMER TOUT le bulletin annuel de\n\n"+eleve+" - Année "+annee+" ?")) return;
+    for(let t of ["Trimestre 1","Trimestre 2","Trimestre 3"]){ await supprimerBulletinSilencieux(eleve, t, annee); }
+    alert("🗑️ Bulletin annuel supprimé : "+eleve+" - Année "+annee);
     return;
   }
-  if(!confirm("🗑️ SUPPRIMER le bulletin de\n\n"+eleve+"\n"+tri+" ?\n\nCette action est définitive.")) return;
-  await supprimerBulletinSilencieux(eleve, tri);
-  alert("🗑️ Bulletin supprimé : "+eleve+" - "+tri);
+  if(!confirm("🗑️ SUPPRIMER le bulletin de\n\n"+eleve+"\n"+tri+" - Année "+annee+" ?\n\nLes autres années ne seront pas touchées.")) return;
+  await supprimerBulletinSilencieux(eleve, tri, annee);
+  alert("🗑️ Bulletin supprimé : "+eleve+" - "+tri+" - Année "+annee);
 }
-async function supprimerBulletinSilencieux(eleve, tri){
+async function supprimerBulletinSilencieux(eleve, tri, annee){
+  annee=anneeBulletinChoisie(annee);
   try{
     for(let col of ["bulletins","notes"]){
-      try{ let snap=await db.collection(col).where("eleve","==",eleve).where("trimestre","==",tri).get(); for(let doc of snap.docs){ await db.collection(col).doc(doc.id).delete(); } }catch(e){}
+      try{
+        let snap=await db.collection(col).get();
+        for(let doc of snap.docs){
+          let d=doc.data();
+          let nom=d.eleve||d.enfant||d.nom||"";
+          if(_normBul(nom)===_normBul(eleve) && d.trimestre===tri && anneeNoteBul(d)===annee) await db.collection(col).doc(doc.id).delete();
+        }
+      }catch(e){}
     }
-    if(typeof TOUS_BULLETINS!=="undefined"){ TOUS_BULLETINS=TOUS_BULLETINS.filter(function(b){ return !(b.eleve===eleve && b.trimestre===tri); }); }
+    if(typeof TOUS_BULLETINS!=="undefined"){ TOUS_BULLETINS=TOUS_BULLETINS.filter(function(b){ return !(_normBul(b.eleve||b.enfant||b.nom||"")===_normBul(eleve) && b.trimestre===tri && anneeNoteBul(b)===annee); }); }
     if(typeof chargerNotesExistantes==="function"){ try{ chargerNotesExistantes(); }catch(e){} }
-    if(typeof afficherBulletins==="function"){ try{ afficherBulletins(); }catch(e){} }
-    if(typeof afficherNotesGestion==="function"){ try{ afficherNotesGestion(); }catch(e){} }
+    afficherBulletins(); afficherNotesGestion();
     let zone=document.getElementById('zoneImpression'); if(zone){ zone.innerHTML=""; zone.style.display="none"; }
   }catch(e){ alert("❌ Erreur suppression : "+e.message); }
 }
 function cacherListeBulletins(){ let b=document.getElementById('listeBulletins'); if(b) b.innerHTML=""; let z=document.getElementById('zoneImpression'); if(z){ z.innerHTML=""; z.style.display="none"; } }
 </script>
 <script>
-// ===== PARTIE 4 - EXCEL UNIVERSEL - CORRIGÉE =====
+// ===== EXCEL UNIVERSEL - AVEC ANNÉE =====
 function telechargerCSVUniversel(nomFichier, entetes, lignes){
   let csv = entetes.join(";") + "\n";
   lignes.forEach(function(l){ csv += l.map(function(v){ let s=String(v==null?"":v).replace(/"/g,'""').replace(/\n/g," / "); return '"'+s+'"'; }).join(";") + "\n"; });
@@ -579,24 +630,20 @@ function telechargerCSVUniversel(nomFichier, entetes, lignes){
 function extraireTableauDuneCarte(carte){
   let lignes = [];
   if(!carte) return lignes;
-  let tables = carte.querySelectorAll('table');
-  tables.forEach(function(table){
+  carte.querySelectorAll('table').forEach(function(table){
     table.querySelectorAll('tr').forEach(function(tr){
       let cells = tr.querySelectorAll('th, td');
       if(!cells.length) return;
       let ligne = [];
       cells.forEach(function(c){
         let txt = (c.innerText||"").trim().replace(/\n/g," / ");
-        if(txt==="👁️ Voir" || txt==="⬇️" || txt==="⋮" || txt==="👁️ Voir Bulletin") return;
+        if(txt.indexOf("Voir")>-1 && txt.length<20) return;
+        if(txt==="⬇️" || txt==="⋮") return;
         ligne.push(txt);
       });
       if(ligne.join("").trim()) lignes.push(ligne);
     });
   });
-  if(!lignes.length){
-    let blocs = carte.querySelectorAll('#listeElevesGestion > div, #listePaiementsGestion > div, #listeEnseignants > div, #listeActivites > div, #listeDepenses > div, #historiquePaiements > div, #listePresenceParEleve > div');
-    blocs.forEach(function(b){ let txt=(b.innerText||"").trim().replace(/\n/g," / "); if(txt && txt.length>3 && txt.indexOf("Choisis")<0) lignes.push([txt]); });
-  }
   if(!lignes.length){
     let txt = (carte.innerText||"").trim().replace(/\n/g," / ");
     if(txt) lignes.push([txt.slice(0,4000)]);
@@ -605,75 +652,75 @@ function extraireTableauDuneCarte(carte){
 }
 function telechargerExcelSelonOnglet(btn){
   let carte = btn ? btn.closest('.carte') : null;
-  if(!carte){ let ongletVisible = document.querySelector('div[id^="tab"]:not([style*="display: none"])'); carte = ongletVisible || document.body; }
+  if(!carte){ carte = document.querySelector('div[id^="tab"]:not([style*="display: none"])') || document.body; }
   let titre = carte.querySelector('h2, h3')?.innerText || "Export";
   let nomFichier = titre.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,40) || "export";
-  if(!nomFichier || nomFichier==="-") nomFichier = "export-institut-nouroul-iymane";
   let idCarte = carte.id || "";
   let idTab = carte.closest('div[id^="tab"]')?.id || "";
   if(idTab==="tabEleves" || idCarte==="carteElevesListe"){
-    let liste = window.TOUS_ELEVES_GESTION || window.TOUS_ELEVES || window.ELEVES || [];
+    let liste = window.TOUS_ELEVES_GESTION || [];
     if(liste.length){
-      let lignes = liste.map(function(e){ let s={totalDu:0,totalPaye:0,reste:0}; try{ if(typeof soldeEleve==="function") s=soldeEleve(e.enfant||e.nomEnfant||""); }catch(e2){} return [e.enfant||e.nomEnfant||"", e.ecole||e.ecoleNom||e.nomEcole||"", e.niveau||e.classe||"", e.parent||"", e.tel||"", s.totalDu||0, s.totalPaye||0, s.reste||0]; });
+      let lignes = liste.map(function(e){ let s={totalDu:0,totalPaye:0,reste:0}; try{ if(typeof soldeEleve==="function") s=soldeEleve(e.enfant||e.nomEnfant||""); }catch(e2){} return [e.enfant||e.nomEnfant||"", e.ecole||e.ecoleNom||"", e.niveau||e.classe||"", e.parent||"", e.tel||"", s.totalDu||0, s.totalPaye||0, s.reste||0]; });
       telechargerCSVUniversel("eleves-"+nomFichier, ["Eleve","Ecole","Niveau","Parent","Tel","Total Du","Paye","Reste"], lignes); return;
     }
   }
   if(idTab==="tabBulletins" || idTab==="tabAnnuel" || idCarte.indexOf("carteBul")===0 || idCarte.indexOf("carteAnn")===0){
-    let liste = window.TOUS_BULLETINS || window.TOUS_NOTES || [];
-    if(liste.length){
-      // ✅ CORRIGÉ : utilise totalVraiNoteGestion, pas b.moyenne
-      let lignes = liste.map(function(b){ let tot=0; try{ tot=(typeof totalVraiNoteGestion==="function")?totalVraiNoteGestion(b):(b.moyenne||0); }catch(e2){ tot=b.moyenne||0; } return [b.eleve||"", b.ecole||"", b.trimestre||"", b.matiere||"", b.oral||0, b.ecrit||0, tot]; });
-      telechargerCSVUniversel("bulletins-"+nomFichier, ["Eleve","Ecole","Trimestre","Matiere","Oral","Ecrit","Total /20"], lignes); return;
-    }
+    let liste = window.TOUS_BULLETINS || [];
+    let lignes=[];
+    let vus={};
+    liste.forEach(function(b){
+      let nom=b.eleve||b.enfant||b.nom||"";
+      let annee=anneeNoteBul(b);
+      if(!nom || !b.trimestre || !annee) return;
+      lignesEleveTriAnnee(nom,b.trimestre,annee).forEach(function(l){
+        let cle=_normBul(nom)+"||"+b.trimestre+"||"+annee+"||"+_cleMatBul(l.matiere);
+        if(vus[cle]) return;
+        vus[cle]=1;
+        lignes.push([nom, annee, b.trimestre, l.matiere||"", l.oral||0, l.ecrit||0, totalVraiNoteGestion(l)]);
+      });
+    });
+    if(lignes.length){ telechargerCSVUniversel("bulletins-"+nomFichier, ["Eleve","Annee scolaire","Trimestre","Matiere","Oral","Ecrit","Total /20"], lignes); return; }
   }
   if(idTab==="tabPaiements" || idCarte.indexOf("cartePaiement")===0){
-    let liste = window.TOUS_ELEVES_GESTION || window.TOUS_ELEVES || [];
+    let liste = window.TOUS_ELEVES_GESTION || [];
     if(liste.length){
       let lignes = liste.map(function(e){ let s={totalDu:0,totalPaye:0,reste:0,statut:""}; try{ if(typeof soldeEleve==="function") s=soldeEleve(e.enfant||e.nomEnfant||""); }catch(e2){} return [e.enfant||e.nomEnfant||"", e.ecole||e.ecoleNom||"", s.totalDu||0, s.totalPaye||0, s.reste||0, s.statut||""]; });
       telechargerCSVUniversel("paiements-"+nomFichier, ["Eleve","Ecole","Total Du","Paye","Reste","Statut"], lignes); return;
     }
   }
-  if(idTab==="tabEnseignants" || idCarte.indexOf("carteEns")===0 || idCarte==="carteEvolutionPaie" || idCarte==="carteSoldeNetEnseignants"){
-    let liste = window.TOUS_ENSEIGNANTS || window.ENSEIGNANTS || [];
+  if(idTab==="tabEnseignants" || idCarte.indexOf("carteEns")===0){
+    let liste = window.TOUS_ENSEIGNANTS || [];
     if(liste.length){
       let lignes = liste.map(function(e){ return [e.nom||"", e.role||"", e.matiere||"", e.classe||"", e.salaire||0, e.tel||e.telephone||""]; });
       telechargerCSVUniversel("enseignants-"+nomFichier, ["Nom","Role","Matiere","Classe","Salaire","Telephone"], lignes); return;
     }
   }
   let lignesVisibles = extraireTableauDuneCarte(carte);
-  if(!lignesVisibles.length){ alert("Aucune donnée visible dans cette carte. Ouvre d'abord la liste, attends 2 secondes, puis reclique sur Excel."); return; }
+  if(!lignesVisibles.length){ alert("Aucune donnée visible dans cette carte."); return; }
   let entetes = lignesVisibles[0].length > 1 ? lignesVisibles[0] : ["Contenu"];
   let corps = lignesVisibles[0].length > 1 ? lignesVisibles.slice(1) : lignesVisibles;
   telechargerCSVUniversel(nomFichier, entetes, corps);
 }
 function telechargerExcelEleves(){ telechargerExcelSelonOnglet(document.querySelector('#carteElevesListe .btn3')); }
 function telechargerExcelPaiements(){ telechargerExcelSelonOnglet(document.querySelector('#cartePaiement2 .btn3')); }
-function telechargerExcelBulletins(){ let btn = document.querySelector('#carteBul2 .btn3') || document.querySelector('#carteBul1 .btn3'); telechargerExcelSelonOnglet(btn); }
+function telechargerExcelBulletins(){ telechargerExcelSelonOnglet(document.querySelector('#carteBul2 .btn3') || document.querySelector('#carteBul1 .btn3')); }
 function telechargerExcelEnseignants(){ telechargerExcelSelonOnglet(document.querySelector('#carteEns2 .btn3')); }
 function telechargerExcelPresence(){ telechargerExcelSelonOnglet(document.querySelector('#cartePres1 .btn3')); }
 function telechargerExcelActivites(){ telechargerExcelSelonOnglet(document.querySelector('#carteActListe .btn3')); }
 function telechargerExcelDepenses(){ telechargerExcelSelonOnglet(document.querySelector('#carteDepListe .btn3')); }
-function telechargerExcelBulletinUnEleve(eleve, tri){
-  let liste = window.TOUS_BULLETINS || [];
-  let filtre = liste.filter(function(b){ return b.eleve===eleve && (tri==="Annuel" || b.trimestre===tri); });
-  if(filtre.length){
-    let lignes = filtre.map(function(b){ let tot=0; try{ tot=(typeof totalVraiNoteGestion==="function")?totalVraiNoteGestion(b):(b.moyenne||0); }catch(e2){ tot=b.moyenne||0; } return [eleve, b.ecole||"", b.trimestre||tri, b.matiere||"", b.oral||0, b.ecrit||0, tot]; });
-    telechargerCSVUniversel("bulletin-"+String(eleve).replace(/\s+/g,"-"), ["Eleve","Ecole","Trimestre","Matiere","Oral","Ecrit","Total /20"], lignes); return;
-  }
-  let zone = document.getElementById('zoneImpression');
-  let txt = zone?.innerText || "";
-  if(txt.trim()){ telechargerCSVUniversel("bulletin-"+String(eleve).replace(/\s+/g,"-"), ["Bulletin"], [[txt.replace(/\n/g," / ")]]); return; }
-  alert("Ouvre d'abord le bulletin de "+eleve+", puis reclique sur Excel.");
+function telechargerExcelBulletinUnEleve(eleve, tri, annee){
+  annee=anneeBulletinChoisie(annee);
+  let tris = tri==="Annuel" ? ["Trimestre 1","Trimestre 2","Trimestre 3"] : [tri];
+  let lignes=[];
+  tris.forEach(function(t){
+    lignesEleveTriAnnee(eleve,t,annee).forEach(function(l){ lignes.push([eleve, annee, t, l.matiere||"", l.oral||0, l.ecrit||0, totalVraiNoteGestion(l)]); });
+  });
+  if(lignes.length){ telechargerCSVUniversel("bulletin-"+String(eleve).replace(/\s+/g,"-")+"-"+annee, ["Eleve","Annee scolaire","Trimestre","Matiere","Oral","Ecrit","Total /20"], lignes); return; }
+  alert("Aucune note pour "+eleve+" - Année "+annee);
 }
 </script>
 <script>
-// ===== PRIX - 1 SEULE VERSION - CORRIGÉE =====
-function supprimerPrixDepuisPage(){
-  let sel = document.getElementById('selectEcolePrixASupprimer');
-  let nom = sel?.value || "";
-  if(!nom){ alert("Choisis d'abord l'école à supprimer."); return; }
-  supprimerPrixEcole(nom);
-}
+// ===== PRIX =====
 function remplirSelectPrixASupprimer(){
   let src = document.getElementById('selectNomEcolePrix');
   let dst = document.getElementById('selectEcolePrixASupprimer');
@@ -696,50 +743,8 @@ function remplirSelectPrixASupprimer(){
   }
   if(actuel) dst.value = actuel;
 }
-function ajouterBoutonsSupprimerPrix(){
-  let zone = document.getElementById('listePrixParEcole');
-  if(!zone) return;
-  zone.querySelectorAll('tr').forEach(function(tr, index){
-    if(index===0){
-      if(!tr.innerHTML.includes("Action")){
-        let th = document.createElement('th'); th.textContent = "Action"; tr.appendChild(th);
-      }
-      return;
-    }
-    if(tr.querySelector('[data-btn-supprimer-prix="1"]')) return;
-    let tds = tr.querySelectorAll('td');
-    if(!tds.length) return;
-    let nomEcole = (tds[0]?.innerText||"").trim();
-    if(!nomEcole) return;
-    let td = document.createElement('td'); td.style.textAlign = "center";
-    let btn = document.createElement('button');
-    btn.setAttribute('data-btn-supprimer-prix','1');
-    btn.textContent = "🗑️ Supprimer";
-    btn.style.cssText = "background:#EF5350;color:white;border:none;padding:6px 10px;border-radius:8px;font-weight:800;cursor:pointer;font-size:12px";
-    btn.onclick = function(){ supprimerPrixEcole(nomEcole); };
-    td.appendChild(btn); tr.appendChild(td);
-  });
-  zone.querySelectorAll(':scope > div').forEach(function(div){
-    if(div.querySelector('[data-btn-supprimer-prix="1"]')) return;
-    let txt = (div.innerText||"").trim();
-    if(!txt || txt.length < 3) return;
-    let nomEcole = txt.split(" - ")[0].split(":")[0].trim();
-    if(!nomEcole) return;
-    let btn = document.createElement('button');
-    btn.setAttribute('data-btn-supprimer-prix','1');
-    btn.textContent = "🗑️ Supprimer";
-    btn.style.cssText = "background:#EF5350;color:white;border:none;padding:6px 10px;border-radius:8px;font-weight:800;cursor:pointer;font-size:12px;margin-left:8px";
-    btn.onclick = function(){ supprimerPrixEcole(nomEcole); };
-    div.appendChild(btn);
-  });
-}
-setInterval(ajouterBoutonsSupprimerPrix, 2000);
 setInterval(remplirSelectPrixASupprimer, 2000);
-setTimeout(ajouterBoutonsSupprimerPrix, 1000);
 setTimeout(remplirSelectPrixASupprimer, 1000);
-</script>
-<script>
-// ===== FORCE GESTION À SAUVER LE PRIX LÀ OÙ SD LIT =====
 async function sauverPrixPourSD(nomEcole, prix){
   if(!nomEcole || !prix) return;
   try{
@@ -750,34 +755,17 @@ async function sauverPrixPourSD(nomEcole, prix){
     if(!data.prix) data.prix = {};
     data.prix[nomEcole] = Number(prix);
     await ref.set(data, {merge:true});
-    
     try{
       let s = await db.collection("ecoles").where("nom","==",nomEcole).get();
       s.forEach(async function(d){ await db.collection("ecoles").doc(d.id).update({prix: Number(prix), fraisTotal: Number(prix)}); });
     }catch(e){}
-    console.log("✅ Prix sauvé pour SD :", nomEcole, prix);
   }catch(e){ console.log("Erreur sauverPrixPourSD", e); }
 }
-
-window.enregistrerPrixParEcole = async function(){
-  let nom = document.getElementById("nomEcolePrix").value.trim();
-  let prix = parseFloat(document.getElementById("prixEcole").value);
-  if(nom && prix>0) await sauverPrixPourSD(nom, prix);
-  else alert("Remplis le nom et le prix");
-};
-</script>
-<script>
-// ===== SUPPRIMER VRAIMENT UNE ANCIENNE ÉCOLE + SON PRIX - 1 SEULE VERSION =====
 async function supprimerAncienneEcoleDefinitive(nomEcole, btn){
   if(!nomEcole) return;
   nomEcole = String(nomEcole).trim();
-  if(!confirm("🗑️ SUPPRIMER DÉFINITIVEMENT :\n\n"+nomEcole+" + son prix ?\n\nÇa ne reviendra plus, même après Actualiser.")) return;
-  if(btn){
-    let tr = btn.closest('tr');
-    if(tr) tr.remove();
-    let div = btn.closest('div');
-    if(!tr && div && div.parentElement && div.parentElement.id==="listePrixParEcole") div.remove();
-  }
+  if(!confirm("🗑️ SUPPRIMER DÉFINITIVEMENT :\n\n"+nomEcole+" + son prix ?")) return;
+  if(btn){ let tr = btn.closest('tr'); if(tr) tr.remove(); }
   try{
     let liste = JSON.parse(localStorage.getItem("prixSupprimesDefinitif")||"[]");
     if(liste.indexOf(nomEcole)===-1){ liste.push(nomEcole); localStorage.setItem("prixSupprimesDefinitif", JSON.stringify(liste)); }
@@ -804,36 +792,16 @@ async function supprimerAncienneEcoleDefinitive(nomEcole, btn){
     try{ await db.collection("prixParEcole").doc(nomEcole).delete(); }catch(e){}
     try{
       let snapE = await db.collection("ecoles").where("nom","==",nomEcole).get();
-      for(let doc of snapE.docs){
-        await db.collection("ecoles").doc(doc.id).update({
-          prix: firebase.firestore.FieldValue.delete(),
-          prixEcole: firebase.firestore.FieldValue.delete(),
-          fraisTotal: firebase.firestore.FieldValue.delete()
-        });
-      }
+      for(let doc of snapE.docs) await db.collection("ecoles").doc(doc.id).update({prix: firebase.firestore.FieldValue.delete(), prixEcole: firebase.firestore.FieldValue.delete(), fraisTotal: firebase.firestore.FieldValue.delete()});
     }catch(e){}
     try{
       let snapG = await db.collection("groupes").where("nom","==",nomEcole).get();
-      for(let doc of snapG.docs){
-        await db.collection("groupes").doc(doc.id).update({
-          prix: firebase.firestore.FieldValue.delete(),
-          prixEcole: firebase.firestore.FieldValue.delete()
-        });
-      }
-    }catch(e){}
-    try{
-      ["prixParEcole","prixEcoles","PRIX_PAR_ECOLE"].forEach(function(k){
-        let v = localStorage.getItem(k);
-        if(v){ try{ let o = JSON.parse(v); if(o[nomEcole]!==undefined){ delete o[nomEcole]; localStorage.setItem(k, JSON.stringify(o)); } }catch(e){} }
-      });
-      if(window.PRIX_PAR_ECOLE && window.PRIX_PAR_ECOLE[nomEcole]) delete window.PRIX_PAR_ECOLE[nomEcole];
-      if(window.prixParEcole && window.prixParEcole[nomEcole]) delete window.prixParEcole[nomEcole];
+      for(let doc of snapG.docs) await db.collection("groupes").doc(doc.id).update({prix: firebase.firestore.FieldValue.delete(), prixEcole: firebase.firestore.FieldValue.delete()});
     }catch(e){}
     alert("✅ Supprimé définitivement : "+nomEcole);
     let m = document.getElementById('msgSupprimerPrix'); if(m) m.textContent = "✅ Supprimé : "+nomEcole;
     setTimeout(function(){
       if(typeof chargerPrixParEcole==="function"){ try{ chargerPrixParEcole(); }catch(e){} }
-      if(typeof afficherPrixParEcole==="function"){ try{ afficherPrixParEcole(); }catch(e){} }
       setTimeout(ajouterBoutonsSupprimerAncienneEcole, 600);
     }, 500);
   }catch(e){ alert("❌ Erreur : "+e.message); }
@@ -880,167 +848,14 @@ setInterval(ajouterBoutonsSupprimerAncienneEcole, 2000);
 setTimeout(ajouterBoutonsSupprimerAncienneEcole, 1000);
 </script>
 <script>
-// ===== FIN - LIEN ENTRE LES ANCIENS NOMS ET LES NOUVEAUX - NE PAS SUPPRIMER =====
 window.voirBulletin = voirBulletinDetail;
 window.voirBulletinAnnuel = calculerBulletinAnnuelEleve;
 window.afficherBulletin = voirBulletinDetail;
 window.genererBulletin = voirBulletinDetail;
 </script>
-
-<script>
-// ===== ✅ REMETTRE L'ARABE DANS LE BULLETIN - À COLLER À LA FIN, AVANT </body> =====
-function _nomMatiereArabe(nom){
-  let m = {
-    "coran":"القرآن الكريم",
-    "langue arabe":"اللغة العربية",
-    "arabe":"اللغة العربية",
-    "hadith":"الحديث",
-    "fiqh":"الفقه",
-    "aquida":"العقيدة",
-    "sirah":"السيرة النبوية",
-    "sira":"السيرة النبوية",
-    "ecriture":"الكتابة",
-    "lecture":"القراءة",
-    "memorisation":"الحفظ",
-    "tajwid":"التجويد",
-    "education islamique":"التربية الإسلامية",
-    "francais":"الفرنسية",
-    "anglais":"الإنجليزية",
-    "mathématiques":"الرياضيات",
-    "maths":"الرياضيات",
-    "sciences":"العلوم",
-    "histoire":"التاريخ",
-    "geographie":"الجغرافيا"
-  };
-  let k = String(nom||"").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
-  if(m[k]) return m[k];
-  // Si la matière a déjà un nom arabe dans MATIERES, on le garde
-  try{
-    if(typeof getMatieresActives==="function"){
-      let list = getMatieresActives()||[];
-      let f = list.find(function(x){ return String(x.fr||x.nom||x||"").toLowerCase()===String(nom||"").toLowerCase(); });
-      if(f && (f.ar||f.arabe)) return f.ar||f.arabe;
-    }
-  }catch(e){}
-  return "";
-}
-function _nomMatiereBil(nom){
-  let ar = _nomMatiereArabe(nom);
-  if(ar) return nom + " <br><span style='color:#C9A227;font-weight:700;font-size:12px' dir='rtl'>"+ar+"</span>";
-  return nom;
-}
-function _trimestreArabe(tri){
-  if(tri==="Trimestre 1") return "الفصل الأول";
-  if(tri==="Trimestre 2") return "الفصل الثاني";
-  if(tri==="Trimestre 3") return "الفصل الثالث";
-  return "";
-}
-
-// On garde l'ancienne fonction, on la remplace par la version ARABE
-let _oldVoirBulletinDetail = window.voirBulletinDetail;
-window.voirBulletinDetail = function(eleve, tri){
-  // On appelle l'ancienne pour calculer, puis on remplace juste les textes
-  // Mais pour être sûr, on refait l'affichage ici en ARABE + FRANÇAIS
-  let lignes = (typeof TOUS_BULLETINS!=="undefined" ? TOUS_BULLETINS : []).filter(function(b){ return _normBul(b.eleve)===_normBul(eleve) && b.trimestre===tri; });
-  if(!lignes.length){
-    let z = document.getElementById('zoneImpression');
-    if(z){ z.innerHTML = '<p class="centre" style="background:white;padding:16px">Aucune note pour '+eleve+' - '+tri+'</p>'; z.style.display="block"; }
-    return;
-  }
-  let moy = calculerMoyenneTrimestreCorrige(lignes).toFixed(2);
-  let infoRang = calculerRangBulletin(eleve, tri, Number(moy));
-  let ecoleSpecifique = (lignes[0] && lignes[0].ecole) || (typeof ecoleDeEleveBulletin==="function" ? ecoleDeEleveBulletin(eleve) : "") || "INSTITUT NOUROUL IYMANE";
-  let eleveObj = (typeof TOUS_ELEVES_GESTION!=="undefined" ? TOUS_ELEVES_GESTION.find(function(e){ return _normBul(e.enfant||e.nomEnfant||"")===_normBul(eleve); }) : null) || {};
-  let appManuel = ((document.getElementById('bulAppreciationGenerale')?.value||"").trim() || (lignes[0] && lignes[0].appreciation) || "");
-  let app = appManuel ? appManuel : appreciationAuto(moy);
-  let medal = infoRang.rang===1 ? "🥇" : infoRang.rang===2 ? "🥈" : infoRang.rang===3 ? "🥉" : "🏅";
-  let modeAff = String(window.TYPE_COMPOSITION || localStorage.getItem('typeComposition') || "oral-ecrit").toLowerCase();
-  let col1 = modeAff.includes("devoir") ? "Devoir /10<br><span dir='rtl'>الواجب</span>" : modeAff.includes("composition") ? "Composition /20<br><span dir='rtl'>الاختبار</span>" : "Oral /10<br><span dir='rtl'>الشفوي</span>";
-  let col2 = modeAff.includes("devoir") ? "Composition /10<br><span dir='rtl'>الاختبار</span>" : modeAff.includes("composition") ? "—" : "Écrit /10<br><span dir='rtl'>الكتابي</span>";
-
-  let html = '<div class="bulletin-page">';
-  html += '<div class="b-head"><h2>☪️ INSTITUT NOUROUL IYMANE</h2><h2 dir="rtl" style="color:#C9A227;margin:4px 0">معهد نور الإيمان</h2><h3>🏫 '+ecoleSpecifique+'</h3><p>Bulletin de Notes - '+tri+' - <span dir="rtl">'+_trimestreArabe(tri)+'</span><br><small>كشف النقاط - '+_trimestreArabe(tri)+'</small></p><p>'+(window.TYPE_COMPOSITION||"Oral + Écrit")+'</p></div>';
-  html += '<div class="b-infos"><div><b>Élève : '+eleve+'</b><br><span dir="rtl">التلميذ : '+eleve+'</span><br><small>Parent : '+(eleveObj.parent||"")+' - '+(eleveObj.tel||"")+'</small><br><small>Niveau : '+(eleveObj.niveau||"")+' - <span dir="rtl">المستوى</span></small></div><div style="text-align:center"><b>École</b><br><span dir="rtl">المدرسة</span><br>'+ecoleSpecifique+'</div><div style="text-align:center"><b>Moyenne</b><br><span dir="rtl">المعدل</span><br><b style="font-size:16px">'+moy+' / 20</b><br><b style="font-size:13px;color:#0F3D2E">'+medal+' Rang : '+infoRang.rang+'e / '+infoRang.total+'</b><br><span dir="rtl">الرتبة : '+infoRang.rang+' من '+infoRang.total+'</span></div></div>';
-  html += '<table><thead><tr><th>Matière<br><span dir="rtl">المادة</span></th><th>'+col1+'</th><th>'+col2+'</th><th>Total /20<br><span dir="rtl">المجموع</span></th><th>Détail<br><span dir="rtl">التفاصيل</span></th></tr></thead><tbody>';
-  lignes.forEach(function(l){
-    let oral = Number(l.oral||0), ecrit = Number(l.ecrit||0), devoir = Number(l.devoir||0), compo = Number(l.composition||0);
-    let c1 = modeAff.includes("devoir") ? devoir : modeAff.includes("composition") ? compo : oral;
-    let c2 = modeAff.includes("devoir") ? compo : modeAff.includes("composition") ? "-" : ecrit;
-    let tot = totalVraiNoteGestion(l);
-    let nomMat = _nomMatiereBil(l.matiere);
-    html += '<tr><td>'+nomMat+'</td><td>'+c1+'</td><td>'+c2+'</td><td><b>'+tot+'</b></td><td style="white-space:nowrap"><small>'+detailNoteGestion(l)+'</small></td></tr>';
-  });
-  try{
-    getListeMatieresFixees().forEach(function(m){
-      if(!lignes.find(function(l){ return _normBul(l.matiere)===_normBul(m); })){
-        html += '<tr><td>'+_nomMatiereBil(m)+' <small style="color:red">(Absent) - غائب</small></td><td>0</td><td>-</td><td><b style="color:red">0</b></td><td><small>0 + 0</small></td></tr>';
-      }
-    });
-  }catch(e){}
-  html += '</tbody></table>';
-  html += '<div class="b-total"><span>MOYENNE GÉNÉRALE - <span dir="rtl">المعدل العام</span> - Rang : '+infoRang.rang+'e / '+infoRang.total+' - '+ecoleSpecifique+'</span><span>'+moy+' / 20</span></div>';
-  html += '<div class="b-app"><b>💬 Appréciation : <span style="font-weight:400">'+app+'</span></b><br><span dir="rtl">ملاحظة : '+app+'</span></div>';
-  html += '<div class="b-sign"><div style="border-top:1px solid #333;padding-top:4px"><b>Le Directeur</b><br><span dir="rtl">المدير</span><br><br><span style="font-size:11px;color:#666">Signature + Cachet - التوقيع والختم</span></div><div style="border-top:1px solid #333;padding-top:4px"><b>Le Parent</b><br><span dir="rtl">ولي الأمر</span><br><br><span style="font-size:11px;color:#666">Vu et signé - اطلع ووقع</span></div></div>';
-  html += '<p style="text-align:center;font-size:11px;color:#666;margin:4px 0 0">INSTITUT NOUROUL IYMANE - معهد نور الإيمان - '+ecoleSpecifique+' - '+new Date().toLocaleDateString('fr-FR')+'</p></div>';
-  html = '<div class="no-print" style="text-align:center;margin-bottom:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button onclick="imprimerSeulBulletin()" class="btn-noir" style="width:auto;padding:10px 16px">⬇️ PDF</button><button onclick="cacherBulletinBas()" style="background:#FF9800;color:white;border:none;padding:10px 16px;border-radius:10px;font-weight:800;cursor:pointer">🙈 Cacher</button></div>'+html;
-  let z2 = document.getElementById('zoneImpression'); if(z2){ z2.innerHTML = html; z2.style.display="block"; z2.scrollIntoView({behavior:'smooth'}); }
-  let zt = document.getElementById('zoneBulletinTrimestre'); if(zt) zt.innerHTML = html;
-};
-window.voirBulletin = window.voirBulletinDetail;
-window.afficherBulletin = window.voirBulletinDetail;
-window.genererBulletin = window.voirBulletinDetail;
-
-// ✅ Aussi l'arabe dans le Bulletin Annuel
-let _oldAnnuel = window.calculerBulletinAnnuelEleve;
-window.calculerBulletinAnnuelEleve = function(){
-  _oldAnnuel();
-  // On rajoute juste le titre arabe en haut, sans recalculer
-  let box = document.getElementById('bulletinAnnuelEleve');
-  if(box && box.innerHTML && !box.innerHTML.includes("معهد نور الإيمان")){
-    box.innerHTML = box.innerHTML.replace("INSTITUT NOUROUL IYMANE", "INSTITUT NOUROUL IYMANE<br><span dir='rtl' style='color:#C9A227'>معهد نور الإيمان</span>");
-    box.innerHTML = box.innerHTML.replace("Bulletin Annuel", "Bulletin Annuel - <span dir='rtl'>كشف النقاط السنوي</span>");
-    box.innerHTML = box.innerHTML.replace("Moyenne Annuelle", "Moyenne Annuelle - <span dir='rtl'>المعدل السنوي</span>");
-  }
-  let z = document.getElementById('zoneImpression');
-  if(z && z.innerHTML && !z.innerHTML.includes("معهد نور الإيمان")){
-    z.innerHTML = z.innerHTML.replace("INSTITUT NOUROUL IYMANE", "INSTITUT NOUROUL IYMANE<br><span dir='rtl' style='color:#C9A227'>معهد نور الإيمان</span>");
-  }
-};
-window.voirBulletinAnnuel = window.calculerBulletinAnnuelEleve;
-async function enregistrerPrixParEcole(){
-  const select = document.getElementById('selectEcolePrix');
-  const inputNom = document.getElementById('inputNomEcolePrix');
-  const inputPrix = document.getElementById('inputPrixEcole');
-
-  let nom = inputNom ? inputNom.value.trim() : '';
-  if(!nom && select) nom = select.value.trim();
-
-  let prix = inputPrix ? parseInt(inputPrix.value.trim()) : NaN;
-
-  if(!nom || !prix){
-    alert('Remplis le nom de l’école et le prix');
-    return;
-  }
-
-  try{
-await db.collection('parametres').doc('prixParEcole').set({ [nom]: prix }, {merge:true});
-    alert('Prix enregistré pour ' + nom + ' : ' + prix);
-    if(inputPrix) inputPrix.value = '';
-    if(inputNom) inputNom.value = '';
-  }catch(e){
-    alert('Erreur : ' + e.message);
-  }
-}
-</script>
-
-
-
 <div id="popupBulletin" class="popup"><div class="popupBox popupBoxLarge">
 <button type="button" class="btnFermer" onclick="fermerBulletin()">X</button>
 <div id="contenuBulletin"></div>
 </div></div>
 </body>
 </html>
-
-
-

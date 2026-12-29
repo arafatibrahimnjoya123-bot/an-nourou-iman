@@ -61,7 +61,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #C8E6C9;border-ra
 <button onclick="showTabEns('tabEnsPresence',this)" class="ens-tab">✅ Présence</button>
 </div>
 <div id="tabEnsDashboard">
-<div class="carte"><h2>Tableau de Bord - <span id="ensEcoleNom">...</span></h2><p class="centre muted">Aujourd'hui : <span id="dateJourEns"></span> - Mes matières : <b id="ensMatiereAffiche">...</b> - Classe : <b id="ensClasseAffiche">...</b></p><p class="centre muted">⚠️ Tes notes + ta présence partent en <b style="color:#E65100">🟠 EN ATTENTE</b>. Le Sous-Directeur valide. Sans validation, ça ne compte pas.<br>Clé : <b>Élève + Trimestre + Matière + Ton Nom</b> → tu n'écrases jamais l'autre enseignant.</p><div class="kpi"><div><b id="statEnsEleves">0</b><small>Mes Élèves</small></div><div><b id="statEnsNotes">0</b><small>Mes notes envoyées</small></div><div><b id="statEnsAttente">0</b><small>Notes en attente</small></div><div><b id="statEnsPresents">0</b><small>Présents aujourd'hui</small></div></div><div class="kpi"><div><b id="statEnsPresAttente">0</b><small>Présence en attente</small></div><div><b id="statEnsPresValide">0</b><small>Présence validée</small></div><div><b id="statEnsNotesValide">0</b><small>Notes validées</small></div><div><b id="statEnsNotesRefuse">0</b><small>Notes refusées</small></div></div></div>
+<div class="carte"><h2>Tableau de Bord - <span id="ensEcoleNom">...</span></h2><p class="centre muted">Aujourd'hui : <span id="dateJourEns"></span> - Mes matières : <b id="ensMatiereAffiche">...</b> - Classe : <b id="ensClasseAffiche">...</b></p><p class="centre muted">⚠️ Tes notes + ta présence partent en <b style="color:#E65100">🟠 EN ATTENTE</b>. Le Sous-Directeur valide. Sans validation, ça ne compte pas.<br>Clé : <b>Élève + Année + Trimestre + Matière + Ton Nom</b> → tu n'écrases jamais l'autre enseignant, ni l'année passée.</p><div class="kpi"><div><b id="statEnsEleves">0</b><small>Mes Élèves</small></div><div><b id="statEnsNotes">0</b><small>Mes notes envoyées</small></div><div><b id="statEnsAttente">0</b><small>Notes en attente</small></div><div><b id="statEnsPresents">0</b><small>Présents aujourd'hui</small></div></div><div class="kpi"><div><b id="statEnsPresAttente">0</b><small>Présence en attente</small></div><div><b id="statEnsPresValide">0</b><small>Présence validée</small></div><div><b id="statEnsNotesValide">0</b><small>Notes validées</small></div><div><b id="statEnsNotesRefuse">0</b><small>Notes refusées</small></div></div></div>
 <div class="carte"><h3>📚 Mes Matières - Celles que le Sous-Directeur m'a données</h3><div id="matieresDashboardEns" class="centre"></div><p class="centre muted">Tu ne vois que TES matières. Si il en manque, dis au Sous-Directeur de les cocher pour toi : Ex : Coran, Arabe</p></div>
 <div class="carte"><h3>⚠️ À faire</h3><div id="alertesEns"></div></div>
 <div class="carte"><h3>🆕 Dernières notes envoyées - TABLE UNIQUE</h3><div id="derniersBulletinsEns"></div></div>
@@ -73,10 +73,10 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #C8E6C9;border-ra
 <div class="carte"><h3>📚 Mes Matières - Fixées par le Sous-Directeur</h3><p class="centre muted">Ces matières viennent de <b>Sous-Directeur → Enseignants</b> (ton profil) + <b>Gestion → Matières</b> (Directeur).<br>Tu peux avoir plusieurs matières. Tu coches celles que tu veux envoyer aujourd'hui.<br>Composition : <b>Oral /10 + Écrit /10 = Total /20</b></p><div id="listeMatieresFixeesEns" class="centre" style="margin-top:10px"></div><div id="detailMatieresFixeesEns"></div><p class="centre muted" style="margin-top:10px">Exemple : Si tu as Coran, Arabe → tu envoies Coran + Arabe. L'autre enseignant qui a aussi Arabe, sa note reste à côté, elle n'est pas écrasée.</p></div>
 </div>
 <div id="tabEnsNotes" style="display:none">
-<div class="carte"><h3>📝 Saisir les Notes - MES MATIÈRES SEULEMENT</h3><p class="centre muted">Mes matières : <b id="affichageMatieresEns"></b><br>⚠️ Tes notes partent en <b>🟠 EN ATTENTE</b>. Le Sous-Directeur valide. Une note 🟢 Validée ne redescend plus en attente.</p><button onclick="chargerNotesEnseignant()" class="btn-noir" style="margin-bottom:8px">🔄 Actualiser</button><label>Filtrer par école / groupe *</label><select id="filtreEcoleEnsNotes" onchange="filtrerElevesNotesEns()"><option value="">— Toutes mes écoles —</option></select><p id="infoFiltreNotesEns" class="centre muted" style="font-size:12px"></p><label>Choisir l'élève *</label><select id="notesEleveEns" onchange="chargerNotesExistantesEns()"></select><label>Trimestre *</label><select id="notesTrimestreEns" onchange="chargerNotesExistantesEns()"><option value="Trimestre 1">Trimestre 1</option><option value="Trimestre 2">Trimestre 2</option><option value="Trimestre 3">Trimestre 3</option></select><label>Année</label><input id="notesAnneeEns" value="2026-2027"><label>✅ Coche les matières à envoyer aujourd'hui (tu peux en avoir plusieurs)</label><div id="choixMatieresEnvoiEns" style="margin-top:6px"></div><div id="formNotesEns" style="margin-top:12px"></div><button onclick="envoyerNotesEnseignant()" class="btn-noir" style="margin-top:12px">📤 Envoyer MES matières au Sous-Directeur - Sans écraser les autres</button><p id="msgNotesEns" class="centre" style="color:green;font-weight:700"></p></div>
+<div class="carte"><h3>📝 Saisir les Notes - MES MATIÈRES SEULEMENT</h3><p class="centre muted">Mes matières : <b id="affichageMatieresEns"></b><br>⚠️ Tes notes partent en <b>🟠 EN ATTENTE</b>. Le Sous-Directeur valide. Une note 🟢 Validée ne redescend plus en attente.</p><button onclick="chargerNotesEnseignant()" class="btn-noir" style="margin-bottom:8px">🔄 Actualiser</button><label>Filtrer par école / groupe *</label><select id="filtreEcoleEnsNotes" onchange="filtrerElevesNotesEns()"><option value="">— Toutes mes écoles —</option></select><p id="infoFiltreNotesEns" class="centre muted" style="font-size:12px"></p><label>Choisir l'élève *</label><select id="notesEleveEns" onchange="chargerNotesExistantesEns()"></select><label>Trimestre *</label><select id="notesTrimestreEns" onchange="chargerNotesExistantesEns()"><option value="Trimestre 1">Trimestre 1</option><option value="Trimestre 2">Trimestre 2</option><option value="Trimestre 3">Trimestre 3</option></select><label>Année</label><input id="notesAnneeEns" value="2026-2027" onchange="chargerNotesExistantesEns()"><label>✅ Coche les matières à envoyer aujourd'hui (tu peux en avoir plusieurs)</label><div id="choixMatieresEnvoiEns" style="margin-top:6px"></div><div id="formNotesEns" style="margin-top:12px"></div><button onclick="envoyerNotesEnseignant()" class="btn-noir" style="margin-top:12px">📤 Envoyer MES matières au Sous-Directeur - Sans écraser les autres</button><p id="msgNotesEns" class="centre" style="color:green;font-weight:700"></p></div>
 </div>
 <div id="tabEnsListeNotes" style="display:none">
-<div class="carte"><h3>📋 Liste de mes Notes - TABLE UNIQUE - 1 ligne = 1 élève</h3><p class="centre muted">🟠 En attente = ne compte pas. 🟢 Validée = compte. 🔴 Refusée = corrige et renvoie.<br>Chaque matière sur la même ligne : <b>Oral + Écrit = Total</b> - Ex : Coran 8+7=15<br>Tu ne vois que TES notes, avec TON nom.</p><label>🔍 Chercher un élève</label><input id="rechercheEleveNotesEns" placeholder="Tape le nom..." oninput="afficherListeNotesEnseignant()"><label>Filtrer - Statut</label><select id="filtreStatutNotesEns" onchange="afficherListeNotesEnseignant()"><option value="">— Tous les statuts —</option><option value="en_attente">🟠 En attente</option><option value="valide">🟢 Validée</option><option value="refuse">🔴 Refusée</option></select><label>Filtrer - Trimestre</label><select id="filtreTrimestreNotesEns" onchange="afficherListeNotesEnseignant()"><option value="">— Tous les trimestres —</option><option>Trimestre 1</option><option>Trimestre 2</option><option>Trimestre 3</option></select><div style="overflow-x:auto"><table class="table-blanc"><thead id="theadListeNotesEns"></thead><tbody id="tbodyListeNotesEns"></tbody></table></div></div>
+<div class="carte"><h3>📋 Liste de mes Notes - TABLE UNIQUE - 1 ligne = 1 élève</h3><p class="centre muted">🟠 En attente = ne compte pas. 🟢 Validée = compte. 🔴 Refusée = corrige et renvoie.<br>Chaque matière sur la même ligne : <b>Oral + Écrit = Total</b> - Ex : Coran 8+7=15<br>Tu ne vois que TES notes, avec TON nom.</p><label>🔍 Chercher un élève</label><input id="rechercheEleveNotesEns" placeholder="Tape le nom..." oninput="afficherListeNotesEnseignant()"><label>Filtrer - Statut</label><select id="filtreStatutNotesEns" onchange="afficherListeNotesEnseignant()"><option value="">— Tous les statuts —</option><option value="en_attente">🟠 En attente</option><option value="valide">🟢 Validée</option><option value="refuse">🔴 Refusée</option></select><label>Filtrer - Trimestre</label><select id="filtreTrimestreNotesEns" onchange="afficherListeNotesEnseignant()"><option value="">— Tous les trimestres —</option><option>Trimestre 1</option><option>Trimestre 2</option><option>Trimestre 3</option></select><label>Filtrer - Année</label><input id="filtreAnneeNotesEns" placeholder="Ex : 2026-2027" oninput="afficherListeNotesEnseignant()"><div style="overflow-x:auto"><table class="table-blanc"><thead id="theadListeNotesEns"></thead><tbody id="tbodyListeNotesEns"></tbody></table></div></div>
 </div>
 <div id="tabEnsPresence" style="display:none">
 <div class="carte"><h3>✅ Présence - Appel du jour - TABLE UNIQUE</h3><p class="centre muted"><span id="titreEcolePresenceEns"></span> - <span id="titreDatePresenceEns"></span><br>⚠️ Ta présence part en <b>🟠 EN ATTENTE</b>. Le Sous-Directeur valide. Clé : <b>Date + Ton Nom + Classe</b> → tu n'écrases pas l'appel de l'autre enseignant.</p><label>Date *</label><input type="date" id="datePresenceEns" onchange="chargerPresenceEnseignant()"><label>Filtrer par école / groupe</label><select id="filtreEcolePresenceEns" onchange="chargerPresenceEnseignant()"><option value="">— Toutes mes écoles —</option></select><label>Filtrer par niveau</label><select id="filtreNiveauPresenceEns" onchange="chargerPresenceEnseignant()"><option value="">— Tous les niveaux —</option></select><button onclick="chargerPresenceEnseignant()" class="btn-noir" style="margin-top:10px">🔄 Actualiser</button><div id="listePresenceEns" style="margin-top:10px"></div><button onclick="enregistrerPresenceEnseignant()" class="btn-noir" style="margin-top:10px;background:#0F3D2E">📤 Envoyer MA présence au Sous-Directeur</button><p id="msgPresenceEns" class="centre" style="color:green;font-weight:700"></p></div>
@@ -102,6 +102,7 @@ function showTabEns(id, btn){
 }
 function nettoyerTelEns(t){ return String(t||"").replace(/[^0-9]/g,"").replace(/^237/,""); }
 function normaliserEns(t){ return String(t||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+function anneeNoteEns(b){ return String(b?.annee||b?.anneeScolaire||"2026-2027"); }
 function decouperMatieresEns(val){
   if(!val) return [];
   if(Array.isArray(val)) return val.map(v=> String(v||"").trim()).filter(Boolean);
@@ -223,7 +224,6 @@ async function chargerDonneesEnseignant(){
       if(normaliserEns(b.enseignant||b.enseignantNom||"")===normaliserEns(ENS_CONNECTE.nom)) TOUS_BULLETINS_ENS.push(b);
     });
   }catch(e){}
-  // CORRIGÉ : on ne lit QUE "presences" (pluriel) - plus de mélange avec l'ancienne "presence"
   try{
     let snapP = await db.collection("presences").get();
     TOUTES_PRESENCES_ENS = [];
@@ -265,11 +265,11 @@ async function chargerDonneesEnseignant(){
   let der = document.getElementById('derniersBulletinsEns');
   if(der){
     let groupes={};
-    TOUS_BULLETINS_ENS.forEach(b=>{ let k=(b.eleve||"")+"||"+(b.trimestre||""); if(!groupes[k]) groupes[k]={eleve:b.eleve, trimestre:b.trimestre, lignes:[]}; groupes[k].lignes.push(b); });
+    TOUS_BULLETINS_ENS.forEach(b=>{ let k=(b.eleve||b.enfant||"")+"||"+(b.trimestre||"")+"||"+anneeNoteEns(b); if(!groupes[k]) groupes[k]={eleve:b.eleve||b.enfant, trimestre:b.trimestre, annee:anneeNoteEns(b), lignes:[]}; groupes[k].lignes.push(b); });
     let cles = Object.keys(groupes).slice(-3).reverse();
     if(!cles.length) der.innerHTML = '<p class="centre muted">Aucune note envoyée pour l\'instant.</p>';
     else{
-      let h = '<div style="overflow-x:auto"><table class="table-blanc"><thead><tr><th>Élève</th><th>Trimestre</th>' + MATIERES_ENS.map(m=>`<th>${m.fr}<br><small>O+E=Total</small></th>`).join("") + '<th>Statut</th></tr></thead><tbody>';
+      let h = '<div style="overflow-x:auto"><table class="table-blanc"><thead><tr><th>Élève</th><th>Trimestre</th><th>Année</th>' + MATIERES_ENS.map(m=>`<th>${m.fr}<br><small>O+E=Total</small></th>`).join("") + '<th>Statut</th></tr></thead><tbody>';
       cles.forEach(k=>{
         let g=groupes[k];
         let cellules = MATIERES_ENS.map(m=>{
@@ -279,7 +279,7 @@ async function chargerDonneesEnseignant(){
         }).join("");
         let st = g.lignes[0].statut||"en_attente";
         let badge = st==="valide" ? '<span class="badge badge-valide">🟢 Validée</span>' : st==="refuse" ? '<span class="badge badge-refuse">🔴 Refusée</span>' : '<span class="badge badge-attente">🟠 En attente</span>';
-        h+=`<tr><td class="td-nom"><b>${g.eleve}</b></td><td>${g.trimestre}</td>${cellules}<td>${badge}</td></tr>`;
+        h+=`<tr><td class="td-nom"><b>${g.eleve}</b></td><td>${g.trimestre}</td><td><b>${g.annee}</b></td>${cellules}<td>${badge}</td></tr>`;
       });
       h+='</tbody></table></div>';
       der.innerHTML = h;
@@ -332,6 +332,7 @@ function toggleMatiereEnvoiEns(matiere, checkbox){
 function chargerNotesExistantesEns(){
   let eleve = document.getElementById('notesEleveEns')?.value || "";
   let tri = document.getElementById('notesTrimestreEns')?.value || "Trimestre 1";
+  let annee = document.getElementById('notesAnneeEns')?.value || "2026-2027";
   let boxChoix = document.getElementById('choixMatieresEnvoiEns');
   if(boxChoix){
     boxChoix.innerHTML = MATIERES_ENS.map(m=>{
@@ -345,7 +346,7 @@ function chargerNotesExistantesEns(){
   if(!matieresAffichees.length){ box.innerHTML = '<p class="centre muted">Coche au moins 1 matière à envoyer.</p>'; return; }
   let h = '<table class="table-blanc"><thead><tr><th>Matière - MES MATIÈRES SEULEMENT</th><th>Oral /10</th><th>Écrit /10</th><th>Statut</th></tr></thead><tbody>';
   matieresAffichees.forEach((m,i)=>{
-    let exist = TOUS_BULLETINS_ENS.find(b=> normaliserEns(b.eleve||"")===normaliserEns(eleve) && b.trimestre===tri && normaliserEns(b.matiere||"")===normaliserEns(m.fr) && normaliserEns(b.enseignant||b.enseignantNom||"")===normaliserEns(ENS_CONNECTE.nom));
+    let exist = TOUS_BULLETINS_ENS.find(b=> normaliserEns(b.eleve||b.enfant||"")===normaliserEns(eleve) && b.trimestre===tri && anneeNoteEns(b)===annee && normaliserEns(b.matiere||"")===normaliserEns(m.fr) && normaliserEns(b.enseignant||b.enseignantNom||"")===normaliserEns(ENS_CONNECTE.nom));
     let st = exist ? (exist.statut||"en_attente") : "nouveau";
     let badge = st==="valide" ? '<span class="badge badge-valide">🟢 Validée</span>' : st==="refuse" ? '<span class="badge badge-refuse">🔴 Refusée - corrige et renvoie</span>' : st==="en_attente" ? '<span class="badge badge-attente">🟠 En attente</span>' : '<span class="muted">Nouveau</span>';
     let motif = exist && exist.motifRefus ? `<br><small style="color:red">${exist.motifRefus}</small>` : "";
@@ -375,19 +376,18 @@ async function envoyerNotesEnseignant(){
       let ecrit = Number(ecritEl?.value || 0);
       if(oral>10) oral=10; if(ecrit>10) ecrit=10; if(oral<0) oral=0; if(ecrit<0) ecrit=0;
       let moyenne = oral + ecrit;
-      let exist = TOUS_BULLETINS_ENS.find(b=> normaliserEns(b.eleve||"")===normaliserEns(eleve) && b.trimestre===tri && normaliserEns(b.matiere||"")===normaliserEns(m.fr) && normaliserEns(b.enseignant||b.enseignantNom||"")===normaliserEns(ENS_CONNECTE.nom));
-      // CORRIGÉ VALIDATION : si déjà validée, on ne l'écrase PAS, on la saute
+      let exist = TOUS_BULLETINS_ENS.find(b=> normaliserEns(b.eleve||b.enfant||"")===normaliserEns(eleve) && b.trimestre===tri && anneeNoteEns(b)===annee && normaliserEns(b.matiere||"")===normaliserEns(m.fr) && normaliserEns(b.enseignant||b.enseignantNom||"")===normaliserEns(ENS_CONNECTE.nom));
       if(exist && (exist.statut==="valide" || exist.statutNote==="valide")){ bloques++; continue; }
-      // Si refusée, elle repart en attente avec motif effacé. Sinon, nouvelle = en attente.
       let nouveauStatut = "en_attente";
-      let cleUnique = normaliserEns(eleve)+"||"+tri+"||"+normaliserEns(m.fr)+"||"+normaliserEns(ENS_CONNECTE.nom);
-      let data = { eleve:eleve, enfant:eleve, trimestre:tri, annee:annee, matiere:m.fr, matiereAr:m.ar||"", oral:oral, ecrit:ecrit, moyenne:moyenne, note:moyenne, ecole:ecoleEleve, ecoleNom:ecoleEleve, ecoleId:eleveObj.ecoleId||eleveObj.groupeId||ENS_CONNECTE?.ecoleId||"", niveau:eleveObj.niveau||eleveObj.classe||"", enseignant:ENS_CONNECTE?.nom||"", enseignantNom:ENS_CONNECTE?.nom||"", cleUnique:cleUnique, statut:nouveauStatut, statutNote:nouveauStatut, motifRefus:"", validePar:exist?.validePar||"", dateEnvoi:new Date(), createdAt:exist?.createdAt||new Date(), updatedAt:new Date() };
+      let cleUnique = normaliserEns(eleve)+"||"+annee+"||"+tri+"||"+normaliserEns(m.fr)+"||"+normaliserEns(ENS_CONNECTE.nom);
+      let ligne = { matiere:m.fr, nom:m.fr, fr:m.fr, oral:oral, ecrit:ecrit, total:moyenne, moyenne:moyenne, annee:annee, trimestre:tri, enseignant:ENS_CONNECTE?.nom||"", statut:nouveauStatut };
+      let data = { eleve:eleve, enfant:eleve, nom:eleve, trimestre:tri, annee:annee, anneeScolaire:annee, matiere:m.fr, matiereAr:m.ar||"", oral:oral, ecrit:ecrit, moyenne:moyenne, note:moyenne, total:moyenne, notes:[ligne], lignes:[ligne], ecole:ecoleEleve, ecoleNom:ecoleEleve, ecoleId:eleveObj.ecoleId||eleveObj.groupeId||ENS_CONNECTE?.ecoleId||"", niveau:eleveObj.niveau||eleveObj.classe||"", enseignant:ENS_CONNECTE?.nom||"", enseignantNom:ENS_CONNECTE?.nom||"", cleUnique:cleUnique, statut:nouveauStatut, statutNote:nouveauStatut, motifRefus:"", validePar:exist?.validePar||"", dateEnvoi:new Date(), date:new Date().toISOString(), createdAt:exist?.createdAt||new Date(), updatedAt:new Date() };
       if(exist && exist.id){ await db.collection("bulletins").doc(exist.id).update(data); }
       else { let ref = await db.collection("bulletins").add(data); data.id = ref.id; TOUS_BULLETINS_ENS.push(data); }
       n++;
     }
     if(n===0 && bloques>0){ msg.style.color="#2E7D32"; msg.textContent=`ℹ️ ${bloques} matière(s) déjà 🟢 Validée(s) - on ne les touche pas. Elles restent validées.`; }
-    else { msg.style.color="green"; msg.textContent = `✅ ${n} matière(s) envoyée(s) pour ${eleve} - ${tri} - 🟠 EN ATTENTE.` + (bloques? ` (${bloques} déjà validée(s) gardée(s))` : ""); }
+    else { msg.style.color="green"; msg.textContent = `✅ ${n} matière(s) envoyée(s) pour ${eleve} - ${tri} - ${annee} - 🟠 EN ATTENTE.` + (bloques? ` (${bloques} déjà validée(s) gardée(s))` : ""); }
     await chargerDonneesEnseignant();
   }catch(e){ msg.style.color="red"; msg.textContent="❌ "+e.message; }
 }
@@ -398,18 +398,20 @@ function afficherListeNotesEnseignant(){
   let q = (document.getElementById('rechercheEleveNotesEns')?.value||"").toLowerCase();
   let filtreStatut = document.getElementById('filtreStatutNotesEns')?.value || "";
   let filtreTri = document.getElementById('filtreTrimestreNotesEns')?.value || "";
-  let hHead = `<tr><th>Élève</th><th>Trimestre</th>` + MATIERES_ENS.map(m=>`<th>${m.fr}<br><small>O+E=Total</small></th>`).join("") + `<th>Moyenne (mes matières)</th><th>Statut</th><th>Motif</th></tr>`;
+  let filtreAnnee = (document.getElementById('filtreAnneeNotesEns')?.value || "").trim();
+  let hHead = `<tr><th>Élève</th><th>Trimestre</th><th>Année</th>` + MATIERES_ENS.map(m=>`<th>${m.fr}<br><small>O+E=Total</small></th>`).join("") + `<th>Moyenne (mes matières)</th><th>Statut</th><th>Motif</th></tr>`;
   thead.innerHTML = hHead;
   let groupes = {};
   TOUS_BULLETINS_ENS.forEach(b=>{
     if(filtreTri && b.trimestre!==filtreTri) return;
+    if(filtreAnnee && anneeNoteEns(b)!==filtreAnnee) return;
     if(filtreStatut && (b.statut||"en_attente")!==filtreStatut) return;
-    if(q && !String(b.eleve||"").toLowerCase().includes(q)) return;
-    let k = (b.eleve||"") + "||" + (b.trimestre||"");
-    if(!groupes[k]) groupes[k] = {eleve:b.eleve, trimestre:b.trimestre, lignes:[]};
+    if(q && !String(b.eleve||b.enfant||"").toLowerCase().includes(q)) return;
+    let k = (b.eleve||b.enfant||"") + "||" + (b.trimestre||"") + "||" + anneeNoteEns(b);
+    if(!groupes[k]) groupes[k] = {eleve:b.eleve||b.enfant, trimestre:b.trimestre, annee:anneeNoteEns(b), lignes:[]};
     groupes[k].lignes.push(b);
   });
-  if(!Object.keys(groupes).length){ tbody.innerHTML = `<tr><td colspan="${2+MATIERES_ENS.length+3}" style="text-align:center">Aucune note envoyée.</td></tr>`; return; }
+  if(!Object.keys(groupes).length){ tbody.innerHTML = `<tr><td colspan="${3+MATIERES_ENS.length+3}" style="text-align:center">Aucune note envoyée.</td></tr>`; return; }
   let html = "";
   Object.keys(groupes).sort().forEach(k=>{
     let g = groupes[k];
@@ -425,7 +427,7 @@ function afficherListeNotesEnseignant(){
     let nbAtt = g.lignes.filter(x=> (x.statut||"en_attente")==="en_attente").length;
     let badge = nbAtt===0 && g.lignes.every(x=> (x.statut||"")==="valide") ? '<span class="badge badge-valide">🟢 Validée</span>' : g.lignes.every(x=> (x.statut||"")==="refuse") ? '<span class="badge badge-refuse">🔴 Refusée</span>' : '<span class="badge badge-attente">🟠 '+nbAtt+' en attente</span>';
     let motif = g.lignes.find(x=> x.motifRefus) ? g.lignes.find(x=> x.motifRefus).motifRefus : "—";
-    html += `<tr><td class="td-nom"><b>${g.eleve}</b></td><td>${g.trimestre}</td>${cellules}<td><b>${moy}</b></td><td>${badge}</td><td style="max-width:140px;white-space:normal">${motif}</td></tr>`;
+    html += `<tr><td class="td-nom"><b>${g.eleve}</b></td><td>${g.trimestre}</td><td><b>${g.annee}</b></td>${cellules}<td><b>${moy}</b></td><td>${badge}</td><td style="max-width:140px;white-space:normal">${motif}</td></tr>`;
   });
   tbody.innerHTML = html;
 }
@@ -474,7 +476,6 @@ async function enregistrerPresenceEnseignant(){
       let eleveObj = TOUS_ELEVES_ENS.find(e=> normaliserEns(e.enfant||e.nomEnfant||e.nom||"")===normaliserEns(nom)) || {};
       let ecoleEleve = eleveObj.ecole||eleveObj.ecoleNom||eleveObj.groupe||eleveObj.groupeNom||ENS_CONNECTE?.ecole||"";
       let exist = TOUTES_PRESENCES_ENS.find(p=> normaliserEns(p.eleve||p.enfant||"")===normaliserEns(nom) && (String(p.date||"")===dateFR || String(p.dateISO||"")===dateInput) && normaliserEns(p.enseignant||p.enseignantNom||"")===normaliserEns(ENS_CONNECTE.nom));
-      // CORRIGÉ : si présence déjà validée, on ne l'écrase pas
       if(exist && exist.statut==="valide"){ bloques++; continue; }
       let cleUniquePres = normaliserEns(nom)+"||"+dateFR+"||"+normaliserEns(ENS_CONNECTE.nom);
       let data = { eleve:nom, enfant:nom, date:dateFR, dateISO:dateInput, presence:presenceVal, statutPresence:presenceVal, statut:"en_attente", motifRefus:"", validePar:exist?.validePar||"", ecole:ecoleEleve, ecoleNom:ecoleEleve, ecoleId:eleveObj.ecoleId||eleveObj.groupeId||ENS_CONNECTE?.ecoleId||"", niveau:eleveObj.niveau||eleveObj.classe||"", enseignant:ENS_CONNECTE?.nom||"", enseignantNom:ENS_CONNECTE?.nom||"", cleUnique:cleUniquePres, createdAt:exist?.createdAt||new Date(), updatedAt:new Date() };
